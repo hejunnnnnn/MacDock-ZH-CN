@@ -1,3 +1,7 @@
+> **简体中文汉化版（非官方）**：本仓库是 [gadgetcue/MacDock](https://github.com/gadgetcue/MacDock) 的 fork，基于上游 v3.4.0，在 `i18n-zh-cn` 分支上增加了 i18n 本地化框架与简体中文界面翻译（词典 3,180 条，覆盖设置、菜单栏、程序坞、控制中心、灵动岛、内置应用、桌面小组件与安装向导），简体中文模式下界面字体改用微软雅黑 UI。原项目版权归原作者所有，本仓库仅作汉化交流。
+>
+> Unofficial Simplified Chinese localization fork of [gadgetcue/MacDock](https://github.com/gadgetcue/MacDock). The localization lives on the `i18n-zh-cn` branch.
+
 # MacDock
 
 A macOS-style desktop shell for Windows 11, written in C# (WinForms). It builds with the compiler that ships with Windows, so no SDK is needed.
