@@ -125,38 +125,38 @@ namespace MacDock
         void ShowMore(Point at)
         {
             var m = new List<MenuEntry>();
-            m.Add(Row("Copy", CopyIt));
-            m.Add(Row("Show in Folder", Reveal));
-            m.Add(Row("Print…", CanPrint ? (Action)PrintIt : null));
-            m.Add(Row("Get Info", () => ShowInfo(at)));
-            if (CanRotate && !marking) { m.Add(MenuEntry.Sep()); m.Add(Row("Rotate Left", () => Turn(false))); m.Add(Row("Rotate Right", () => Turn(true))); }
-            if (text != null || isPdf && pages.Count > 0) { m.Add(MenuEntry.Sep()); m.Add(Row("Find…", text != null ? (Action)Find : FindInPdf)); }
-            if (CanMark && !marking) m.Add(Row("Markup", StartMark));
+            m.Add(Row(Lang.T("Copy"), CopyIt));
+            m.Add(Row(Lang.T("Show in Folder"), Reveal));
+            m.Add(Row(Lang.T("Print…"), CanPrint ? (Action)PrintIt : null));
+            m.Add(Row(Lang.T("Get Info"), () => ShowInfo(at)));
+            if (CanRotate && !marking) { m.Add(MenuEntry.Sep()); m.Add(Row(Lang.T("Rotate Left"), () => Turn(false))); m.Add(Row(Lang.T("Rotate Right"), () => Turn(true))); }
+            if (text != null || isPdf && pages.Count > 0) { m.Add(MenuEntry.Sep()); m.Add(Row(Lang.T("Find…"), text != null ? (Action)Find : FindInPdf)); }
+            if (CanMark && !marking) m.Add(Row(Lang.T("Markup"), StartMark));
             if (isPdf && pages.Count > 1)
             {
                 m.Add(MenuEntry.Sep());
-                var t = Row("Page Thumbnails", () => { thumbs = !thumbs; ClampScroll(); Invalidate(); }); t.Checked = thumbs; m.Add(t);
-                m.Add(Row("Go to Page…", GoToPage));
+                var t = Row(Lang.T("Page Thumbnails"), () => { thumbs = !thumbs; ClampScroll(); Invalidate(); }); t.Checked = thumbs; m.Add(t);
+                m.Add(Row(Lang.T("Go to Page…"), GoToPage));
             }
             if (isMedia)
             {
                 m.Add(MenuEntry.Sep());
-                m.Add(Row("Trim…", length > 0 ? (Action)Trim : null));
+                m.Add(Row(Lang.T("Trim…"), length > 0 ? (Action)Trim : null));
                 var speeds = new List<MenuEntry>();
                 foreach (double v in new[] { 0.5, 1.0, 1.25, 1.5, 2.0 })
                 {
                     double speed = v;
                     var r = Row(v + "×", () => media.SpeedRatio = speed); r.Checked = Math.Abs(media.SpeedRatio - v) < 0.01; speeds.Add(r);
                 }
-                m.Add(MenuEntry.Menu("Playback Speed", null, speeds));
-                if (cues != null) { var r = Row("Subtitles", () => { subsOn = !subsOn; cue = ""; Arrange(); Invalidate(); }); r.Checked = subsOn; m.Add(r); }
+                m.Add(MenuEntry.Menu(Lang.T("Playback Speed"), null, speeds));
+                if (cues != null) { var r = Row(Lang.T("Subtitles"), () => { subsOn = !subsOn; cue = ""; Arrange(); Invalidate(); }); r.Checked = subsOn; m.Add(r); }
             }
             m.Add(MenuEntry.Sep());
-            if (Siblings().Count > 1) m.Add(Row("Index Sheet", ToggleIndex));
-            if (IsStill(path) && Siblings().Count(IsStill) > 1) { var r = Row("Slideshow", ToggleSlides); r.Checked = slides != null; m.Add(r); }
-            var top = Row("Float on Top", () => TopMost = !TopMost); top.Checked = TopMost; m.Add(top);
+            if (Siblings().Count > 1) m.Add(Row(Lang.T("Index Sheet"), ToggleIndex));
+            if (IsStill(path) && Siblings().Count(IsStill) > 1) { var r = Row(Lang.T("Slideshow"), ToggleSlides); r.Checked = slides != null; m.Add(r); }
+            var top = Row(Lang.T("Float on Top"), () => TopMost = !TopMost); top.Checked = TopMost; m.Add(top);
             m.Add(MenuEntry.Sep());
-            var bin = Row("Move to Recycle Bin", Bin); bin.Icon = "trash"; m.Add(bin);
+            var bin = Row(Lang.T("Move to Recycle Bin"), Bin); bin.Icon = "trash"; m.Add(bin);
             ShowMenu(m, at);
         }
 
@@ -220,9 +220,9 @@ namespace MacDock
                 data.SetFileDropList(new StringCollection { path });
                 if (picture != null && !plain) data.SetImage(picture);
                 Clipboard.SetDataObject(data, true, 5, 80);
-                Toast("Copied");
+                Toast(Lang.T("Copied"));
             }
-            catch (Exception ex) { Program.Log(ex); Toast("Couldn't copy that"); }
+            catch (Exception ex) { Program.Log(ex); Toast(Lang.T("Couldn't copy that")); }
         }
 
         void Reveal()
@@ -235,7 +235,7 @@ namespace MacDock
         {
             bool folder = Directory.Exists(path);
             if (!folder && !File.Exists(path)) return;
-            if (MacSheet.Show(this, "Move to the Recycle Bin?", "“" + Text + "” will be moved to the Recycle Bin.", "Move to Bin", null, true) == null) return;
+            if (MacSheet.Show(this, Lang.T("Move to the Recycle Bin?"), string.Format(Lang.T("“{0}” will be moved to the Recycle Bin."), Text), Lang.T("Move to Bin"), null, true) == null) return;
             string doomed = path;
             StopMedia();
             if (media != null) media.Source = null;
@@ -243,8 +243,8 @@ namespace MacDock
             var t = new Thread(() =>
             {
                 Thread.Sleep(600); // the player lets go of the file
-                try { if (!CaptureCleanup.Recycle(doomed)) Toast("Couldn't delete that file"); }
-                catch (Exception ex) { Program.Log(ex); Toast("Couldn't delete that file"); }
+                try { if (!CaptureCleanup.Recycle(doomed)) Toast(Lang.T("Couldn't delete that file")); }
+                catch (Exception ex) { Program.Log(ex); Toast(Lang.T("Couldn't delete that file")); }
             }) { IsBackground = true };
             t.SetApartmentState(ApartmentState.STA);
             t.Start();
@@ -257,20 +257,20 @@ namespace MacDock
             Action<string, string> line = (k, v) => { if (!string.IsNullOrEmpty(v)) m.Add(MenuEntry.Item(k + ": " + v, null, null)); };
             try
             {
-                line("Name", Text);
+                line(Lang.T("Name"), Text);
                 var f = new FileInfo(path);
-                if (f.Exists) line("Size", SizeText(f.Length));
+                if (f.Exists) line(Lang.T("Size"), SizeText(f.Length));
                 FileSystemInfo i = f.Exists ? (FileSystemInfo)f : new DirectoryInfo(path);
-                line("Kind", f.Exists ? (f.Extension.TrimStart('.').ToUpperInvariant() + " file") : "Folder");
-                line("Created", i.CreationTime.ToString("g"));
-                line("Modified", i.LastWriteTime.ToString("g"));
-                if (picture != null && !plain && !isPdf) line("Dimensions", Prop("System.Image.Dimensions") ?? picture.Width + " × " + picture.Height);
-                if (isPdf) line("Pages", pages.Count + (pages.Count >= 30 ? "+" : ""));
+                line(Lang.T("Kind"), f.Exists ? string.Format(Lang.T("{0} file"), f.Extension.TrimStart('.').ToUpperInvariant()) : Lang.T("Folder"));
+                line(Lang.T("Created"), i.CreationTime.ToString("g"));
+                line(Lang.T("Modified"), i.LastWriteTime.ToString("g"));
+                if (picture != null && !plain && !isPdf) line(Lang.T("Dimensions"), Prop("System.Image.Dimensions") ?? picture.Width + " × " + picture.Height);
+                if (isPdf) line(Lang.T("Pages"), pages.Count + (pages.Count >= 30 ? "+" : ""));
                 if (isMedia)
                 {
-                    if (length > 0) line("Duration", Clock(length));
-                    if (isVideo && media.NaturalVideoWidth > 0) line("Dimensions", media.NaturalVideoWidth + " × " + media.NaturalVideoHeight);
-                    line("Codec", string.Join(", ", new[] { Prop("System.Video.Compression"), Prop("System.Audio.Format") }.Where(x => x != null && x.Length < 24)));
+                    if (length > 0) line(Lang.T("Duration"), Clock(length));
+                    if (isVideo && media.NaturalVideoWidth > 0) line(Lang.T("Dimensions"), media.NaturalVideoWidth + " × " + media.NaturalVideoHeight);
+                    line(Lang.T("Codec"), string.Join(", ", new[] { Prop("System.Video.Compression"), Prop("System.Audio.Format") }.Where(x => x != null && x.Length < 24)));
                 }
             }
             catch (Exception ex) { Program.Log(ex); }
@@ -294,13 +294,13 @@ namespace MacDock
         // ---------- find and pages ----------
         void Find()
         {
-            string want = MacSheet.Show(this, "Find", "", "Find Next", found);
+            string want = MacSheet.Show(this, Lang.T("Find"), "", Lang.T("Find Next"), found);
             if (string.IsNullOrEmpty(want)) return;
             int from = want == found ? text.SelectionStart + text.SelectionLength : 0;
             found = want;
             int at = text.Text.IndexOf(want, Math.Min(from, text.TextLength), StringComparison.CurrentCultureIgnoreCase);
             if (at < 0) at = text.Text.IndexOf(want, StringComparison.CurrentCultureIgnoreCase);
-            if (at < 0) { Toast("Not found"); return; }
+            if (at < 0) { Toast(Lang.T("Not found")); return; }
             text.HideSelection = false;
             text.Select(at, want.Length);
             text.ScrollToCaret();
@@ -322,7 +322,7 @@ namespace MacDock
 
         void GoToPage()
         {
-            string s = MacSheet.Show(this, "Go to Page", "1 to " + pages.Count, "Go", (PageNow() + 1).ToString());
+            string s = MacSheet.Show(this, Lang.T("Go to Page"), string.Format(Lang.T("1 to {0}"), pages.Count), Lang.T("Go"), (PageNow() + 1).ToString());
             int n;
             if (s == null || !int.TryParse(s, out n)) return;
             scroll = PageTop(Math.Max(1, Math.Min(pages.Count, n)) - 1); ClampScroll(); Invalidate();
@@ -353,7 +353,7 @@ namespace MacDock
             if (pages.Count < 2) return;
             var pill = new Rectangle(Side + (ClientSize.Width - Side) / 2 - P(64), ClientSize.Height - P(34), P(128), P(24));
             using (GraphicsPath p = Round(pill, P(12))) using (var b = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.FillPath(b, p);
-            Say(g, "Page " + (PageNow() + 1) + " of " + pages.Count, new Rectangle(pill.X, pill.Y + P(4), pill.Width, P(18)), Typography.Secondary(), Color.White);
+            Say(g, string.Format(Lang.T("Page {0} of {1}"), PageNow() + 1, pages.Count), new Rectangle(pill.X, pill.Y + P(4), pill.Width, P(18)), Typography.Secondary(), Color.White);
         }
 
         // ---------- several items ----------
@@ -457,7 +457,7 @@ namespace MacDock
             try
             {
                 var doc = new PrintDocument { DocumentName = Text, PrintController = new StandardPrintController() };
-                if (MacSheet.Show(this, "Print “" + Text + "”?", "Printer: " + doc.PrinterSettings.PrinterName, "Print") == null) return;
+                if (MacSheet.Show(this, string.Format(Lang.T("Print “{0}”?"), Text), string.Format(Lang.T("Printer: {0}"), doc.PrinterSettings.PrinterName), Lang.T("Print")) == null) return;
                 int page = 0, from = 0;
                 string body = text == null ? null : text.Text;
                 var font = text == null ? null : (Font)Typography.Body().Clone();
@@ -480,9 +480,9 @@ namespace MacDock
                 };
                 doc.EndPrint += (s, e) => { if (font != null) font.Dispose(); if (sheets != null) foreach (var b in sheets) b.Dispose(); };
                 doc.Print();
-                Toast("Sent to the printer");
+                Toast(Lang.T("Sent to the printer"));
             }
-            catch (Exception ex) { Program.Log(ex); Toast("Couldn't print that"); }
+            catch (Exception ex) { Program.Log(ex); Toast(Lang.T("Couldn't print that")); }
         }
 
         // ---------- markup (pictures) ----------
@@ -507,7 +507,7 @@ namespace MacDock
 
         void EndMark()
         {
-            if (dirty && MacSheet.Show(this, "Discard your markup?", "It has not been saved to a copy.", "Discard", null, true) == null) return;
+            if (dirty && MacSheet.Show(this, Lang.T("Discard your markup?"), Lang.T("It has not been saved to a copy."), Lang.T("Discard"), null, true) == null) return;
             marking = drawing = false; dirty = false; marks.Clear(); crop = RectangleF.Empty; pageMarks.Clear();
             if (isPdf) picture = null; // it was one of the pages
             Invalidate();
@@ -607,7 +607,7 @@ namespace MacDock
             }
         }
 
-        static string MarkLabel(int i) { return i < 7 ? markTools[i] : i == 13 ? "Undo" : i == 14 ? "Save" : "Done"; }
+        static string MarkLabel(int i) { return i < 7 ? Lang.T(markTools[i]) : i == 13 ? Lang.T("Undo") : i == 14 ? Lang.T("Save") : Lang.T("Done"); }
 
         bool MarkDown(Point at)
         {
@@ -629,7 +629,7 @@ namespace MacDock
             if (markTool == 6) m.Strokes = signature;
             if (markTool == 4)
             {
-                m.Words = MacSheet.Show(this, "Add Text", "", "Add", "");
+                m.Words = MacSheet.Show(this, Lang.T("Add Text"), "", Lang.T("Add"), "");
                 if (!string.IsNullOrEmpty(m.Words)) { marks.Add(m); dirty = true; }
             }
             else { drawing = true; if (markTool == 5) crop = new RectangleF(p, SizeF.Empty); else marks.Add(m); anchor = p; }
@@ -689,9 +689,9 @@ namespace MacDock
                     using (var s = new FileStream(to, FileMode.CreateNew)) made.Save(s, jpg ? ImageFormat.Jpeg : ImageFormat.Png);
                 }
                 dirty = false;
-                Toast("Saved " + Path.GetFileName(to));
+                Toast(string.Format(Lang.T("Saved {0}"), Path.GetFileName(to)));
             }
-            catch (Exception ex) { Program.Log(ex); Toast("Couldn't save a copy"); }
+            catch (Exception ex) { Program.Log(ex); Toast(Lang.T("Couldn't save a copy")); }
         }
 
         void StopTools()

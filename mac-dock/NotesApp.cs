@@ -97,7 +97,7 @@ namespace MacDock
 
         NotesApp() : base(Target)
         {
-            Text = "Notes";
+            Text = Lang.T("Notes");
             AutoScaleMode = AutoScaleMode.None;
             MinimumSize = new Size(P(852), P(460));
             Size = new Size(P(964), P(620));
@@ -141,7 +141,7 @@ namespace MacDock
         static Entry Make(string key, string text, DateTime when, bool pinned)
         {
             string[] l = Lines(text);
-            return new Entry { Key = key, Title = l.Length > 0 ? l[0] : "New Note", Preview = l.Length > 1 ? l[1] : "No additional text", When = when, Pinned = pinned };
+            return new Entry { Key = key, Title = l.Length > 0 ? l[0] : Lang.T("New Note"), Preview = l.Length > 1 ? l[1] : Lang.T("No additional text"), When = when, Pinned = pinned };
         }
 
         static string StickyText_(DeskItem i) { string paper, text, format; DeskArt.StickyRead(i, out paper, out text, out format); return text; }
@@ -260,14 +260,14 @@ namespace MacDock
 
         void NewFolder()
         {
-            string name = MacSheet.Show(this, "New Folder", "", "Create", "New Folder");
+            string name = MacSheet.Show(this, Lang.T("New Folder"), "", Lang.T("Create"), "New Folder");
             if (name == null || (name = name.Trim()).Length == 0 || name == All || name == Loose || name == Stickies || name == Deleted) return;
             QuickNotes.AddFolder(name); Pick(name);
         }
 
         void RenameFolder(string from)
         {
-            string to = MacSheet.Show(this, "Rename Folder", "", "Rename", from);
+            string to = MacSheet.Show(this, Lang.T("Rename Folder"), "", Lang.T("Rename"), from);
             if (to == null || (to = to.Trim()).Length == 0 || to == All || to == Loose || to == Stickies || to == Deleted) return;
             QuickNotes.RenameFolder(from, to); Pick(to);
         }
@@ -288,10 +288,10 @@ namespace MacDock
             string id = key.Substring(2);
             ShowMenu(new List<MenuEntry>
             {
-                Row("Recover", () => { QuickNotes.Recover(id); Pick(All); Select("n:" + id); }),
-                Row("Delete Immediately", () =>
+                Row(Lang.T("Recover"), () => { QuickNotes.Recover(id); Pick(All); Select("n:" + id); }),
+                Row(Lang.T("Delete Immediately"), () =>
                 {
-                    if (MacSheet.Show(this, "Delete this note forever?", "This cannot be undone.", "Delete", null, true) == null) return;
+                    if (MacSheet.Show(this, Lang.T("Delete this note forever?"), Lang.T("This cannot be undone."), Lang.T("Delete"), null, true) == null) return;
                     QuickNotes.Purge(id); Reload(); Select(entries.Count > 0 ? entries[0].Key : null);
                 })
             }, Cursor.Position);
@@ -308,7 +308,7 @@ namespace MacDock
             NoteItem n = NoteOf(selected);
             if (n == null) return;
             string id = n.Id;
-            ShowMenu(new[] { "" }.Concat(QuickNotes.Folders).Select(to => Row(to.Length == 0 ? "Quick Notes" : to, n.Folder == to ? (Action)null : () =>
+            ShowMenu(new[] { "" }.Concat(QuickNotes.Folders).Select(to => Row(to.Length == 0 ? Lang.T("Quick Notes") : to, n.Folder == to ? (Action)null : () =>
             {
                 NoteItem x = QuickNotes.Find(id); if (x != null) { QuickNotes.Move(x, to); Reload(); }
             })).ToList(), PointToScreen(at));
@@ -322,13 +322,13 @@ namespace MacDock
             Point at = PointToClient(Cursor.Position);
             ShowMenu(new List<MenuEntry>
             {
-                Row(n.Pinned ? "Unpin Note" : "Pin Note", () => { QuickNotes.TogglePin(n.Id); Reload(); }),
-                Row("Move to…", () => MoveMenu(at)),
-                Row("Duplicate", () => Duplicate(n.Id)),
-                Row("Copy Text", () => { if (n.Text.Length > 0) try { Clipboard.SetText(n.Text); } catch (Exception ex) { Program.Log(ex); } }),
-                Row("Share…", () => ShareMenu(PointToScreen(at))),
+                Row(n.Pinned ? Lang.T("Unpin Note") : Lang.T("Pin Note"), () => { QuickNotes.TogglePin(n.Id); Reload(); }),
+                Row(Lang.T("Move to…"), () => MoveMenu(at)),
+                Row(Lang.T("Duplicate"), () => Duplicate(n.Id)),
+                Row(Lang.T("Copy Text"), () => { if (n.Text.Length > 0) try { Clipboard.SetText(n.Text); } catch (Exception ex) { Program.Log(ex); } }),
+                Row(Lang.T("Share…"), () => ShareMenu(PointToScreen(at))),
                 MenuEntry.Sep(),
-                Row("Delete", Delete)
+                Row(Lang.T("Delete"), Delete)
             }, Cursor.Position);
         }
 
@@ -439,18 +439,18 @@ namespace MacDock
                 // a folder, drawn in the SF Symbols manner
                 using (var pen = new Pen(Color.FromArgb(235, 165, 0), 1.5f * S) { LineJoin = LineJoin.Round })
                     g.DrawPolygon(pen, new[] { new PointF(r.X + P(9), r.Y + P(9)), new PointF(r.X + P(14), r.Y + P(9)), new PointF(r.X + P(16), r.Y + P(11)), new PointF(r.X + P(24), r.Y + P(11)), new PointF(r.X + P(24), r.Y + P(21)), new PointF(r.X + P(9), r.Y + P(21)) });
-                Say(g, f[1], Typography.Body(), Ink, new Rectangle(r.X + P(32), r.Y, r.Width - P(36), r.Height));
+                Say(g, Lang.T(f[1]), Typography.Body(), Ink, new Rectangle(r.X + P(32), r.Y, r.Width - P(36), r.Height));
                 bool own = key != All && key != Loose && key != Stickies && key != Deleted;
                 Hit("f" + key, r, () => Pick(key), !own ? (Action)null : () =>
                 {
-                    ShowMenu(new List<MenuEntry> { Row("Rename Folder…", () => RenameFolder(key)), Row("Delete Folder (keeps its notes)", () => { QuickNotes.RemoveFolder(key); Pick(All); }) }, Cursor.Position);
+                    ShowMenu(new List<MenuEntry> { Row(Lang.T("Rename Folder…"), () => RenameFolder(key)), Row(Lang.T("Delete Folder (keeps its notes)"), () => { QuickNotes.RemoveFolder(key); Pick(All); }) }, Cursor.Position);
                 });
                 y += P(32);
             }
             List<string> tags = Tags();
             if (tags.Count > 0 && y + P(60) < h - P(44))
             {
-                Say(g, "Tags", Typography.Label(), soft, new Rectangle(P(16), y + P(6), Side - P(32), P(22)));
+                Say(g, Lang.T("Tags"), Typography.Label(), soft, new Rectangle(P(16), y + P(6), Side - P(32), P(22)));
                 y += P(30);
                 foreach (string name in tags)
                 {
@@ -464,7 +464,7 @@ namespace MacDock
                 }
             }
             var add = new Rectangle(P(8), h - P(40), Side - P(16), P(30));
-            Say(g, "+  New Folder", Typography.Secondary(), soft, new Rectangle(add.X + P(10), add.Y, add.Width - P(10), add.Height));
+            Say(g, Lang.T("+  New Folder"), Typography.Secondary(), soft, new Rectangle(add.X + P(10), add.Y, add.Width - P(10), add.Height));
             Hit("newfolder", add, NewFolder);
 
             // search field
@@ -482,7 +482,7 @@ namespace MacDock
                 if (folder != Stickies && folder != Deleted && Group(n) != group)
                 {
                     group = Group(n);
-                    Say(g, group, Typography.Heading(), Ink, new Rectangle(Side + P(16), y, ListW - P(32), P(28)));
+                    Say(g, Lang.T(group), Typography.Heading(), Ink, new Rectangle(Side + P(16), y, ListW - P(32), P(28)));
                     y += P(30);
                 }
                 var r = new Rectangle(Side + P(8), y, ListW - P(16), RowH - P(4));
@@ -499,7 +499,7 @@ namespace MacDock
                 y += RowH;
             }
             contentHeight = y - top;
-            if (entries.Count == 0) Say(g, "No Notes", Typography.Body(), soft, new Rectangle(Side, ListArea.Y + P(20), ListW, P(30)), TextFormatFlags.HorizontalCenter);
+            if (entries.Count == 0) Say(g, Lang.T("No Notes"), Typography.Body(), soft, new Rectangle(Side, ListArea.Y + P(20), ListW, P(30)), TextFormatFlags.HorizontalCenter);
             g.ResetClip();
 
             Toolbar(g, soft, line);
@@ -515,7 +515,7 @@ namespace MacDock
                 TextRenderer.DrawText(g, Typography.Safe(DataOf(selected) ?? ""), Typography.Body(), Rectangle.Inflate(PageArea, -P(30), -P(30)), soft, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 return;
             }
-            if (editor == null) { Say(g, "Select a note, or press Ctrl+N.", Typography.Body(), soft, PageArea, TextFormatFlags.HorizontalCenter); return; }
+            if (editor == null) { Say(g, Lang.T("Select a note, or press Ctrl+N."), Typography.Body(), soft, PageArea, TextFormatFlags.HorizontalCenter); return; }
             NoteItem open = NoteOf(selected);
             if (open != null) Say(g, open.Modified.ToLocalTime().ToString("f"), Typography.Secondary(), soft, new Rectangle(PageArea.X, PageArea.Y + P(4), PageArea.Width, P(22)), TextFormatFlags.HorizontalCenter);
             GraphicsState state = g.Save();

@@ -250,23 +250,23 @@ namespace MacDock
     {
         void RowSettings(SetCard card)
         {
-            PickerRow(card, "Widget rows", new[] { "1", "2", "3", "4", "5", "6" }, IslandStackRows.Requested - 1, n =>
+            PickerRow(card, Lang.T("Widget rows"), new[] { "1", "2", "3", "4", "5", "6" }, IslandStackRows.Requested - 1, n =>
             {
                 SetCfg.Set("island-rows", n == 0 ? null : (n + 1).ToString(), false);
                 IslandForm.RefreshSize(); // the open island takes the new number of rows at once
                 OnUi(() => BuildPage(current));
                 return true;
-            }, "Could not save the number of rows.");
+            }, Lang.T("Could not save the number of rows."));
             if (IslandStackRows.Limit < IslandStackRows.Requested)
-                Note("This screen fits " + IslandStackRows.Limit + (IslandStackRows.Limit == 1 ? " row" : " rows") + "; extra rows join the last.");
+                Note(string.Format(Lang.T(IslandStackRows.Limit == 1 ? "This screen fits {0} row; extra rows join the last." : "This screen fits {0} rows; extra rows join the last."), IslandStackRows.Limit));
         }
 
         void RowCardLists()
         {
-            Head("Which row each card is on");
+            Head(Lang.T("Which row each card is on"));
             SetCard c = NewCard();
             var rows = new string[IslandStackRows.Requested];
-            for (int i = 0; i < rows.Length; i++) rows[i] = "Row " + (i + 1);
+            for (int i = 0; i < rows.Length; i++) rows[i] = string.Format(Lang.T("Row {0}"), i + 1);
             foreach (string id in IslandCardOrder.All())
             {
                 string card = id;
@@ -275,7 +275,7 @@ namespace MacDock
                     IslandStackRows.SetRow(card, n);
                     OnUi(() => BuildPage(current));
                     return true;
-                }, "Could not move the card.");
+                }, Lang.T("Could not move the card."));
             }
         }
 

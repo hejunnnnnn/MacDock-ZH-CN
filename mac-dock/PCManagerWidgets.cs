@@ -19,8 +19,8 @@ namespace MacDock
         {
             get
             {
-                if (busy == 1) return "Freeing memory…";
-                return freed >= 0 && (DateTime.UtcNow - freedAt).TotalSeconds < 20 ? "Freed " + StorageInfo.Size(freed) : null;
+                if (busy == 1) return Lang.T("Freeing memory…");
+                return freed >= 0 && (DateTime.UtcNow - freedAt).TotalSeconds < 20 ? string.Format(Lang.T("Freed {0}"), StorageInfo.Size(freed)) : null;
             }
         }
 
@@ -39,11 +39,11 @@ namespace MacDock
         {
             long free, total;
             PcData.Memory(out load, out free, out total);
-            memory = Status ?? StorageInfo.Size(free) + " free of " + StorageInfo.Size(total);
+            memory = Status ?? string.Format(Lang.T("{0} free of {1}"), StorageInfo.Size(free), StorageInfo.Size(total));
             Volumes.Want();
             VolumeRow sys = Volumes.Rows.FirstOrDefault(v => v.System);
             disk = sys == null ? 0 : sys.Fraction;
-            storage = sys == null ? "Reading drives…" : StorageInfo.Size(sys.Free) + " free on " + sys.Letter;
+            storage = sys == null ? Lang.T("Reading drives…") : string.Format(Lang.T("{0} free on {1}"), StorageInfo.Size(sys.Free), sys.Letter);
         }
     }
 
@@ -54,19 +54,19 @@ namespace MacDock
             float s = c.Scale;
             int load; string memory, storage; double disk;
             PcGlance.Read(out load, out memory, out disk, out storage);
-            CardHeader(c, r, "drive", "PC Manager", SysBlue);
+            CardHeader(c, r, "drive", Lang.T("PC Manager"), SysBlue);
             float x = r.Left + 18, w = r.Width - 36;
-            CardText(c, "Memory " + load + "%", boldFont, Color.White, x, r.Top + 28 * s, w / 2, 18 * s);
+            CardText(c, string.Format(Lang.T("Memory {0}%"), load), boldFont, Color.White, x, r.Top + 28 * s, w / 2, 18 * s);
             CardText(c, memory, nameFont, Secondary, x + w / 2, r.Top + 28 * s, w / 2, 18 * s, StringAlignment.Far);
             Bar(c, x, r.Top + 48 * s, w, 6 * s, load / 100.0, load > 85 ? SysOrange : SysBlue);
-            CardText(c, "Storage " + (int)Math.Round(disk * 100) + "%", boldFont, Color.White, x, r.Top + 60 * s, w / 2, 18 * s);
+            CardText(c, string.Format(Lang.T("Storage {0}%"), (int)Math.Round(disk * 100)), boldFont, Color.White, x, r.Top + 60 * s, w / 2, 18 * s);
             CardText(c, storage, nameFont, Secondary, x + w / 2, r.Top + 60 * s, w / 2, 18 * s, StringAlignment.Far);
             Bar(c, x, r.Top + 80 * s, w, 6 * s, disk, disk > 0.9 ? SysOrange : SysTeal);
         }
 
         internal sealed class PcManagerView : SheetView
         {
-            public override string Title { get { return "PC Manager"; } }
+            public override string Title { get { return Lang.T("PC Manager"); } }
             public override string Symbol { get { return "drive"; } }
             public override Color Tint { get { return SysBlue; } }
             public override int RefreshMs { get { return 1000; } }
@@ -76,7 +76,7 @@ namespace MacDock
                 float s = S.Ds, x = p.Left + 18, w = p.Width - 36, y = p.Top + 8 * s;
                 int load; string memory, storage; double disk;
                 PcGlance.Read(out load, out memory, out disk, out storage);
-                foreach (var row in new[] { Tuple.Create("Memory " + load + "%", memory, load / 100f), Tuple.Create("Storage " + (int)Math.Round(disk * 100) + "%", storage, (float)disk) })
+                foreach (var row in new[] { Tuple.Create(string.Format(Lang.T("Memory {0}%"), load), memory, load / 100f), Tuple.Create(string.Format(Lang.T("Storage {0}%"), (int)Math.Round(disk * 100)), storage, (float)disk) })
                 {
                     S.Say(g, row.Item1, S.Row, S.White(a), new RectangleF(x, y, w, 20 * s), StringAlignment.Near);
                     S.Say(g, row.Item2, S.Caption, S.Gray(a), new RectangleF(x, y, w, 20 * s), StringAlignment.Far);
@@ -84,8 +84,8 @@ namespace MacDock
                     y += 52 * s;
                 }
                 float half = (w - 10) / 2;
-                S.Button(g, new RectangleF(x, p.Bottom - 40 * s, half, 30 * s), "Free Up Memory", SysGreen, a, () => { PcGlance.FreeUp(); S.Invalidate(); });
-                S.Button(g, new RectangleF(x + half + 10, p.Bottom - 40 * s, half, 30 * s), "Open PC Manager", SysBlue, a, () => S.CloseThen(PCManagerApp.OpenWindow));
+                S.Button(g, new RectangleF(x, p.Bottom - 40 * s, half, 30 * s), Lang.T("Free Up Memory"), SysGreen, a, () => { PcGlance.FreeUp(); S.Invalidate(); });
+                S.Button(g, new RectangleF(x + half + 10, p.Bottom - 40 * s, half, 30 * s), Lang.T("Open PC Manager"), SysBlue, a, () => S.CloseThen(PCManagerApp.OpenWindow));
             }
         }
     }
@@ -97,9 +97,9 @@ namespace MacDock
             int load; string memory, storage; double disk;
             PcGlance.Read(out load, out memory, out disk, out storage);
             float w = r.Width - 32;
-            T(g, "PC Manager", 13, true, Blue, 16, 12, w, 18);
+            T(g, Lang.T("PC Manager"), 13, true, Blue, 16, 12, w, 18);
             float y = 36, step = size == 0 ? 36 : 40;
-            foreach (var row in new[] { Tuple.Create("Memory " + load + "%", memory, load / 100.0, load > 85), Tuple.Create("Storage " + (int)Math.Round(disk * 100) + "%", storage, disk, disk > 0.9) })
+            foreach (var row in new[] { Tuple.Create(string.Format(Lang.T("Memory {0}%"), load), memory, load / 100.0, load > 85), Tuple.Create(string.Format(Lang.T("Storage {0}%"), (int)Math.Round(disk * 100)), storage, disk, disk > 0.9) })
             {
                 T(g, row.Item1, 12, true, Color.White, 16, y, w, 16);
                 if (size != 0) T(g, row.Item2, 11, false, Color.FromArgb(160, 255, 255, 255), 16, y, w, 16, StringAlignment.Far);
@@ -111,14 +111,14 @@ namespace MacDock
                 foreach (VolumeRow v in Volumes.Rows.Where(d => !d.System).Take(4))
                 {
                     T(g, v.Title, 11, false, Color.White, 16, y + 4, w, 16);
-                    T(g, StorageInfo.Size(v.Free) + " free", 11, false, Color.FromArgb(160, 255, 255, 255), 16, y + 4, w, 16, StringAlignment.Far);
+                    T(g, string.Format(Lang.T("{0} free"), StorageInfo.Size(v.Free)), 11, false, Color.FromArgb(160, 255, 255, 255), 16, y + 4, w, 16, StringAlignment.Far);
                     Fill(g, Color.FromArgb(45, 255, 255, 255), new RectangleF(16, y + 22, w, 4), 2);
                     Fill(g, Blue, new RectangleF(16, y + 22, Math.Max(4, w * (float)v.Fraction), 4), 2);
                     y += 34;
                 }
             float half = (w - 8) / 2, top = r.Height - 40;
-            PcButton(g, new RectangleF(16, top, half, 26), size == 0 ? "Free" : "Free Up", Color.FromArgb(40, 255, 255, 255), PcGlance.FreeUp, hits);
-            PcButton(g, new RectangleF(24 + half, top, half, 26), "Open", Blue, PCManagerApp.OpenWindow, hits);
+            PcButton(g, new RectangleF(16, top, half, 26), size == 0 ? Lang.T("Free") : Lang.T("Free Up"), Color.FromArgb(40, 255, 255, 255), PcGlance.FreeUp, hits);
+            PcButton(g, new RectangleF(24 + half, top, half, 26), Lang.T("Open"), Blue, PCManagerApp.OpenWindow, hits);
         }
 
         static void PcButton(Graphics g, RectangleF b, string label, Color fill, Action run, List<KeyValuePair<RectangleF, Action>> hits)
@@ -153,13 +153,13 @@ namespace MacDock
             PcGlance.Read(out load, out memory, out disk, out storage);
             var m = new List<MenuEntry>
             {
-                MenuEntry.Item("Memory " + load + "%  ·  " + memory, null, null),
-                MenuEntry.Item("Storage: " + storage, null, null),
+                MenuEntry.Item(string.Format(Lang.T("Memory {0}%  ·  {1}"), load, memory), null, null),
+                MenuEntry.Item(string.Format(Lang.T("Storage: {0}"), storage), null, null),
                 MenuEntry.Sep(),
-                MenuEntry.Item("Free Up Memory", null, PcGlance.FreeUp),
-                MenuEntry.Item("Open PC Manager", null, PCManagerApp.OpenWindow),
+                MenuEntry.Item(Lang.T("Free Up Memory"), null, PcGlance.FreeUp),
+                MenuEntry.Item(Lang.T("Open PC Manager"), null, PCManagerApp.OpenWindow),
                 MenuEntry.Sep(),
-                MenuEntry.Item("Remove from Menu Bar", null, BarLayout.Locked ? null : (Action)(() => { BarLayout.SetHidden("pcmanager", true); Redraw(); }))
+                MenuEntry.Item(Lang.T("Remove from Menu Bar"), null, BarLayout.Locked ? null : (Action)(() => { BarLayout.SetHidden("pcmanager", true); Redraw(); }))
             };
             popup = new MenuPopup(m, new Point(Left + Math.Max(0, Math.Min(x, Width - 260)), Top + BarHeight + 2), BarHeight, () => { popup = null; lastKey = null; });
             popup.Show();

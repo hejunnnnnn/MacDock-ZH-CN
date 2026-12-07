@@ -85,7 +85,7 @@ namespace MacDock
                 if (day.DayOfWeek != DayOfWeek.Saturday && day.DayOfWeek != DayOfWeek.Sunday) { add(day, n); return; }
                 add(day, n);
                 do day = day.AddDays(1); while (day.DayOfWeek == DayOfWeek.Saturday || day.DayOfWeek == DayOfWeek.Sunday || l.ContainsKey(day));
-                add(day, n + " (observed)");
+                add(day, n + Lang.T(" (observed)"));
             };
             DateTime easter = Easter(y);
             Action<int, string> east = (off, n) => add(easter.AddDays(off), n);

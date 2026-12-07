@@ -150,7 +150,7 @@ namespace MacDock
             var label = new float[n]; float widest = 0;
             for (int i = 0; i < n && labels; i++)
             {
-                label[i] = (float)Math.Ceiling(g.MeasureString(IslandTabCfg.Name(tabs[i]), tabFont, PointF.Empty, StringFormat.GenericTypographic).Width) + 1;
+                label[i] = (float)Math.Ceiling(g.MeasureString(Lang.T(IslandTabCfg.Name(tabs[i])), tabFont, PointF.Empty, StringFormat.GenericTypographic).Width) + 1;
                 widest = Math.Max(widest, label[i]);
             }
             float noteRoom = note ? NoteSize + NoteGap : 0, edges = 2 * PillPad + (n - 1) * PillGap, open = labels ? 8 : 0;
@@ -197,7 +197,7 @@ namespace MacDock
                         var state = g.Save();
                         g.SetClip(cell, CombineMode.Intersect);
                         using (var br = new SolidBrush(A(Color.FromArgb((int)(255 * Math.Min(1, k[i] * 1.2f)), 255, 255, 255), alpha)))
-                            g.DrawStringAA(IslandTabCfg.Name(tabs[i]), tabFont, br, new RectangleF(cx + 9.5f + open * k[i], ty, label[i] + 8, h), sf);
+                            g.DrawStringAA(Lang.T(IslandTabCfg.Name(tabs[i])), tabFont, br, new RectangleF(cx + 9.5f + open * k[i], ty, label[i] + 8, h), sf);
                         g.Restore(state);
                     }
                     if (TabBadge(tabs[i]))

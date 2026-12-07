@@ -179,7 +179,7 @@ namespace MacDock
             if (shots) { ToolButton(c, r, x, w, 2, "shot", "Screenshot", SysBlue, false, () => { stackId = "screenshot"; Wake(); }); x += w; }
             if (!CaptureOn) return;
             bool on = ScreenCapture.Recording;
-            ToolButton(c, r, x, w, 3, on ? "stop" : "rec", on ? "Stop " + Clock0(RecSeconds) : "Record", SysRed, on, () => { if (on) ScreenCapture.StopRecording(); else AfterClose(ScreenCapture.ToggleRecord); });
+            ToolButton(c, r, x, w, 3, on ? "stop" : "rec", on ? string.Format(Lang.T("Stop {0}"), Clock0(RecSeconds)) : "Record", SysRed, on, () => { if (on) ScreenCapture.StopRecording(); else AfterClose(ScreenCapture.ToggleRecord); });
             if (!on) return;
             bool held = ScreenCapture.RecPaused;
             ToolButton(c, r, x + w, w, 4, held ? "play" : "pause", held ? "Resume" : "Pause", SysYellow, held, ScreenCapture.PauseRecording);
@@ -243,7 +243,7 @@ namespace MacDock
             DrawToolGlyph(c.G, glyph, cx, top + d / 2f, s, c.Fade(filled ? Color.White : color));
             c.G.Restore(st);
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
-                c.G.DrawStringAA(label, toolFont, filled || hov > 0.5f ? c.White : c.Gray, new RectangleF(x - 6, top + d + gap, w + 12, 18 * s), sf);
+                c.G.DrawStringAA(Lang.T(label), toolFont, filled || hov > 0.5f ? c.White : c.Gray, new RectangleF(x - 6, top + d + gap, w + 12, 18 * s), sf);
         }
 
         // Continuous-corner square (superellipse), as on iOS.

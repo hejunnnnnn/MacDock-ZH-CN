@@ -415,7 +415,7 @@ namespace MacDock
     {
         void MorePopupSettings()
         {
-            Head("More pop-ups");
+            Head(Lang.T("More pop-ups"));
             SetCard c = NewCard();
             HubToggle(c, "Wi-Fi connected and disconnected", "island-pop-wifi", true);
             HubToggle(c, "VPN on and off", "island-pop-vpn", true);

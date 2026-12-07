@@ -38,7 +38,7 @@ namespace MacDock
                 for (int i = 0; i < mins.Length; i++)
                 {
                     int m = mins[i];
-                    S.Button(g, new RectangleF(left + i * (cw + 8), y, cw, 30 * s), m + " m", SysOrange, a, () => { f.TimerStart(m); S.Changed(); });
+                    S.Button(g, new RectangleF(left + i * (cw + 8), y, cw, 30 * s), string.Format(Lang.T("{0} m"), m), SysOrange, a, () => { f.TimerStart(m); S.Changed(); });
                 }
                 y += 40 * s;
                 if (f.timerOn)
@@ -78,32 +78,32 @@ namespace MacDock
                 // focus
                 var card = new RectangleF(left, y, w, 108 * s);
                 S.Round(g, card, 14 * s, S.Fill(a));
-                string state = !IslandCfg.PomodoroOn ? "Focus is off" : !f.PomoActive ? "Focus" : (pomo == PomoState.Focus ? "Focus  " : "Break  ") + Clock(f.PomoRemain) + (pomoPaused ? "  paused" : "");
+                string state = !IslandCfg.PomodoroOn ? Lang.T("Focus is off") : !f.PomoActive ? "Focus" : (pomo == PomoState.Focus ? Lang.T("Focus  ") : Lang.T("Break  ")) + Clock(f.PomoRemain) + (pomoPaused ? Lang.T("  paused") : "");
                 S.Say(g, state, S.Row, IslandSheet.A(SysPink, a), new RectangleF(left + 12, y + 6 * s, w - 24, 20 * s));
                 float bw = (w - 40) / 3, by = y + 32 * s;
                 S.Button(g, new RectangleF(left + 12, by, bw, 28 * s), !f.PomoActive ? "Start" : pomoPaused ? "Resume" : "Pause", SysPink, a, () => { if (f.PomoActive) f.PomoTogglePause(); else f.PomoBegin(PomoState.Focus); S.Changed(); });
                 S.Button(g, new RectangleF(left + 20 + bw, by, bw, 28 * s), "Skip", SysPink, a, () => { if (f.PomoActive) f.PomoSkip(); S.Changed(); });
                 S.Button(g, new RectangleF(left + 28 + 2 * bw, by, bw, 28 * s), "Stop", SysRed, a, () => { f.PomoStop(); S.Changed(); });
                 float half = (w - 36) / 2;
-                Stepper(g, new RectangleF(left + 12, y + 70 * s, half, 28 * s), "Focus " + IslandCfg.FocusMin + " m", "island-pomo-focus", IslandCfg.FocusMin, 5, 1, 180, a);
-                Stepper(g, new RectangleF(left + 24 + half, y + 70 * s, half, 28 * s), "Break " + IslandCfg.BreakMin + " m", "island-pomo-break", IslandCfg.BreakMin, 1, 1, 60, a);
+                Stepper(g, new RectangleF(left + 12, y + 70 * s, half, 28 * s), string.Format(Lang.T("Focus {0} m"), IslandCfg.FocusMin), "island-pomo-focus", IslandCfg.FocusMin, 5, 1, 180, a);
+                Stepper(g, new RectangleF(left + 24 + half, y + 70 * s, half, 28 * s), string.Format(Lang.T("Break {0} m"), IslandCfg.BreakMin), "island-pomo-break", IslandCfg.BreakMin, 1, 1, 60, a);
                 y += 116 * s;
 
                 // water
                 card = new RectangleF(left, y, w, 72 * s);
                 S.Round(g, card, 14 * s, S.Fill(a));
                 int count = IslandCfg.WaterCount();
-                S.Say(g, "Water today  " + count + " / " + IslandCfg.WaterGoal, S.Row, IslandSheet.A(SysBlue, a), new RectangleF(left + 12, y + 6 * s, w - 24, 20 * s));
+                S.Say(g, string.Format(Lang.T("Water today  {0} / {1}"), count, IslandCfg.WaterGoal), S.Row, IslandSheet.A(SysBlue, a), new RectangleF(left + 12, y + 6 * s, w - 24, 20 * s));
                 float third = (w - 40) / 3;
                 S.Button(g, new RectangleF(left + 12, y + 34 * s, third, 28 * s), "− Glass", SysBlue, a, () => { IslandCfg.SetWaterCount(count - 1); S.Changed(); });
                 S.Button(g, new RectangleF(left + 20 + third, y + 34 * s, third, 28 * s), "+ Glass", SysBlue, a, () => { IslandCfg.SetWaterCount(count + 1); f.nextWater = DateTime.Now.AddMinutes(IslandCfg.WaterEvery); S.Changed(); });
-                Stepper(g, new RectangleF(left + 28 + 2 * third, y + 34 * s, third, 28 * s), "Goal " + IslandCfg.WaterGoal, "island-water-goal", IslandCfg.WaterGoal, 1, 1, 30, a);
+                Stepper(g, new RectangleF(left + 28 + 2 * third, y + 34 * s, third, 28 * s), string.Format(Lang.T("Goal {0}"), IslandCfg.WaterGoal), "island-water-goal", IslandCfg.WaterGoal, 1, 1, 30, a);
                 y += 80 * s;
 
                 // stand
                 card = new RectangleF(left, y, w, 44 * s);
                 S.Round(g, card, 14 * s, S.Fill(a));
-                string stand = !IslandCfg.StandOn ? "Stand up is off" : "Stand up in " + (int)Math.Ceiling(Math.Max(0, (f.nextStand - DateTime.Now).TotalMinutes)) + " min";
+                string stand = !IslandCfg.StandOn ? Lang.T("Stand up is off") : string.Format(Lang.T("Stand up in {0} min"), (int)Math.Ceiling(Math.Max(0, (f.nextStand - DateTime.Now).TotalMinutes)));
                 S.Say(g, stand, S.Row, IslandSheet.A(SysOrange, a), new RectangleF(left + 12, y, w - 130 * s, card.Height));
                 S.Button(g, new RectangleF(card.Right - 112 * s, y + 8 * s, 100 * s, 28 * s), "Stood up", SysOrange, a, () => { f.nextStand = DateTime.Now.AddMinutes(IslandCfg.StandEvery); S.Changed(); });
             }
@@ -177,7 +177,7 @@ namespace MacDock
                 {
                     int pick = i;
                     float cw = (w - 18) / 4;
-                    Chip(g, new RectangleF(left + i % 4 * (cw + 6), y + i / 4 * 30 * s, cw, 26 * s), kinds[i][0], i == kind, a, () => { kind = pick; from = 0; to = 1; S.Changed(); });
+                    Chip(g, new RectangleF(left + i % 4 * (cw + 6), y + i / 4 * 30 * s, cw, 26 * s), kinds[i][0] == "Volume" ? Lang.TC("unit:Volume", "Volume") : kinds[i][0], i == kind, a, () => { kind = pick; from = 0; to = 1; S.Changed(); });
                 }
                 y += 66 * s;
                 double v;
@@ -279,8 +279,8 @@ namespace MacDock
                     S.Round(g, r, 10 * s, S.Fill(a));
                     int days = (d - DateTime.Today).Days, index = i;
                     S.Say(g, list[i].Substring(10).Trim(), S.Row, S.White(a), new RectangleF(r.Left + 12, r.Top + 3 * s, w - 150 * s, 20 * s));
-                    S.Say(g, d.ToString("d MMM yyyy") + (i == 0 ? "  ·  on the card" : ""), S.Caption, S.Gray(a), new RectangleF(r.Left + 12, r.Top + 22 * s, w - 150 * s, 17 * s));
-                    S.Say(g, days == 0 ? "Today" : Math.Abs(days) + (days > 0 ? " d left" : " d ago"), S.Row, IslandSheet.A(SysPink, a), new RectangleF(r.Right - 150 * s, r.Top, 110 * s, r.Height), StringAlignment.Far);
+                    S.Say(g, d.ToString("d MMM yyyy") + (i == 0 ? Lang.T("  ·  on the card") : ""), S.Caption, S.Gray(a), new RectangleF(r.Left + 12, r.Top + 22 * s, w - 150 * s, 17 * s));
+                    S.Say(g, days == 0 ? "Today" : string.Format(Lang.T(days > 0 ? "{0} d left" : "{0} d ago"), Math.Abs(days)), S.Row, IslandSheet.A(SysPink, a), new RectangleF(r.Right - 150 * s, r.Top, 110 * s, r.Height), StringAlignment.Far);
                     var x = new RectangleF(r.Right - 32 * s, r.Top + 9 * s, 24 * s, 24 * s);
                     S.Say(g, "✕", S.Row, S.Gray(a), x, StringAlignment.Center);
                     var row = Rectangle.Round(RectangleF.Intersect(r, area));

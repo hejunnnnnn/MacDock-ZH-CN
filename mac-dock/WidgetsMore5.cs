@@ -55,8 +55,8 @@ namespace MacDock
     sealed class DndWidget : GlyphWidget, IWidgetMenu
     {
         public override string Id { get { return "dnd"; } }
-        public override string Name { get { return "Do Not Disturb"; } }
-        public override string Desc { get { return "One click mutes Windows notification banners. Right-click for 30 minutes, 1 hour or until tomorrow."; } }
+        public override string Name { get { return Lang.T("Do Not Disturb"); } }
+        public override string Desc { get { return Lang.T("One click mutes Windows notification banners. Right-click for 30 minutes, 1 hour or until tomorrow."); } }
         public override string Category { get { return "System"; } }
 
         bool on;
@@ -85,10 +85,10 @@ namespace MacDock
 
         public void Menu(List<MenuEntry> list)
         {
-            list.Add(MenuEntry.Item("On for 30 Minutes", null, () => Set(true, 30)));
-            list.Add(MenuEntry.Item("On for 1 Hour", null, () => Set(true, 60)));
-            list.Add(MenuEntry.Item("On until Tomorrow", null, () => Set(true, UntilTomorrow())));
-            list.Add(MenuEntry.Item("Turn Off", null, DoNotDisturb.IsOn() ? (Action)(() => Set(false, 0)) : null));
+            list.Add(MenuEntry.Item(Lang.T("On for 30 Minutes"), null, () => Set(true, 30)));
+            list.Add(MenuEntry.Item(Lang.T("On for 1 Hour"), null, () => Set(true, 60)));
+            list.Add(MenuEntry.Item(Lang.T("On until Tomorrow"), null, () => Set(true, UntilTomorrow())));
+            list.Add(MenuEntry.Item(Lang.T("Turn Off"), null, DoNotDisturb.IsOn() ? (Action)(() => Set(false, 0)) : null));
             list.Add(MenuEntry.Sep());
         }
 
@@ -96,13 +96,13 @@ namespace MacDock
         {
             Tick();
             DateTime? end = FocusTimer.Until;
-            string sub = !on ? "Off" : end == null ? "On" : "On until " + end.Value.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
+            string sub = !on ? Lang.T("Off") : end == null ? Lang.T("On") : string.Format(Lang.T("On until {0}"), end.Value.ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Do Not Disturb"), WidgetRow.Line("Status", sub),
-                WidgetRow.Buttons(B("30 min", () => Set(true, 30)), B("1 hour", () => Set(true, 60)), B("Tomorrow", () => Set(true, UntilTomorrow()))),
-                Lit(WidgetRow.Buttons(B(on ? "Turn off" : "Turn on", () => Set(!on, 0))), on),
-                WidgetRow.Buttons(B("Notification settings", () => OpenUri("ms-settings:notifications")))
+                WidgetRow.Title(Lang.T("Do Not Disturb")), WidgetRow.Line(Lang.T("Status"), sub),
+                WidgetRow.Buttons(B(Lang.T("30 min"), () => Set(true, 30)), B(Lang.T("1 hour"), () => Set(true, 60)), B(Lang.T("Tomorrow"), () => Set(true, UntilTomorrow()))),
+                Lit(WidgetRow.Buttons(B(on ? Lang.T("Turn off") : Lang.T("Turn on"), () => Set(!on, 0))), on),
+                WidgetRow.Buttons(B(Lang.T("Notification settings"), () => OpenUri("ms-settings:notifications")))
             };
         }
     }
@@ -111,8 +111,8 @@ namespace MacDock
     sealed class PrivacyWidget : GlyphWidget
     {
         public override string Id { get { return "privacy"; } }
-        public override string Name { get { return "Mic and Camera"; } }
-        public override string Desc { get { return "Green and orange dots while an app uses the camera or microphone, with the app's name."; } }
+        public override string Name { get { return Lang.T("Mic and Camera"); } }
+        public override string Desc { get { return Lang.T("Green and orange dots while an app uses the camera or microphone, with the app's name."); } }
         public override string Category { get { return "System"; } }
 
         volatile List<CapUse> uses = new List<CapUse>(); volatile bool reading; DateTime readAt = DateTime.MinValue;
@@ -141,17 +141,17 @@ namespace MacDock
             using (var b = new SolidBrush(body)) g.FillPolygon(b, new[] { P(40, 30), P(52, 24), P(52, 40), P(40, 34) });
             if (Cam) Dot(g, Rgb(0x30D158), 50, 15, 5);
             if (Mic) Dot(g, Rgb(0xFF9F0A), Cam ? 38 : 50, 15, 5);
-            Label(g, Apps == 0 ? "Idle" : Apps + " in use", 8, body, 52);
+            Label(g, Apps == 0 ? Lang.T("Idle") : string.Format(Lang.T("{0} in use"), Apps), 8, body, 52);
         }
 
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Mic and Camera") };
-            if (uses.Count == 0) l.Add(WidgetRow.Line("No app is using them", ""));
-            foreach (CapUse u in uses.Take(8)) l.Add(WidgetRow.Line(Cut(Clean(u.App), 26), u.Kind == 0 ? "Microphone" : "Camera"));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Mic and Camera")) };
+            if (uses.Count == 0) l.Add(WidgetRow.Line(Lang.T("No app is using them"), ""));
+            foreach (CapUse u in uses.Take(8)) l.Add(WidgetRow.Line(Cut(Clean(u.App), 26), u.Kind == 0 ? Lang.T("Microphone") : Lang.TC("privacy:Camera", "Camera")));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Microphone settings", () => OpenUri("ms-settings:privacy-microphone")), B("Camera settings", () => OpenUri("ms-settings:privacy-webcam"))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Microphone settings"), () => OpenUri("ms-settings:privacy-microphone")), B(Lang.T("Camera settings"), () => OpenUri("ms-settings:privacy-webcam"))));
             return l;
         }
     }
@@ -163,8 +163,8 @@ namespace MacDock
         const uint Continuous = 0x80000000, SystemRequired = 1, DisplayRequired = 2;
 
         public override string Id { get { return "awake"; } }
-        public override string Name { get { return "Keep Awake"; } }
-        public override string Desc { get { return "Stops the PC sleeping and the screen dimming for 30 minutes, 1 hour or until switched off."; } }
+        public override string Name { get { return Lang.T("Keep Awake"); } }
+        public override string Desc { get { return Lang.T("Stops the PC sleeping and the screen dimming for 30 minutes, 1 hour or until switched off."); } }
         public override string Category { get { return "System"; } }
 
         bool on; DateTime? until; // set and cleared on the UI thread only: the state belongs to that thread
@@ -174,7 +174,7 @@ namespace MacDock
         public override void Removed() { if (on) { on = false; until = null; SetThreadExecutionState(Continuous); } }
         public override void Tick() { if (on && until != null && DateTime.UtcNow >= until.Value) Stop(); }
 
-        string Left { get { return !on ? "Off" : until == null ? "On" : Math.Max(1, (int)Math.Ceiling((until.Value - DateTime.UtcNow).TotalMinutes)) + " min"; } }
+        string Left { get { return !on ? Lang.T("Off") : until == null ? Lang.T("On") : string.Format(Lang.T("{0} min"), Math.Max(1, (int)Math.Ceiling((until.Value - DateTime.UtcNow).TotalMinutes))); } }
         public override string Sig() { return Left; }
 
         public override void DrawTile(Graphics g, int s)
@@ -194,11 +194,11 @@ namespace MacDock
         {
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Keep Awake"),
-                WidgetRow.Line("Status", !on ? "Off" : until == null ? "On until switched off" : Left + " left"),
-                WidgetRow.Buttons(B("30 min", () => Start(30)), B("1 hour", () => Start(60))),
-                Lit(WidgetRow.Buttons(B("Until switched off", () => Start(0))), on && until == null),
-                WidgetRow.Buttons(B("Turn off", Stop))
+                WidgetRow.Title(Lang.T("Keep Awake")),
+                WidgetRow.Line(Lang.T("Status"), !on ? Lang.T("Off") : until == null ? Lang.T("On until switched off") : string.Format(Lang.TC("awake:{0} left", "{0} left"), Left)),
+                WidgetRow.Buttons(B(Lang.T("30 min"), () => Start(30)), B(Lang.T("1 hour"), () => Start(60))),
+                Lit(WidgetRow.Buttons(B(Lang.T("Until switched off"), () => Start(0))), on && until == null),
+                WidgetRow.Buttons(B(Lang.T("Turn off"), Stop))
             };
         }
     }
@@ -207,8 +207,8 @@ namespace MacDock
     sealed class DesktopWidget : GlyphWidget
     {
         public override string Id { get { return "showdesktop"; } }
-        public override string Name { get { return "Show Desktop"; } }
-        public override string Desc { get { return "Minimizes every window; click again to bring them back."; } }
+        public override string Name { get { return Lang.T("Show Desktop"); } }
+        public override string Desc { get { return Lang.T("Minimizes every window; click again to bring them back."); } }
         public override string Category { get { return "System"; } }
         public override bool HasPanel { get { return false; } }
 
@@ -238,8 +238,8 @@ namespace MacDock
     sealed class SoundOutWidget : GlyphWidget, IWidgetMenu
     {
         public override string Id { get { return "soundout"; } }
-        public override string Name { get { return "Sound Output"; } }
-        public override string Desc { get { return "Switch speakers, headphones or a Bluetooth device in one click, with a volume slider."; } }
+        public override string Name { get { return Lang.T("Sound Output"); } }
+        public override string Desc { get { return Lang.T("Switch speakers, headphones or a Bluetooth device in one click, with a volume slider."); } }
         public override string Category { get { return "System"; } }
 
         volatile List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>(); volatile string current; volatile bool reading;
@@ -280,8 +280,8 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             try { Read(); } catch (Exception e) { Program.Log(e); }
-            var l = new List<WidgetRow> { WidgetRow.Title("Sound Output") };
-            if (list.Count == 0) l.Add(WidgetRow.Line("No output device", ""));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Sound Output")) };
+            if (list.Count == 0) l.Add(WidgetRow.Line(Lang.T("No output device"), ""));
             foreach (var each in list.Take(8))
             {
                 var d = each;
@@ -291,7 +291,7 @@ namespace MacDock
             }
             if (vol >= 0)
             {
-                var v = WidgetRow.Bar("Volume", (int)Math.Round(vol * 100) + "%", vol, Color.White);
+                var v = WidgetRow.Bar(Lang.T("Volume"), (int)Math.Round(vol * 100) + "%", vol, Color.White);
                 v.OnFrac = f => { Audio.SetLatest(f); vol = f; };
                 l.Add(v);
             }
@@ -303,8 +303,8 @@ namespace MacDock
     sealed class BtBatteryWidget : GlyphWidget
     {
         public override string Id { get { return "btbattery"; } }
-        public override string Name { get { return "Bluetooth Battery"; } }
-        public override string Desc { get { return "Charge of connected earbuds, mouse, keyboard or controller; red when one is low."; } }
+        public override string Name { get { return Lang.T("Bluetooth Battery"); } }
+        public override string Desc { get { return Lang.T("Charge of connected earbuds, mouse, keyboard or controller; red when one is low."); } }
         public override string Category { get { return "System"; } }
 
         volatile List<BtBattery> list = new List<BtBattery>(); volatile bool reading, loaded; DateTime readAt = DateTime.MinValue;
@@ -329,7 +329,7 @@ namespace MacDock
             Canvas(g, s, Rgb(0x3B82F6), Rgb(0x1D4ED8));
             var l = list;
             Stroke(g, Color.White, 3, P(19, 18), P(35, 31), P(27, 39), P(27, 9), P(35, 17), P(19, 30));
-            if (l.Count == 0) { Label(g, "None", 8, Color.White, 52); return; }
+            if (l.Count == 0) { Label(g, Lang.T("None"), 8, Color.White, 52); return; }
             BtBattery low = l[0];
             using (var p = RR(new RectangleF(39, 14, 18, 10), 2.5f)) using (var pen = new Pen(Color.White, 1.6f)) g.DrawPath(pen, p);
             Box(g, Level(low.Percent), 41, 16, Math.Max(2.5f, 14 * low.Percent / 100f), 6, 1);
@@ -339,11 +339,11 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Read(5);
-            var l = new List<WidgetRow> { WidgetRow.Title("Bluetooth Battery") };
-            if (list.Count == 0) l.Add(WidgetRow.Line(loaded ? "No connected device reports it" : "Reading...", ""));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Bluetooth Battery")) };
+            if (list.Count == 0) l.Add(WidgetRow.Line(loaded ? Lang.T("No connected device reports it") : Lang.T("Reading..."), ""));
             foreach (BtBattery d in list.Take(8)) l.Add(WidgetRow.Bar(Cut(Clean(d.Name), 30), d.Percent + "%", d.Percent / 100f, Level(d.Percent)));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Bluetooth settings", () => OpenUri("ms-settings:bluetooth"))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Bluetooth settings"), () => OpenUri("ms-settings:bluetooth"))));
             return l;
         }
     }
@@ -360,8 +360,8 @@ namespace MacDock
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
         public override string Id { get { return "power"; } }
-        public override string Name { get { return "Power Menu"; } }
-        public override string Desc { get { return "Lock, sleep, restart and shut down. Restart, shut down and sleep ask first."; } }
+        public override string Name { get { return Lang.T("Power Menu"); } }
+        public override string Desc { get { return Lang.T("Lock, sleep, restart and shut down. Restart, shut down and sleep ask first."); } }
         public override string Category { get { return "System"; } }
 
         string ask; Action run; DateTime askedAt;
@@ -390,18 +390,18 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Power") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Power")) };
             if (ask != null && (DateTime.UtcNow - askedAt).TotalSeconds < 15)
             {
                 l.Add(WidgetRow.Line(ask, ""));
-                var yes = WidgetRow.Buttons(B("Cancel", () => ask = null), B("Confirm", () => { Action a = run; ask = null; Widgets.ClosePopover(); After(200, a); }));
+                var yes = WidgetRow.Buttons(B(Lang.T("Cancel"), () => ask = null), B(Lang.T("Confirm"), () => { Action a = run; ask = null; Widgets.ClosePopover(); After(200, a); }));
                 yes.Col = Rgb(0xFF453A); yes.BtnOn = new List<bool> { false, true };
                 l.Add(yes);
                 return l;
             }
             ask = null;
-            l.Add(WidgetRow.Buttons(B("Lock", () => { Widgets.ClosePopover(); Saver.Lock(); }), B("Sleep", () => Ask("Put this PC to sleep?", () => Application.SetSuspendState(PowerState.Suspend, false, false)))));
-            l.Add(WidgetRow.Buttons(B("Restart", () => Ask("Restart this PC now?", () => Exit(0x02))), B("Shut Down", () => Ask("Shut down this PC now?", () => Exit(0x08)))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Lock"), () => { Widgets.ClosePopover(); Saver.Lock(); }), B(Lang.T("Sleep"), () => Ask(Lang.T("Put this PC to sleep?"), () => Application.SetSuspendState(PowerState.Suspend, false, false)))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Restart"), () => Ask(Lang.T("Restart this PC now?"), () => Exit(0x02))), B(Lang.T("Shut Down"), () => Ask(Lang.T("Shut down this PC now?"), () => Exit(0x08)))));
             return l;
         }
     }
@@ -410,8 +410,8 @@ namespace MacDock
     sealed class YearWidget : GlyphWidget
     {
         public override string Id { get { return "yearprogress"; } }
-        public override string Name { get { return "Year Progress"; } }
-        public override string Desc { get { return "How much of the year, month and week has gone, as three rings."; } }
+        public override string Name { get { return Lang.T("Year Progress"); } }
+        public override string Desc { get { return Lang.T("How much of the year, month and week has gone, as three rings."); } }
         public override string Category { get { return "Information"; } }
 
         static float Span(DateTime from, DateTime to) { return (float)((DateTime.Now - from).TotalSeconds / (to - from).TotalSeconds); }
@@ -443,11 +443,11 @@ namespace MacDock
             int left = (new DateTime(n.Year + 1, 1, 1) - n.Date).Days;
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Year Progress"),
+                WidgetRow.Title(Lang.T("Year Progress")),
                 WidgetRow.Bar(n.Year.ToString(), (Year * 100).ToString("0.0") + "%", Year, Rgb(0xFF375F)),
                 WidgetRow.Bar(n.ToString("MMMM", CultureInfo.CurrentCulture), Pct(Month) + "%", Month, Rgb(0x30D158)),
-                WidgetRow.Bar("This week", Pct(Week) + "%", Week, Rgb(0x0A84FF)),
-                WidgetRow.Line("Day " + n.DayOfYear, left + (left == 1 ? " day left" : " days left"))
+                WidgetRow.Bar(Lang.T("This week"), Pct(Week) + "%", Week, Rgb(0x0A84FF)),
+                WidgetRow.Line(string.Format(Lang.T("Day {0}"), n.DayOfYear), string.Format(Lang.T(left == 1 ? "{0} day left" : "{0} days left"), left))
             };
         }
     }

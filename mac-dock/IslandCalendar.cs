@@ -161,7 +161,7 @@ namespace MacDock
                 if (allDay || !whole)
                 {
                     string where = (Prop(item, "Location") as string ?? "") + " " + (Prop(item, "Body") as string ?? "");
-                    into.Add(new CalEvent { AllDay = whole, Source = 2, Title = Prop(item, "Subject") as string ?? "Meeting", Start = (DateTime)Prop(item, "Start"), End = (DateTime)Prop(item, "End"), JoinUrl = Ics.JoinLink(where) });
+                    into.Add(new CalEvent { AllDay = whole, Source = 2, Title = Prop(item, "Subject") as string ?? Lang.T("Meeting"), Start = (DateTime)Prop(item, "Start"), End = (DateTime)Prop(item, "End"), JoinUrl = Ics.JoinLink(where) });
                 }
                 item = Invoke(found, "GetNext", BindingFlags.InvokeMethod);
             }
@@ -174,7 +174,7 @@ namespace MacDock
     {
         sealed class Raw
         {
-            public string Uid = "", Title = "Meeting", Rule, Text = "";
+            public string Uid = "", Title = Lang.T("Meeting"), Rule, Text = "";
             public DateTime Start, End; // in Zone
             public TimeZoneInfo Zone = TimeZoneInfo.Local;
             public bool AllDay, Cancelled;
@@ -387,17 +387,17 @@ namespace MacDock
         static string ShortCountdown(CalEvent e)
         {
             double m = (e.Start - DateTime.Now).TotalMinutes;
-            return m <= 0 ? "Now" : (int)Math.Ceiling(m) + " min";
+            return m <= 0 ? Lang.T("Now") : string.Format(Lang.T("{0} min"), (int)Math.Ceiling(m));
         }
 
         static string Countdown(CalEvent e)
         {
             DateTime now = DateTime.Now;
-            if (e.Start <= now) return "Now · " + (int)Math.Ceiling((e.End - now).TotalMinutes) + " min left";
+            if (e.Start <= now) return string.Format(Lang.T("Now · {0} min left"), (int)Math.Ceiling((e.End - now).TotalMinutes));
             TimeSpan d = e.Start - now;
             string when = e.Start.ToString("h:mm tt") + (e.Start.Date != now.Date ? " " + e.Start.ToString("ddd") : "");
-            if (d.TotalMinutes < 60) return "in " + (int)Math.Ceiling(d.TotalMinutes) + " min · " + when;
-            if (d.TotalHours < 12) return "in " + (int)d.TotalHours + " h " + d.Minutes + " min · " + when;
+            if (d.TotalMinutes < 60) return string.Format(Lang.T("in {0} min · {1}"), (int)Math.Ceiling(d.TotalMinutes), when);
+            if (d.TotalHours < 12) return string.Format(Lang.T("in {0} h {1} min · {2}"), (int)d.TotalHours, d.Minutes, when);
             return when;
         }
 
@@ -415,7 +415,7 @@ namespace MacDock
             CalEvent e = CalendarFeed.Next;
             if (e == null)
             {
-                g.DrawStringAA(CalendarFeed.Offline ? NetCfg.Blocked : CalendarFeed.Failed ? "Calendar could not be loaded" : "No upcoming meetings", bodyFont, gray, new RectangleF(tx, card.Top, card.Right - tx - 8, card.Height), fmt);
+                g.DrawStringAA(CalendarFeed.Offline ? Lang.T(NetCfg.Blocked) : CalendarFeed.Failed ? Lang.T("Calendar could not be loaded") : Lang.T("No upcoming meetings"), bodyFont, gray, new RectangleF(tx, card.Top, card.Right - tx - 8, card.Height), fmt);
                 return;
             }
             float jw = e.JoinUrl != null ? 66 * Ds : 0, tw = card.Right - tx - jw - 14, half = card.Height / 2f;
@@ -429,7 +429,7 @@ namespace MacDock
             using (var path = Layered.RoundedRect(r, r.Height / 2f))
             using (var b = new SolidBrush(A(Color.FromArgb(48, 209, 88), alpha))) g.FillPath(b, path);
             IslandGlyphs.DrawSharp(g, "video", r.Left + 17 * Ds, cy, 0.6f * Ds, A(Color.White, alpha));
-            g.DrawStringAA("Join", boldFont, white, new RectangleF(r.Left + 27 * Ds, r.Top, r.Width - 29 * Ds, r.Height), fmt);
+            g.DrawStringAA(Lang.T("Join"), boldFont, white, new RectangleF(r.Left + 27 * Ds, r.Top, r.Width - 29 * Ds, r.Height), fmt);
         }
 
         void Join(string url)

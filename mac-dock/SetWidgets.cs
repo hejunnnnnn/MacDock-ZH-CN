@@ -25,53 +25,53 @@ namespace MacDock
 
         void DesktopWidgetSettings()
         {
-            Head("General");
+            Head(Lang.T("General"));
             SetCard c = NewCard();
-            Toggle(c, "Hide all widgets", DeskWidgets.Hidden, v => DeskWidgets.SetHidden(v));
-            Link(c, "Edit desktop widgets", null, () => DeskWidgets.OpenGallery());
-            Head("Style and motion");
+            Toggle(c, Lang.T("Hide all widgets"), DeskWidgets.Hidden, v => DeskWidgets.SetHidden(v));
+            Link(c, Lang.T("Edit desktop widgets"), null, () => DeskWidgets.OpenGallery());
+            Head(Lang.T("Style and motion"));
             c = NewCard();
-            Toggle(c, "Dynamic Island look for expanded widgets", DeskArt.IslandLook, v => SetCfg.SetBool("desktop-widget-island-look", v));
-            Toggle(c, "Press and hover animations (widgets and Dynamic Island)", SetCfg.GetBool("widget-press-motion", true), v => SetCfg.SetBool("widget-press-motion", v));
-            Head("Expanding and stacks");
+            Toggle(c, Lang.T("Dynamic Island look for expanded widgets"), DeskArt.IslandLook, v => SetCfg.SetBool("desktop-widget-island-look", v));
+            Toggle(c, Lang.T("Press and hover animations (widgets and Dynamic Island)"), SetCfg.GetBool("widget-press-motion", true), v => SetCfg.SetBool("widget-press-motion", v));
+            Head(Lang.T("Expanding and stacks"));
             c = NewCard();
-            Toggle(c, "Click a widget to expand it", DeskExpand.Enabled, v => { SetCfg.SetBool("desktop-widget-expand", v); if (!v) DeskExpand.Shut(); });
-            Toggle(c, "Drag one widget onto another to stack them", DeskWidgets.StacksOn, v => SetCfg.SetBool("desktop-widget-stacks", v));
-            Toggle(c, "Smart Stack: change by time of day", DeskWidgets.SmartOn, v => SetCfg.SetBool("desktop-widget-smartstack", v));
+            Toggle(c, Lang.T("Click a widget to expand it"), DeskExpand.Enabled, v => { SetCfg.SetBool("desktop-widget-expand", v); if (!v) DeskExpand.Shut(); });
+            Toggle(c, Lang.T("Drag one widget onto another to stack them"), DeskWidgets.StacksOn, v => SetCfg.SetBool("desktop-widget-stacks", v));
+            Toggle(c, Lang.T("Smart Stack: change by time of day"), DeskWidgets.SmartOn, v => SetCfg.SetBool("desktop-widget-smartstack", v));
         }
 
         void WidgetDataSettings()
         {
-            Head("Region");
+            Head(Lang.T("Region"));
             RegionRow(NewCard());
-            Head("Internet widgets");
+            Head(Lang.T("Internet widgets"));
             SetCard net = NewCard();
             foreach (NetFeed item in DeskNet.All)
             {
                 NetFeed f = item;
-                Toggle(net, f.Name + " (from " + f.Source + ")", f.On, v => { f.On = v; f.Want(true); });
+                Toggle(net, string.Format(Lang.T("{0} (from {1})"), f.Name, f.Source), f.On, v => { f.On = v; f.Want(true); });
             }
-            Note("Off by default; each also needs \"Allow internet features\".");
-            Head("Data refresh");
+            Note(Lang.T("Off by default; each also needs \"Allow internet features\"."));
+            Head(Lang.T("Data refresh"));
             SetCard every = NewCard();
             foreach (NetFeed item in DeskNet.All)
             {
                 NetFeed f = item;
-                Func<int, string> span = m => m < 60 ? m + " min" : m / 60 + " h";
+                Func<int, string> span = m => m < 60 ? m + Lang.T(" min") : m / 60 + Lang.T(" h");
                 SetRow row = null;
-                row = Link(every, f.Name + ": refresh every", span(f.Minutes), () => { f.Minutes = f.Choices[(Array.IndexOf(f.Choices, f.Minutes) + 1) % f.Choices.Length]; row.Value = span(f.Minutes); row.Invalidate(); });
+                row = Link(every, string.Format(Lang.T("{0}: refresh every"), f.Name), span(f.Minutes), () => { f.Minutes = f.Choices[(Array.IndexOf(f.Choices, f.Minutes) + 1) % f.Choices.Length]; row.Value = span(f.Minutes); row.Invalidate(); });
             }
         }
 
         void WidgetsPage()
         {
             DesktopWidgetSettings();
-            Head("Widgets and data");
+            Head(Lang.T("Widgets and data"));
             SubPageCard("widgets-gallery", "widgets-data");
             CaptureLink();
-            Head("AI assistants");
+            Head(Lang.T("AI assistants"));
             SetCard ai = NewCard();
-            Link(ai, "Choose AI assistants", "Island Widgets", () => BeginInvoke((Action)(() => GoTo("island-widgets", true))));
+            Link(ai, Lang.T("Choose AI assistants"), Lang.T("Island Widgets"), () => BeginInvoke((Action)(() => GoTo("island-widgets", true))));
         }
 
         void WidgetGalleryPage()
@@ -82,12 +82,12 @@ namespace MacDock
             {
                 var group = Widgets.All.Where(x => x.Category == cat).ToList();
                 if (group.Count == 0) continue;
-                Head(cat);
+                Head(Lang.T(cat));
                 Control head = flow[flow.Count - 1];
                 var all = new CrispLabel { Size = new Size(54, 24), AutoSize = false, UseMnemonic = false, Cursor = Cursors.Hand,
                     Font = Typography.Secondary(), ForeColor = SetUi.Accent, BackColor = SetUi.Content, Padding = Padding.Empty };
                 var switches = new List<SetToggle>();
-                Action sync = () => { all.Text = switches.All(t => t.On) ? "All off" : "All on"; all.Invalidate(); };
+                Action sync = () => { all.Text = switches.All(t => t.On) ? Lang.T("All off") : Lang.T("All on"); all.Invalidate(); };
                 SetCard c = NewCard();
                 foreach (DockWidget dw in group)
                 {
@@ -113,7 +113,7 @@ namespace MacDock
                 head.SizeChanged += (s, e) => place();
                 place();
             }
-            Note("Click a widget to open it; right-click for options.");
+            Note(Lang.T("Click a widget to open it; right-click for options."));
         }
     }
 }

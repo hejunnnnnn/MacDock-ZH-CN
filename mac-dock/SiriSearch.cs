@@ -233,7 +233,7 @@ namespace MacDock
                 try { sum = IslandCalc.Evaluate(typed, out note); }
                 finally { IslandCalc.NoNetwork = was; }
                 if (sum != null && sum != typed && Regex.IsMatch(typed, @"\d"))
-                    add("Calculator", new[] { new SiriHit { Name = sum, Sub = typed + "  ·  Enter copies", Glyph = "", Tint = Color.FromArgb(255, 149, 10), Open = Later(() => { try { Clipboard.SetText(sum); } catch (Exception ex) { Program.Log(ex); } }) } }, 1);
+                    add("Calculator", new[] { new SiriHit { Name = sum, Sub = string.Format(Lang.T("{0}  ·  Enter copies"), typed), Glyph = "", Tint = Color.FromArgb(255, 149, 10), Open = Later(() => { try { Clipboard.SetText(sum); } catch (Exception ex) { Program.Log(ex); } }) } }, 1);
 
                 List<KeyValuePair<string, string>> apps;
                 lock (AppDirectory.Names) apps = AppDirectory.Apps.ToList();
@@ -241,14 +241,14 @@ namespace MacDock
                 {
                     string target = ShellIcons.AppsFolderPrefix + a.Value, name = ItemNames.Display(target, a.Key);
                     string exe = a.Value.Length > 3 && a.Value[1] == ':' ? a.Value : null; // a program path, else a Store app id
-                    return new SiriHit { Name = name, Sub = "Application", IconPath = target, Score = Math.Min(SiriIndex.Rank(name, what), SiriIndex.Rank(a.Key, what)), Open = Later(() => Pwa.Launch(target)), Reveal = exe == null ? null : Reveal(exe) };
+                    return new SiriHit { Name = name, Sub = Lang.T("Application"), IconPath = target, Score = Math.Min(SiriIndex.Rank(name, what), SiriIndex.Rank(a.Key, what)), Open = Later(() => Pwa.Launch(target)), Reveal = exe == null ? null : Reveal(exe) };
                 }), 5);
 
                 Func<string, string, int> keyword = (name, words) => Math.Min(SiriIndex.Rank(name, what), what.Length > 2 && (" " + words).Contains(" " + what) ? 4 : 9);
-                add("System Settings", SiriIndex.Windows.Select(r => r.Split('|')).Select(r => new SiriHit { Name = r[0], Sub = "Windows Settings", Glyph = "", Score = keyword(r[0], r[2]), Open = Later(() => Start("ms-settings:" + r[1])) })
-                    .Concat(SiriIndex.Dock.Select(r => r.Split('|')).Select(r => new SiriHit { Name = r[1], Sub = "MacDock Settings", Glyph = "", Tint = Color.FromArgb(56, 142, 255), Score = keyword(r[1], r[2]), Open = Later(() => SettingsForm.ShowSettings(r[0])) })), 4);
+                add("System Settings", SiriIndex.Windows.Select(r => r.Split('|')).Select(r => new SiriHit { Name = Lang.T(r[0]), Sub = Lang.T("Windows Settings"), Glyph = "", Score = keyword(r[0], r[2]), Open = Later(() => Start("ms-settings:" + r[1])) })
+                    .Concat(SiriIndex.Dock.Select(r => r.Split('|')).Select(r => new SiriHit { Name = Lang.T(r[1]), Sub = Lang.T("MacDock Settings"), Glyph = "", Tint = Color.FromArgb(56, 142, 255), Score = keyword(r[1], r[2]), Open = Later(() => SettingsForm.ShowSettings(r[0])) })), 4);
 
-                Func<string, string, string, Action, SiriHit> act = (name, words, glyph, open) => new SiriHit { Name = name, Sub = "System", Glyph = glyph, Tint = Color.FromArgb(150, 90, 255), Score = keyword(name, words), Open = open };
+                Func<string, string, string, Action, SiriHit> act = (name, words, glyph, open) => new SiriHit { Name = Lang.T(name), Sub = Lang.T("System"), Glyph = glyph, Tint = Color.FromArgb(150, 90, 255), Score = keyword(name, words), Open = open };
                 add("Actions", new[]
                 {
                     act("Toggle Dark Mode", "dark light appearance", "", Command("toggle dark mode")),
@@ -262,19 +262,19 @@ namespace MacDock
                     act("Sleep", "suspend standby", "", Later(() => Application.SetSuspendState(PowerState.Suspend, false, false))),
                 }, 3);
 
-                add("Open Windows", windows.Select(w => new SiriHit { Name = w.Key, Sub = "Switch to window", Glyph = "", Score = SiriIndex.Rank(w.Key, what), Open = Later(() => WinUtil.Focus(w.Value)) }), 3);
+                add("Open Windows", windows.Select(w => new SiriHit { Name = w.Key, Sub = Lang.T("Switch to window"), Glyph = "", Score = SiriIndex.Rank(w.Key, what), Open = Later(() => WinUtil.Focus(w.Value)) }), 3);
 
-                add("Reminders", IslandNotes.Items.Select(n => new SiriHit { Name = n.Text, Sub = n.When.Length > 0 ? n.When : "Reminder", Glyph = "", Tint = Color.FromArgb(255, 159, 10), Score = SiriIndex.Rank(n.Text, what), Open = () => S.Show(new RemindersView()) }), 3);
+                add("Reminders", IslandNotes.Items.Select(n => new SiriHit { Name = n.Text, Sub = n.When.Length > 0 ? n.When : Lang.T("Reminder"), Glyph = "", Tint = Color.FromArgb(255, 159, 10), Score = SiriIndex.Rank(n.Text, what), Open = () => S.Show(new RemindersView()) }), 3);
                 if (what.Length > 1)
                     add("Calendar", LocalEvents.Range(DateTime.Today, DateTime.Today.AddDays(366), true).GroupBy(e => e.Title).Select(e => e.First()).Select(e => new SiriHit { Name = e.Title, Sub = e.Start.ToString(e.AllDay ? "ddd d MMM" : "ddd d MMM, h:mm tt"), Glyph = "", Tint = Color.FromArgb(255, 69, 58), Score = SiriIndex.Rank(e.Title, what), Open = () => S.Show(new CalendarView()) }), 3);
                 add("Notes", QuickNotes.All.Where(n => n.Text.Trim().Length > 0).Select(n =>
                 {
                     string first = n.Text.Trim().Split('\n')[0].Trim();
-                    return new SiriHit { Name = first, Sub = "Note", Glyph = "", Tint = Color.FromArgb(255, 204, 0), Score = what.Length > 1 && n.Text.ToLowerInvariant().Contains(what) ? Math.Min(4, SiriIndex.Rank(first, what)) : 9, Open = () => { QuickNotes.Select(n); S.Show(new QuickNoteView()); } };
+                    return new SiriHit { Name = first, Sub = Lang.T("Note"), Glyph = "", Tint = Color.FromArgb(255, 204, 0), Score = what.Length > 1 && n.Text.ToLowerInvariant().Contains(what) ? Math.Min(4, SiriIndex.Rank(first, what)) : 9, Open = () => { QuickNotes.Select(n); S.Show(new QuickNoteView()); } };
                 }), 3);
 
                 if (f != null && what.Length > 1)
-                    add("Clipboard", f.clips.Where(c => c.Label != null).Select(c => new SiriHit { Name = c.Label, Sub = "Enter copies it again", Glyph = "", Score = ((c.Text ?? c.Label).ToLowerInvariant().Contains(what)) ? 4 : 9, Open = Later(() => CopyClip(c)) }), 3);
+                    add("Clipboard", f.clips.Where(c => c.Label != null).Select(c => new SiriHit { Name = c.Label, Sub = Lang.T("Enter copies it again"), Glyph = "", Score = ((c.Text ?? c.Label).ToLowerInvariant().Contains(what)) ? 4 : 9, Open = Later(() => CopyClip(c)) }), 3);
 
                 // files: the newest answer that belongs to what is typed (or to its beginning, while the next one is on the way)
                 string key = fileCache.Keys.Where(k => typed.StartsWith(k, StringComparison.OrdinalIgnoreCase)).OrderByDescending(k => k.Length).FirstOrDefault();
@@ -291,7 +291,7 @@ namespace MacDock
                 SiriHit top = groups.Count > 0 && groups[0][0].Section == "Calculator" ? groups[0][0]
                     : groups.Select(g => g[0]).Where(h => h.Score <= 3).OrderBy(h => h.Score).FirstOrDefault();
                 bool asks = typed.EndsWith("?") || Regex.IsMatch(q, @"^(set|start|remind|turn|take|what|who|how|why|when|where|cancel|stop|show my|add|create|can|is|are|tell|write)\b.+");
-                var siri = new SiriHit { Section = "Siri", Name = "Ask Siri “" + typed + "”", Sub = "Commands and questions, on this PC", Glyph = "", Tint = Color.FromArgb(160, 90, 255), Open = Command(typed) };
+                var siri = new SiriHit { Section = "Siri", Name = string.Format(Lang.T("Ask Siri “{0}”"), typed), Sub = Lang.T("Commands and questions, on this PC"), Glyph = "", Tint = Color.FromArgb(160, 90, 255), Open = Command(typed) };
                 if (asks && (top == null || top.Section != "Calculator")) top = siri;
                 if (top != null)
                 {
@@ -300,9 +300,9 @@ namespace MacDock
                 }
                 foreach (var g in groups) hits.AddRange(g);
                 if (top != siri) hits.Add(siri);
-                hits.Add(new SiriHit { Section = "More", Name = "Add Reminder", Sub = typed, Glyph = "", Tint = Color.FromArgb(255, 159, 10), Open = Command("remind me to " + typed) });
-                hits.Add(new SiriHit { Section = "More", Name = "New Note", Sub = typed, Glyph = "", Tint = Color.FromArgb(255, 204, 0), Open = () => { QuickNotes.Write(QuickNotes.Create(), typed); S.Show(new QuickNoteView()); } });
-                hits.Add(new SiriHit { Section = "More", Name = "Search the Web", Sub = "Opens your browser", Glyph = "", Tint = Color.FromArgb(10, 132, 255), Open = Later(() => Start("https://www.google.com/search?q=" + Uri.EscapeDataString(typed))) });
+                hits.Add(new SiriHit { Section = "More", Name = Lang.T("Add Reminder"), Sub = typed, Glyph = "", Tint = Color.FromArgb(255, 159, 10), Open = Command("remind me to " + typed) });
+                hits.Add(new SiriHit { Section = "More", Name = Lang.T("New Note"), Sub = typed, Glyph = "", Tint = Color.FromArgb(255, 204, 0), Open = () => { QuickNotes.Write(QuickNotes.Create(), typed); S.Show(new QuickNoteView()); } });
+                hits.Add(new SiriHit { Section = "More", Name = Lang.T("Search the Web"), Sub = Lang.T("Opens your browser"), Glyph = "", Tint = Color.FromArgb(10, 132, 255), Open = Later(() => Start("https://www.google.com/search?q=" + Uri.EscapeDataString(typed))) });
                 selected = Math.Max(0, Math.Min(selected, hits.Count - 1));
                 S.Changed();
             }
@@ -386,7 +386,7 @@ namespace MacDock
                     SiriHit x = hits[i];
                     bool head = x.Section != last, top = x.Section == "Top Hit";
                     float rh = (top ? TopH : RowH) * s, begin = y;
-                    if (head) { last = x.Section; if (y + HeadH * s > panel.Top && y < panel.Bottom) S.Say(g, x.Section, S.Small, S.Gray(a), new RectangleF(left + 8 * s, y + 3 * s, w, 16 * s)); y += HeadH * s; }
+                    if (head) { last = x.Section; if (y + HeadH * s > panel.Top && y < panel.Bottom) S.Say(g, Lang.T(x.Section), S.Small, S.Gray(a), new RectangleF(left + 8 * s, y + 3 * s, w, 16 * s)); y += HeadH * s; }
                     var r = new RectangleF(left, y, w, rh - 2 * s);
                     if (i == selected) { chosenTop = begin - panel.Top + S.Scroll - 8 * s; chosenBottom = r.Bottom - panel.Top + S.Scroll + 8 * s; }
                     if (r.Bottom > panel.Top && r.Top < panel.Bottom)
@@ -407,7 +407,7 @@ namespace MacDock
                         string name = Typography.Safe(x.Name.Replace('\r', ' ').Replace('\n', ' '));
                         S.Say(g, name, Typography.FontFor(S.Row, name), S.White(a), new RectangleF(tx, r.Top + r.Height / 2 - 17 * s, tw, 18 * s));
                         string sub = x.Sub.Replace('\r', ' ').Replace('\n', ' ');
-                        if (i == selected && x.Reveal != null) sub = "Ctrl+Enter shows it in Explorer  ·  " + sub;
+                        if (i == selected && x.Reveal != null) sub = string.Format(Lang.T("Ctrl+Enter shows it in Explorer  ·  {0}"), sub);
                         S.Say(g, sub, S.Caption, i == selected ? S.White(a * 4 / 5) : S.Gray(a), new RectangleF(tx, r.Top + r.Height / 2 + 1 * s, tw, 16 * s));
                         int at = i;
                         var area = RectangleF.Intersect(r, panel);

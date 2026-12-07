@@ -92,8 +92,8 @@ namespace MacDock
     sealed class SunWidget : TextWidget
     {
         public override string Id { get { return "sunmoon"; } }
-        public override string Name { get { return "Sun and Moon"; } }
-        public override string Desc { get { return "Sunrise, sunset, day length and moon phase for the Island weather's city."; } }
+        public override string Name { get { return Lang.T("Sun and Moon"); } }
+        public override string Desc { get { return Lang.T("Sunrise, sunset, day length and moon phase for the Island weather's city."); } }
         public override string Category { get { return "Information"; } }
 
         public override void Tick() { if (SetCfg.GetBool("island-weather", true)) WeatherFeed.Ensure(); }
@@ -146,35 +146,35 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Sun and Moon") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Sun and Moon")) };
             Weather w = Place.Current;
             if (w == null)
             {
-                l.Add(WidgetRow.Line("No location yet", ""));
+                l.Add(WidgetRow.Line(Lang.T("No location yet"), ""));
                 if (!NetCfg.Allowed) l.Add(WidgetRow.Line(NetCfg.Blocked, ""));
                 else
                 {
-                    l.Add(WidgetRow.Line("Turn on Island weather", ""));
-                    l.Add(WidgetRow.Line("or the Weather widget once.", ""));
+                    l.Add(WidgetRow.Line(Lang.T("Turn on Island weather"), ""));
+                    l.Add(WidgetRow.Line(Lang.T("or the Weather widget once."), ""));
                 }
             }
             else
             {
-                l.Add(WidgetRow.Line("Place", Clean(w.City)));
+                l.Add(WidgetRow.Line(Lang.T("Place"), Clean(w.City)));
                 DateTime rise, set;
                 if (Sun(DateTime.Today, w.Lat, w.Lon, out rise, out set))
                 {
                     TimeSpan len = set - rise;
-                    l.Add(WidgetRow.Line("Sunrise", rise.ToString("t", CultureInfo.CurrentCulture)));
-                    l.Add(WidgetRow.Line("Sunset", set.ToString("t", CultureInfo.CurrentCulture)));
-                    l.Add(WidgetRow.Line("Day length", (int)len.TotalHours + " h " + len.Minutes + " min"));
-                    l.Add(WidgetRow.Line("Times are in this PC's time zone", ""));
+                    l.Add(WidgetRow.Line(Lang.T("Sunrise"), rise.ToString("t", CultureInfo.CurrentCulture)));
+                    l.Add(WidgetRow.Line(Lang.T("Sunset"), set.ToString("t", CultureInfo.CurrentCulture)));
+                    l.Add(WidgetRow.Line(Lang.T("Day length"), string.Format(Lang.T("{0} h {1} min"), (int)len.TotalHours, len.Minutes)));
+                    l.Add(WidgetRow.Line(Lang.T("Times are in this PC's time zone"), ""));
                 }
-                else l.Add(WidgetRow.Line("No sunrise or sunset today", ""));
+                else l.Add(WidgetRow.Line(Lang.T("No sunrise or sunset today"), ""));
             }
             double p = MoonAge;
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Line(MoonName(p), (int)Math.Round((1 - Math.Cos(2 * Math.PI * p)) * 50) + "% lit"));
+            l.Add(WidgetRow.Line(Lang.T(MoonName(p)), string.Format(Lang.T("{0}% lit"), (int)Math.Round((1 - Math.Cos(2 * Math.PI * p)) * 50))));
             return l;
         }
     }
@@ -183,8 +183,8 @@ namespace MacDock
     sealed class AirWidget : TextWidget
     {
         public override string Id { get { return "air"; } }
-        public override string Name { get { return "Air Quality and UV"; } }
-        public override string Desc { get { return "US air quality index and UV index for the weather city (Open-Meteo, every 30 minutes)."; } }
+        public override string Name { get { return Lang.T("Air Quality and UV"); } }
+        public override string Desc { get { return Lang.T("US air quality index and UV index for the weather city (Open-Meteo, every 30 minutes)."); } }
         public override string Category { get { return "Information"; } }
 
         sealed class Air { public double Aqi, Uv, Pm; }
@@ -203,7 +203,7 @@ namespace MacDock
             });
         }
 
-        static string Level(double a) { return a <= 50 ? "Good" : a <= 100 ? "Moderate" : a <= 150 ? "Unhealthy for some" : a <= 200 ? "Unhealthy" : a <= 300 ? "Very unhealthy" : "Hazardous"; }
+        static string Level(double a) { return a <= 50 ? Lang.T("Good") : a <= 100 ? Lang.T("Moderate") : a <= 150 ? Lang.T("Unhealthy for some") : a <= 200 ? Lang.T("Unhealthy") : a <= 300 ? Lang.T("Very unhealthy") : Lang.T("Hazardous"); }
         static Color Shade(double a) { return a <= 50 ? Color.FromArgb(40, 170, 80) : a <= 100 ? Color.FromArgb(210, 160, 0) : a <= 150 ? Color.FromArgb(230, 110, 20) : Color.FromArgb(200, 50, 60); }
         public override string Sig() { Air a = NetCfg.Allowed ? air.Value : null; return a == null ? "" : ((int)a.Aqi).ToString(); }
 
@@ -219,16 +219,16 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Air Quality and UV") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Air Quality and UV")) };
             Weather w = Place.Current; Air a = air.Value;
             if (!NetCfg.Allowed) l.Add(WidgetRow.Line(NetCfg.Blocked, ""));
-            else if (w == null) l.Add(WidgetRow.Line("Waiting for the weather location", ""));
-            else if (a == null) l.Add(WidgetRow.Line(air.Failed ? "Could not reach Open-Meteo" : "Loading...", ""));
+            else if (w == null) l.Add(WidgetRow.Line(Lang.T("Waiting for the weather location"), ""));
+            else if (a == null) l.Add(WidgetRow.Line(air.Failed ? Lang.T("Could not reach Open-Meteo") : Lang.T("Loading..."), ""));
             else
             {
-                l.Add(WidgetRow.Line("Place", Clean(w.City)));
-                l.Add(WidgetRow.Big(((int)a.Aqi).ToString(), Level(a.Aqi) + " (US AQI)"));
-                l.Add(WidgetRow.Bar("UV index", a.Uv.ToString("0.#"), (float)(a.Uv / 11), a.Uv < 3 ? Green : a.Uv < 6 ? Color.FromArgb(255, 159, 10) : Red));
+                l.Add(WidgetRow.Line(Lang.T("Place"), Clean(w.City)));
+                l.Add(WidgetRow.Big(((int)a.Aqi).ToString(), string.Format(Lang.T("{0} (US AQI)"), Level(a.Aqi))));
+                l.Add(WidgetRow.Bar(Lang.T("UV index"), a.Uv.ToString("0.#"), (float)(a.Uv / 11), a.Uv < 3 ? Green : a.Uv < 6 ? Color.FromArgb(255, 159, 10) : Red));
                 l.Add(WidgetRow.Line("PM2.5", a.Pm.ToString("0.#") + " ug/m3"));
             }
             return l;
@@ -239,8 +239,8 @@ namespace MacDock
     sealed class CryptoWidget : TextWidget
     {
         public override string Id { get { return "crypto"; } }
-        public override string Name { get { return "Crypto Ticker"; } }
-        public override string Desc { get { return "Bitcoin, Ether and two coins of your choice from CoinGecko, delayed by a few minutes."; } }
+        public override string Name { get { return Lang.T("Crypto Ticker"); } }
+        public override string Desc { get { return Lang.T("Bitcoin, Ether and two coins of your choice from CoinGecko, delayed by a few minutes."); } }
         public override string Category { get { return "Information"; } }
 
         sealed class Coin { public string Id; public double Price, Change; }
@@ -289,20 +289,20 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Crypto - delayed prices") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Crypto - delayed prices")) };
             Coin[] c = prices.Value;
             if (!NetCfg.Allowed) l.Add(WidgetRow.Line(NetCfg.Blocked, ""));
-            else if (c == null) l.Add(WidgetRow.Line(prices.Failed ? "Could not reach CoinGecko" : "Loading...", ""));
+            else if (c == null) l.Add(WidgetRow.Line(prices.Failed ? Lang.T("Could not reach CoinGecko") : Lang.T("Loading..."), ""));
             else foreach (Coin x in c)
-                l.Add(WidgetRow.Line(Cut(x.Id, 18), x.Price < 0 ? "Unknown coin" : Money(x.Price) + "  " + x.Change.ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "%"));
-            l.Add(WidgetRow.Line("CoinGecko, updated every 5 min", ""));
-            l.Add(WidgetRow.Buttons(B("Edit coin 3", () => Dialog(() => Edit(3))), B("Edit coin 4", () => Dialog(() => Edit(4)))));
+                l.Add(WidgetRow.Line(Cut(x.Id, 18), x.Price < 0 ? Lang.T("Unknown coin") : Money(x.Price) + "  " + x.Change.ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + "%"));
+            l.Add(WidgetRow.Line(Lang.T("CoinGecko, updated every 5 min"), ""));
+            l.Add(WidgetRow.Buttons(B(string.Format(Lang.T("Edit coin {0}"), 3), () => Dialog(() => Edit(3))), B(string.Format(Lang.T("Edit coin {0}"), 4), () => Dialog(() => Edit(4)))));
             return l;
         }
 
         static void Edit(int n)
         {
-            string t = RenameBox.Show(Slot(n), "CoinGecko coin id (e.g. cardano)");
+            string t = RenameBox.Show(Slot(n), Lang.T("CoinGecko coin id (e.g. cardano)"));
             if (t != null && Regex.IsMatch(t.Trim().ToLowerInvariant(), "^[a-z0-9-]{1,60}$")) SetCfg.Set("widget-coin-" + n, t.Trim().ToLowerInvariant(), true);
         }
     }
@@ -311,8 +311,8 @@ namespace MacDock
     sealed class NewsWidget : TextWidget
     {
         public override string Id { get { return "news"; } }
-        public override string Name { get { return "News"; } }
-        public override string Desc { get { return "Six headlines from an RSS feed you choose (BBC World by default), every 15 minutes."; } }
+        public override string Name { get { return Lang.T("News"); } }
+        public override string Desc { get { return Lang.T("Six headlines from an RSS feed you choose (BBC World by default), every 15 minutes."); } }
         public override string Category { get { return "Information"; } }
 
         sealed class Story { public string Title = "", Link = ""; }
@@ -357,7 +357,7 @@ namespace MacDock
         public override void DrawTile(Graphics g, int s)
         {
             Plate(g, s, Color.FromArgb(254, 254, 255), Color.FromArgb(232, 232, 238));
-            D(g, "NEWS", s * 0.2f, FontStyle.Bold, Red, new RectangleF(0, s * 0.14f, s, s * 0.28f), StringAlignment.Center, false);
+            D(g, Lang.T("NEWS"), s * 0.2f, FontStyle.Bold, Red, new RectangleF(0, s * 0.14f, s, s * 0.28f), StringAlignment.Center, false);
             using (var pen = new Pen(Color.FromArgb(150, 150, 158), s * 0.045f))
                 for (int i = 0; i < 3; i++) g.DrawLine(pen, s * 0.2f, s * (0.52f + 0.12f * i), s * (i == 2 ? 0.6f : 0.8f), s * (0.52f + 0.12f * i));
         }
@@ -365,11 +365,11 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Headlines - click to open") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Headlines - click to open")) };
             Story[] list = news.Value;
             if (!NetCfg.Allowed) l.Add(WidgetRow.Line(NetCfg.Blocked, ""));
-            else if (list == null) l.Add(WidgetRow.Line(news.Failed ? "Could not read that feed" : "Loading...", ""));
-            else if (list.Length == 0) l.Add(WidgetRow.Line("No headlines in that feed", ""));
+            else if (list == null) l.Add(WidgetRow.Line(news.Failed ? Lang.T("Could not read that feed") : Lang.T("Loading..."), ""));
+            else if (list.Length == 0) l.Add(WidgetRow.Line(Lang.T("No headlines in that feed"), ""));
             else foreach (Story each in list)
             {
                 Story st = each;
@@ -378,13 +378,13 @@ namespace MacDock
                     l.Add(WidgetRow.Entry(null, lines[i] + (i == 1 && lines.Count > 2 ? "..." : ""), "", () => Web.Open(st.Link)));
                 l.Add(WidgetRow.Gap());
             }
-            l.Add(WidgetRow.Buttons(B("Change feed", () => Dialog(Edit))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Change feed"), () => Dialog(Edit))));
             return l;
         }
 
         static void Edit()
         {
-            string t = RenameBox.Show(Url, "RSS feed address (https://...)");
+            string t = RenameBox.Show(Url, Lang.T("RSS feed address (https://...)"));
             if (t == null) return;
             t = t.Trim();
             if (t.Length == 0) SetCfg.Set("widget-news-url", null, true);
@@ -486,8 +486,8 @@ namespace MacDock
     sealed class RulerWidget : TextWidget
     {
         public override string Id { get { return "ruler"; } }
-        public override string Name { get { return "Screen Ruler"; } }
-        public override string Desc { get { return "A see-through ruler: drag to move, pull the corner to resize, Esc or X to close."; } }
+        public override string Name { get { return Lang.T("Screen Ruler"); } }
+        public override string Desc { get { return Lang.T("A see-through ruler: drag to move, pull the corner to resize, Esc or X to close."); } }
         public override bool Click() { RulerForm.Open(); return true; }
 
         public override void DrawTile(Graphics g, int s)
@@ -499,7 +499,7 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            return new List<WidgetRow> { WidgetRow.Title("Screen Ruler"), WidgetRow.Buttons(B("Show or hide ruler", () => { Widgets.ClosePopover(); RulerForm.Open(); })) };
+            return new List<WidgetRow> { WidgetRow.Title(Lang.T("Screen Ruler")), WidgetRow.Buttons(B(Lang.T("Show or hide ruler"), () => { Widgets.ClosePopover(); RulerForm.Open(); })) };
         }
     }
 
@@ -691,16 +691,16 @@ namespace MacDock
     sealed class QrWidget : TextWidget
     {
         public override string Id { get { return "qr"; } }
-        public override string Name { get { return "QR Generator"; } }
-        public override string Desc { get { return "Turns typed or copied text (up to 213 bytes) into a QR code, made on this PC."; } }
+        public override string Name { get { return Lang.T("QR Generator"); } }
+        public override string Desc { get { return Lang.T("Turns typed or copied text (up to 213 bytes) into a QR code, made on this PC."); } }
 
-        Bitmap code; string note = "From the clipboard, or type it";
+        Bitmap code; string note = Lang.T("From the clipboard, or type it");
 
         void Make(string text)
         {
-            if (string.IsNullOrEmpty(text)) { note = "No text there"; return; }
+            if (string.IsNullOrEmpty(text)) { note = Lang.T("No text there"); return; }
             bool[,] m = Qr.Make(text);
-            if (m == null) { note = "Too long (213 bytes at most)"; return; }
+            if (m == null) { note = Lang.T("Too long (213 bytes at most)"); return; }
             code = Qr.Draw(m, 8); // replaced pictures are left to the collector: the panel may still be drawing them
             note = Cut(Clean(text), 34);
         }
@@ -722,11 +722,11 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("QR Generator") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("QR Generator")) };
             if (code != null) l.Add(WidgetRow.Picture(code));
             l.Add(WidgetRow.Line(note, ""));
-            l.Add(WidgetRow.Buttons(B("From clipboard", () => { try { Make(Clipboard.ContainsText() ? Clipboard.GetText() : ""); } catch (Exception e) { Program.Log(e); } }), B("Type text", Type)));
-            if (code != null) l.Add(WidgetRow.Buttons(B("Copy image", () => { try { Clipboard.SetImage(code); } catch (Exception e) { Program.Log(e); } }), B("Save PNG", () => Dialog(Save))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("From clipboard"), () => { try { Make(Clipboard.ContainsText() ? Clipboard.GetText() : ""); } catch (Exception e) { Program.Log(e); } }), B(Lang.T("Type text"), Type)));
+            if (code != null) l.Add(WidgetRow.Buttons(B(Lang.T("Copy image"), () => { try { Clipboard.SetImage(code); } catch (Exception e) { Program.Log(e); } }), B(Lang.T("Save PNG"), () => Dialog(Save))));
             return l;
         }
 
@@ -737,7 +737,7 @@ namespace MacDock
             Point anchor = open == null ? Cursor.Position : new Point(open.Left + open.Width / 2, open.Bottom + 12);
             Dialog(() =>
             {
-                string t = RenameBox.Show("", "Text for the QR code");
+                string t = RenameBox.Show("", Lang.T("Text for the QR code"));
                 if (t == null) return;
                 Make(t);
                 Widgets.OpenPanel(this, anchor);
@@ -747,7 +747,7 @@ namespace MacDock
         void Save()
         {
             using (var owner = new Form { TopMost = true, ShowInTaskbar = false })
-            using (var d = new MacSaveDialog { Filter = "PNG image|*.png", FileName = "qr-code.png", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) })
+            using (var d = new MacSaveDialog { Filter = Lang.T("PNG image") + "|*.png", FileName = "qr-code.png", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) })
                 if (d.ShowDialog(owner) == DialogResult.OK) code.Save(d.FileName, ImageFormat.Png);
         }
     }
@@ -759,8 +759,8 @@ namespace MacDock
         const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 
         public override string Id { get { return "startup"; } }
-        public override string Name { get { return "Startup Apps"; } }
-        public override string Desc { get { return "Apps that start when you sign in (your account only), with the same on/off switch Task Manager uses."; } }
+        public override string Name { get { return Lang.T("Startup Apps"); } }
+        public override string Desc { get { return Lang.T("Apps that start when you sign in (your account only), with the same on/off switch Task Manager uses."); } }
         public override string Category { get { return "System"; } }
 
         public override void DrawTile(Graphics g, int s)
@@ -793,19 +793,19 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Startup apps (your account)") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Startup apps (your account)")) };
             string[] names;
             using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) names = k == null ? new string[0] : k.GetValueNames().Where(n => n.Length > 0).OrderBy(n => n).ToArray();
             foreach (string each in names.Take(12))
             {
                 string name = each;
                 bool on = Enabled(name), own = name.StartsWith("MacDock", StringComparison.OrdinalIgnoreCase);
-                var row = WidgetRow.Entry(null, Cut(Clean(name), 24), on ? "On" : "Off", null);
-                if (!own) { row.Side = on ? "Disable" : "Enable"; row.OnClick = () => Switch(name, !on); }
+                var row = WidgetRow.Entry(null, Cut(Clean(name), 24), on ? Lang.T("On") : Lang.T("Off"), null);
+                if (!own) { row.Side = on ? Lang.T("Disable") : Lang.T("Enable"); row.OnClick = () => Switch(name, !on); }
                 l.Add(row);
             }
-            if (names.Length == 0) l.Add(WidgetRow.Line("Nothing listed", ""));
-            if (names.Length > 12) l.Add(WidgetRow.Line("+ " + (names.Length - 12) + " more in Task Manager", ""));
+            if (names.Length == 0) l.Add(WidgetRow.Line(Lang.T("Nothing listed"), ""));
+            if (names.Length > 12) l.Add(WidgetRow.Line(string.Format(Lang.T("+ {0} more in Task Manager"), names.Length - 12), ""));
             return l;
         }
     }
@@ -814,8 +814,8 @@ namespace MacDock
     sealed class PrinterWidget : TextWidget
     {
         public override string Id { get { return "printers"; } }
-        public override string Name { get { return "Printers"; } }
-        public override string Desc { get { return "Installed printers with the default marked, and a shortcut to printer settings."; } }
+        public override string Name { get { return Lang.T("Printers"); } }
+        public override string Desc { get { return Lang.T("Installed printers with the default marked, and a shortcut to printer settings."); } }
         public override string Category { get { return "System"; } }
 
         volatile string[] names; volatile string def = ""; volatile bool reading; DateTime readAt = DateTime.MinValue;
@@ -847,13 +847,13 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Read();
-            var l = new List<WidgetRow> { WidgetRow.Title("Printers") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Printers")) };
             string[] all = names;
-            if (all == null) l.Add(WidgetRow.Line("Looking...", ""));
-            else if (all.Length == 0) l.Add(WidgetRow.Line("No printers", ""));
+            if (all == null) l.Add(WidgetRow.Line(Lang.T("Looking..."), ""));
+            else if (all.Length == 0) l.Add(WidgetRow.Line(Lang.T("No printers"), ""));
             else foreach (string n in all.OrderByDescending(x => x == def).Take(10))
-                l.Add(WidgetRow.Entry(null, Cut(Clean(n), 28), n == def ? "Default" : "", null));
-            l.Add(WidgetRow.Buttons(B("Printer settings", () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo("ms-settings:printers") { UseShellExecute = true }); } catch (Exception e) { Program.Log(e); } })));
+                l.Add(WidgetRow.Entry(null, Cut(Clean(n), 28), n == def ? Lang.T("Default") : "", null));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Printer settings"), () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo("ms-settings:printers") { UseShellExecute = true }); } catch (Exception e) { Program.Log(e); } })));
             return l;
         }
     }
@@ -862,8 +862,8 @@ namespace MacDock
     sealed class SearchWidget : TextWidget
     {
         public override string Id { get { return "search"; } }
-        public override string Name { get { return "Search Launcher"; } }
-        public override string Desc { get { return "One click opens MacDock's app search."; } }
+        public override string Name { get { return Lang.T("Search Launcher"); } }
+        public override string Desc { get { return Lang.T("One click opens MacDock's app search."); } }
         public override bool HasPanel { get { return false; } }
         public override bool Click() { MissionControl.Toggle(true); return true; } // what Spotlight.Toggle does
 
@@ -882,8 +882,8 @@ namespace MacDock
     sealed class LinkWidget : TextWidget
     {
         public override string Id { get { return "link"; } }
-        public override string Name { get { return "Link Tile"; } }
-        public override string Desc { get { return "One tile that opens a web address, file or folder you choose. Right-click it to change."; } }
+        public override string Name { get { return Lang.T("Link Tile"); } }
+        public override string Desc { get { return Lang.T("One tile that opens a web address, file or folder you choose. Right-click it to change."); } }
 
         static string Target { get { return (SetCfg.Get("widget-link-target") ?? "").Trim(); } }
         static string Label { get { return (SetCfg.Get("widget-link-label") ?? "").Trim(); } }
@@ -919,18 +919,18 @@ namespace MacDock
         public override void DrawTile(Graphics g, int s)
         {
             Plate(g, s, Color.FromArgb(60, 170, 250), Color.FromArgb(30, 100, 210));
-            string label = Label.Length > 0 ? Clean(Label) : "Link";
+            string label = Label.Length > 0 ? Clean(Label) : Lang.T("Link");
             D(g, label.Substring(0, 1).ToUpperInvariant(), s * 0.4f, FontStyle.Bold, Color.White, new RectangleF(0, s * 0.08f, s, s * 0.56f), StringAlignment.Center, false);
             D(g, label, s * 0.14f, FontStyle.Regular, Color.White, new RectangleF(s * 0.07f, s * 0.64f, s * 0.86f, s * 0.24f), StringAlignment.Center, false);
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Link Tile") };
-            l.Add(WidgetRow.Line(Label.Length > 0 ? Cut(Clean(Label), 30) : "No label", ""));
-            l.Add(WidgetRow.Line(Target.Length > 0 ? Cut(Clean(Target), 38) : "No address yet", ""));
-            l.Add(WidgetRow.Buttons(B("Set address", () => Dialog(() => Edit("widget-link-target", Target, "Web address, file or folder path"))), B("Set label", () => Dialog(() => Edit("widget-link-label", Label, "Tile label")))));
-            if (Target.Length > 0) l.Add(WidgetRow.Buttons(B("Open", Open)));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Link Tile")) };
+            l.Add(WidgetRow.Line(Label.Length > 0 ? Cut(Clean(Label), 30) : Lang.T("No label"), ""));
+            l.Add(WidgetRow.Line(Target.Length > 0 ? Cut(Clean(Target), 38) : Lang.T("No address yet"), ""));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Set address"), () => Dialog(() => Edit("widget-link-target", Target, Lang.T("Web address, file or folder path")))), B(Lang.T("Set label"), () => Dialog(() => Edit("widget-link-label", Label, Lang.T("Tile label"))))));
+            if (Target.Length > 0) l.Add(WidgetRow.Buttons(B(Lang.T("Open"), Open)));
             return l;
         }
 

@@ -95,8 +95,8 @@ namespace MacDock
                 if (files.Length == 0) return null;
                 string first = Path.GetFileName(files[0].TrimEnd('\\'));
                 if (first.Length == 0) first = files[0];
-                return new ClipEntry { Files = files, Label = Typography.Safe(files.Length == 1 ? first : first + " + " + (files.Length - 1) + " more"),
-                    Sub = files.Length == 1 ? "File" : files.Length + " files", Key = "f:" + string.Join("|", files) };
+                return new ClipEntry { Files = files, Label = Typography.Safe(files.Length == 1 ? first : string.Format(Lang.T("{0} + {1} more"), first, files.Length - 1)),
+                    Sub = files.Length == 1 ? Lang.T("File") : string.Format(Lang.T("{0} files"), files.Length), Key = "f:" + string.Join("|", files) };
             }
             if (Clipboard.ContainsText())
             {
@@ -105,7 +105,7 @@ namespace MacDock
                 string line = text.Trim();
                 if (line.Length > 120) line = line.Substring(0, 120);
                 line = System.Text.RegularExpressions.Regex.Replace(line, @"\s+", " ");
-                return new ClipEntry { Text = text, Label = Typography.Safe(line), Sub = "Text", Key = "t:" + text };
+                return new ClipEntry { Text = text, Label = Typography.Safe(line), Sub = Lang.T("Text"), Key = "t:" + text };
             }
             if (Clipboard.ContainsImage())
             {
@@ -114,7 +114,7 @@ namespace MacDock
                 if ((long)img.Width * img.Height > ClipMaxPixels) { img.Dispose(); return null; }
                 float s = 96f / Math.Max(img.Width, img.Height);
                 var thumb = new Bitmap(img, Math.Max(1, (int)(img.Width * s)), Math.Max(1, (int)(img.Height * s)));
-                return new ClipEntry { IsImage = true, Image = img, Thumb = thumb, Label = "Image", Sub = img.Width + " × " + img.Height, Key = ImageKey(img, thumb) };
+                return new ClipEntry { IsImage = true, Image = img, Thumb = thumb, Label = Lang.T("Image"), Sub = img.Width + " × " + img.Height, Key = ImageKey(img, thumb) };
             }
             return null;
         }
@@ -302,7 +302,7 @@ namespace MacDock
             var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             if (clips.Count == 0)
             {
-                g.DrawStringAA(ClipOn ? "Nothing copied yet" : "Clipboard history is off", bodyFont, gray, new RectangleF(pill.Left, pill.Top + y, pill.Width, 28), center);
+                g.DrawStringAA(ClipOn ? Lang.T("Nothing copied yet") : Lang.T("Clipboard history is off"), bodyFont, gray, new RectangleF(pill.Left, pill.Top + y, pill.Width, 28), center);
                 return;
             }
             int rows = Math.Min(ClipMax, clips.Count);
@@ -383,9 +383,9 @@ namespace MacDock
             }
             g.Restore(clip);
             float fy = pill.Top + y + 6 + Math.Min(used, limit), bh = 24 * Ds;
-            g.DrawStringAA(clips.Count > rows ? clips.Count + " items  ·  scroll" : "Click to copy  ·  drag out", nameFont, gray,
+            g.DrawStringAA(clips.Count > rows ? string.Format(Lang.T("{0} items  ·  scroll"), clips.Count) : Lang.T("Click to copy  ·  drag out"), nameFont, gray,
                 new RectangleF(pill.Left + 22, fy, pill.Width - 140 * Ds, bh), fmt);
-            DrawBtn(g, pill, pill.Right - 14, fy + bh / 2f, 76 * Ds, "Clear all", alpha, ClipClearUnpinned);
+            DrawBtn(g, pill, pill.Right - 14, fy + bh / 2f, 76 * Ds, Lang.T("Clear all"), alpha, ClipClearUnpinned);
         }
     }
 }

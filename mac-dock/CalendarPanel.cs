@@ -36,19 +36,19 @@ namespace MacDock
             if (calMonth == default(DateTime)) { calDay = DateTime.Today; calMonth = new DateTime(calDay.Year, calDay.Month, 1); }
             var rows = new List<PanelRow> { new PanelRow { Kind = RowKind.Month, Tall = 66 + CalWeeks * 34 }, PanelRow.Separator() };
             DateTime next = calDay.AddDays(1);
-            rows.Add(PanelRow.Header((calDay == DateTime.Today ? "Today  ·  " : "") + calDay.ToString("dddd, d MMMM")));
+            rows.Add(PanelRow.Header((calDay == DateTime.Today ? Lang.T("Today  ·  ") : "") + calDay.ToString("dddd, d MMMM")));
             int shown = 0;
             string holiday = Holidays.NameOn(calDay);
-            if (holiday != null) { rows.Add(new PanelRow { Kind = RowKind.Event, Tall = 40, Text = holiday, Sub = "Holiday  ·  All day", Tint = CalRed }); shown++; }
+            if (holiday != null) { rows.Add(new PanelRow { Kind = RowKind.Event, Tall = 40, Text = holiday, Sub = Lang.T("Holiday  ·  All day"), Tint = CalRed }); shown++; }
             foreach (CalEvent e in calEvents)
             {
                 if (shown >= 6 || !(e.Start < next && (e.End > calDay || e.Start >= calDay))) continue;
-                string when = e.AllDay ? "All day" : e.Start.Date < calDay ? "Until " + e.End.ToString("t") : e.Start.ToString("t") + " – " + e.End.ToString("t");
+                string when = e.AllDay ? Lang.T("All day") : e.Start.Date < calDay ? string.Format(Lang.T("Until {0}"), e.End.ToString("t")) : e.Start.ToString("t") + " – " + e.End.ToString("t");
                 var row = new PanelRow { Kind = RowKind.Event, Tall = 40, Text = e.Title, Sub = when, Tint = CalendarView.EventColour(e) };
                 string join = e.JoinUrl;
                 if (join != null)
                 {
-                    row.Sub += "  ·  Click to join";
+                    row.Sub += Lang.T("  ·  Click to join");
                     row.Click = () =>
                     {
                         Uri link;
@@ -59,7 +59,7 @@ namespace MacDock
                 }
                 rows.Add(row); shown++;
             }
-            if (shown == 0) rows.Add(PanelRow.Info(calLoading ? "Loading…" : "No events", ""));
+            if (shown == 0) rows.Add(PanelRow.Info(calLoading ? Lang.T("Loading…") : Lang.T("No events"), ""));
             return rows;
         }
 

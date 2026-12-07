@@ -63,7 +63,7 @@ namespace MacDock
                 return new StorageDrive
                 {
                     Letter = letter,
-                    Name = !string.IsNullOrEmpty(label) ? label : optical ? "Disc" : "USB drive",
+                    Name = !string.IsNullOrEmpty(label) ? label : optical ? Lang.T("Disc") : Lang.T("USB drive"),
                     Free = d.TotalFreeSpace,
                     Total = d.TotalSize,
                     Optical = optical,
@@ -75,7 +75,7 @@ namespace MacDock
 
         public static string Size(long bytes)
         {
-            string[] u = { "bytes", "KB", "MB", "GB", "TB" };
+            string[] u = { Lang.T("bytes"), "KB", "MB", "GB", "TB" };
             double v = bytes;
             int i = 0;
             while (v >= 1000 && i < u.Length - 1) { v /= 1024; i++; }
@@ -214,7 +214,7 @@ namespace MacDock
                 Program.Log("Storage eject failed: " + s.Title);
                 s.SafeAt = DateTime.MinValue;
                 OnUi(delegate { WatchRemoval(s); });
-                MorePop(s.Title, "Still in use", "eject", PopOrange, 4);
+                MorePop(s.Title, Lang.T("Still in use"), "eject", PopOrange, 4);
             });
             t.IsBackground = true;
             t.SetApartmentState(ApartmentState.STA);
@@ -253,12 +253,12 @@ namespace MacDock
 
             if (!popDriveGone)
             {
-                right = DrivePill(g, right, cy, "Eject", false, alpha, popDriveEject) - 6;
-                right = DrivePill(g, right, cy, "Open", true, alpha, popDriveOpen) - 10;
+                right = DrivePill(g, right, cy, Lang.T("Eject"), false, alpha, popDriveEject) - 6;
+                right = DrivePill(g, right, cy, Lang.T("Open"), true, alpha, popDriveOpen) - 10;
             }
             float x = left + d + IslandTheme.PopGap;
-            string detail = popDriveGone ? RemovalText(s) : StorageInfo.Size(s.Free) + " free of " + StorageInfo.Size(s.Total);
-            Color detailColor = popDriveGone && detail == "Disconnected unexpectedly" ? Color.FromArgb(255, 159, 10) : IslandTheme.TextSecondary;
+            string detail = popDriveGone ? Lang.T(RemovalText(s)) : string.Format(Lang.T("{0} free of {1}"), StorageInfo.Size(s.Free), StorageInfo.Size(s.Total));
+            Color detailColor = popDriveGone && RemovalText(s) == "Disconnected unexpectedly" ? Color.FromArgb(255, 159, 10) : IslandTheme.TextSecondary;
             // Two lines as one block, centred on the ring.
             float a = PopCap(g, boldFont), b = PopCap(g, nameFont), top = cy - (a + IslandTheme.PopLineGap + b) / 2;
             float first = (float)Math.Round(top + a), second = (float)Math.Round(first + IslandTheme.PopLineGap + b);

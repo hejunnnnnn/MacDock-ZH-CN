@@ -37,7 +37,7 @@ namespace MacDock
                     new[] { "clock+agenda", "Clock and events" }, new[] { "date+calendar", "Date and calendar" },
                     new[] { "date+weather", "Date and weather" }, new[] { "date+agenda", "Date and events" },
                     new[] { "widgets", "Widget stacks" }, new[] { "music", "Now Playing" }, new[] { "photos", "Photos with time" },
-                }) l.Add(new Screen { Id = p[0], Name = p[1] });
+                }) l.Add(new Screen { Id = p[0], Name = Lang.T(p[1]) });
                 return all = l;
             }
         }

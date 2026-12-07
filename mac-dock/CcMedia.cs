@@ -122,8 +122,8 @@ namespace MacDock
             i = s.LastIndexOf('.'); if (i >= 0 && i < s.Length - 1) s = s.Substring(i + 1);
             if (s.Equals("MSEdge", StringComparison.OrdinalIgnoreCase)) return "Microsoft Edge";
             if (s.Equals("chrome", StringComparison.OrdinalIgnoreCase)) return "Google Chrome";
-            if (s.Equals("msedgewebview2", StringComparison.OrdinalIgnoreCase)) return "Web Player";
-            return s.Length == 0 ? "Media" : char.ToUpper(s[0]) + s.Substring(1);
+            if (s.Equals("msedgewebview2", StringComparison.OrdinalIgnoreCase)) return Lang.T("Web Player");
+            return s.Length == 0 ? Lang.T("Media") : char.ToUpper(s[0]) + s.Substring(1);
         }
 
         static void Read(string id)
@@ -624,7 +624,7 @@ namespace MacDock
                 float hy = f.Top + Sx(27);
                 if (v.Sheet == "focus") // as in macOS: the title at the left and no back button; a click on it closes
                 {
-                    MediaText(g, "Focus", semibold, fg, new RectangleF(f.Left + Sx(16), hy - Sx(11), f.Width - Sx(32), Sx(22)), StringAlignment.Near);
+                    MediaText(g, Lang.T("Focus"), semibold, fg, new RectangleF(f.Left + Sx(16), hy - Sx(11), f.Width - Sx(32), Sx(22)), StringAlignment.Near);
                     v.Hits.Add(new KeyValuePair<Rectangle, Action>(new Rectangle(f.Left, f.Top, f.Width - Sx(66), Sx(46)), CollapseMedia));
                     DrawSheet(g, fg, dim);
                     return;
@@ -636,7 +636,7 @@ namespace MacDock
                     g.DrawLines(pen, new[] { new PointF(x + 2.5f * u, hy - 5.5f * u), new PointF(x - 3 * u, hy), new PointF(x + 2.5f * u, hy + 5.5f * u) });
                 }
                 MediaSource.App app = list || v.Slides ? null : MediaSource.Get(MediaFeed.SourceId);
-                string head = v.Sheet != null ? v.SheetRows[0].Text : v.Display ? "Display" : v.Sound ? "Sound" : list ? "Sound Output" : app != null ? app.Name : "Now Playing";
+                string head = v.Sheet != null ? v.SheetRows[0].Text : v.Display ? Lang.T("Display") : v.Sound ? Lang.T("Sound") : list ? Lang.T("Sound Output") : app != null ? app.Name : Lang.T("Now Playing");
                 int max = f.Width - Sx(112), icon = app != null && app.Icon != null ? Sx(18) : 0;
                 int tw = TextWidth(g, head, tileTitle, max - icon - (icon > 0 ? Sx(6) : 0));
                 float hx = f.Left + (f.Width - tw - icon - (icon > 0 ? Sx(6) : 0)) / 2f;
@@ -660,7 +660,7 @@ namespace MacDock
             int left = f.Left + Sx(24), w = f.Width - Sx(48), y = v.ArtBox.Bottom + Sx(14);
             float cx = f.Left + f.Width / 2f, s = PanelRow.Scale;
 
-            MediaText(g, m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : "Not Playing", semibold, fg, new RectangleF(left, y, w, Sx(22)), StringAlignment.Center);
+            MediaText(g, m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : Lang.T("Not Playing"), semibold, fg, new RectangleF(left, y, w, Sx(22)), StringAlignment.Center);
             MediaText(g, m == null ? "" : m.Artist, body, dim, new RectangleF(left, y + Sx(22), w, Sx(20)), StringAlignment.Center);
 
             if (m != null)
@@ -713,7 +713,7 @@ namespace MacDock
             if (v.Level >= 0) v.Volume = new Rectangle(vol.Left - Sx(4), y - Sx(12), vol.Width + Sx(8), Sx(24));
             CcGlyphs.Draw(g, "speakerwave", vol.Right + Sx(18), y, 0.75f * s, dim);
             if (v.Level >= 0) SliderKnob.Draw(g, vol, v.Level, v.Voluming, s, fg, Color.FromArgb(62, fg), "media-volume", () => { if (media != null) MediaRefresh(); });
-            MediaText(g, "Output", small, dim, new RectangleF(left, f.Top + Sx(94), w, Sx(20)), StringAlignment.Near);
+            MediaText(g, Lang.T("Output"), small, dim, new RectangleF(left, f.Top + Sx(94), w, Sx(20)), StringAlignment.Near);
             DrawOutputs(g, fg, dim, f.Top + Sx(122));
         }
 
@@ -731,7 +731,7 @@ namespace MacDock
             Rectangle f = v.Full;
             OutputList.Snapshot o = OutputList.Current;
             int left = f.Left + Sx(16), w = f.Width - Sx(32), row = Sx(42), step = Sx(48);
-            if (o == null || o.All.Count == 0) { MediaText(g, o == null ? "Looking for outputs…" : "No output devices", body, dim, new RectangleF(left, y, w, row), StringAlignment.Center); return; }
+            if (o == null || o.All.Count == 0) { MediaText(g, o == null ? Lang.T("Looking for outputs…") : Lang.T("No output devices"), body, dim, new RectangleF(left, y, w, row), StringAlignment.Center); return; }
             foreach (var d in o.All)
             {
                 if (y + row > f.Bottom - Sx(52)) break;
@@ -752,7 +752,7 @@ namespace MacDock
             }
             var more = new Rectangle(left, f.Bottom - Sx(46), w, Sx(32));
             FillRound(g, more, more.Height / 2f, Color.FromArgb(v.Hits.Count == v.Hover ? 56 : 22, fg));
-            MediaText(g, "Sound Settings…", small, fg, more, StringAlignment.Center);
+            MediaText(g, Lang.T("Sound Settings…"), small, fg, more, StringAlignment.Center);
             v.Hits.Add(new KeyValuePair<Rectangle, Action>(more, () => { BeginClose(); Panels.OpenSoundSettings(); }));
         }
 

@@ -32,18 +32,20 @@ namespace MacDock
 
             // timers
             if (Regex.IsMatch(s, @"^(cancel|stop|clear|delete) (the |my )?timer$"))
-            { say(timerOn ? "Timer cancelled." : "No timer is running."); TimerCancel(); return; }
+            { say(timerOn ? Lang.T("Timer cancelled.") : Lang.T("No timer is running.")); TimerCancel(); return; }
             if (Regex.IsMatch(s, @"^(((set|start|create) )?(a |an |the )?.*\btimer\b|timer\b)"))
             {
                 int secs = 0;
                 foreach (Match d in Regex.Matches(s, @"(\d+)[\s-]*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b"))
                     secs += (int)Math.Min(86400L, long.Parse(d.Groups[1].Value.Substring(0, Math.Min(6, d.Groups[1].Length))) * (d.Groups[2].Value[0] == 'h' ? 3600 : d.Groups[2].Value[0] == 'm' ? 60 : 1));
                 if (secs == 0 && (m = Regex.Match(s, @"\b(\d{1,3})\b")).Success) secs = int.Parse(m.Groups[1].Value) * 60;
-                if (secs == 0) { say("For how long? Try \"timer 5 minutes\"."); return; }
+                if (secs == 0) { say(Lang.T("For how long? Try \"timer 5 minutes\".")); return; }
                 secs = Math.Min(86400, secs);
                 TimerStartSeconds(secs);
                 Wake();
-                say("Timer set for " + SiriSpan(secs) + "." + (IslandCfg.TimerOn ? "" : " Timers are hidden in Settings > Island Widgets."));
+                string said = string.Format(Lang.T("Timer set for {0}."), SiriSpan(secs));
+                if (!IslandCfg.TimerOn) said += " " + Lang.T("Timers are hidden in Settings > Island Widgets.");
+                say(said);
                 return;
             }
 
@@ -52,14 +54,14 @@ namespace MacDock
             {
                 IslandNote n = IslandNotes.Parse(m.Groups["what"].Value.TrimEnd('.', '!'), DateTime.Now);
                 if (n != null && n.Text.StartsWith("to ", StringComparison.OrdinalIgnoreCase)) n.Text = n.Text.Substring(3);
-                if (IslandNotes.Add(n) == null) { say("What should I remind you about?"); return; }
-                say("Reminder added: " + n.Text + (n.When.Length > 0 ? " (" + n.When + ")" : ""));
+                if (IslandNotes.Add(n) == null) { say(Lang.T("What should I remind you about?")); return; }
+                say(string.Format(Lang.T("Reminder added: {0}{1}"), n.Text, n.When.Length > 0 ? " (" + n.When + ")" : ""));
                 return;
             }
             if (Regex.IsMatch(s, @"^(show|list|read|what are) (me )?(my |the )?reminders$"))
             {
                 var open = IslandNotes.Items;
-                say(open.Count == 0 ? "You have no reminders." : string.Join("\n", open.Take(8).Select(n => "• " + n.Text + (n.When.Length > 0 ? "  " + n.When : "")).ToArray()));
+                say(open.Count == 0 ? Lang.T("You have no reminders.") : string.Join("\n", open.Take(8).Select(n => "• " + n.Text + (n.When.Length > 0 ? "  " + n.When : "")).ToArray()));
                 return;
             }
 
@@ -68,13 +70,13 @@ namespace MacDock
             if (vol || Regex.IsMatch(s, @"^(mute|unmute|louder|quieter|softer)( (the )?(volume|sound|pc|computer))?$"))
             {
                 float now = Audio.Volume;
-                if (now < 0) { say("There is no sound output device."); return; }
-                if (Regex.IsMatch(s, @"\bunmute\b|\bsound on\b")) { Audio.Muted = false; say("Sound on."); return; }
-                if (Regex.IsMatch(s, @"\bmute\b|\bsound off\b")) { Audio.Muted = true; say("Muted."); return; }
+                if (now < 0) { say(Lang.T("There is no sound output device.")); return; }
+                if (Regex.IsMatch(s, @"\bunmute\b|\bsound on\b")) { Audio.Muted = false; say(Lang.T("Sound on.")); return; }
+                if (Regex.IsMatch(s, @"\bmute\b|\bsound off\b")) { Audio.Muted = true; say(Lang.T("Muted.")); return; }
                 int want = SiriLevel(s, (int)Math.Round(now * 100), @"\b(up|increase|raise|louder)\b", @"\b(down|decrease|lower|reduce|quieter|softer)\b");
-                if (want < 0) { say("Volume is " + (int)Math.Round(now * 100) + "%" + (Audio.Muted ? ", muted." : ".")); return; }
+                if (want < 0) { say(string.Format(Lang.T("Volume is {0}%{1}"), (int)Math.Round(now * 100), Audio.Muted ? Lang.T(", muted.") : ".")); return; }
                 Audio.SetLatest(want / 100f);
-                say("Volume " + want + "%.");
+                say(string.Format(Lang.T("Volume {0}%."), want));
                 return;
             }
 
@@ -85,11 +87,11 @@ namespace MacDock
                 Task.Run(() =>
                 {
                     int now = Brightness.Get();
-                    if (now < 0) { say("This display does not allow brightness control."); return; }
+                    if (now < 0) { say(Lang.T("This display does not allow brightness control.")); return; }
                     int want = SiriLevel(asks, now, @"\b(up|increase|raise|brighter)\b", @"\b(down|decrease|lower|reduce|dim|dimmer)\b");
-                    if (want < 0) { say("Brightness is " + now + "%."); return; }
+                    if (want < 0) { say(string.Format(Lang.T("Brightness is {0}%."), now)); return; }
                     Brightness.SetLatest(want);
-                    say("Brightness " + want + "%.");
+                    say(string.Format(Lang.T("Brightness {0}%."), want));
                 });
                 return;
             }
@@ -100,7 +102,7 @@ namespace MacDock
                 string how = m.Groups["verb"].Value + " " + m.Groups["state"].Value;
                 bool off = Regex.IsMatch(how, @"off|disable"), dark = how.Contains("toggle") ? !DarkMode.IsOn() : (m.Groups["mode"].Value == "dark") != off;
                 Task.Run(() => DarkMode.Set(dark));
-                say(dark ? "Dark Mode is on." : "Light Mode is on.");
+                say(dark ? Lang.T("Dark Mode is on.") : Lang.T("Light Mode is on."));
                 return;
             }
 
@@ -113,7 +115,7 @@ namespace MacDock
                 if (on && m.Groups["n"].Success) mins = Math.Min(1440, int.Parse(m.Groups["n"].Value.Substring(0, Math.Min(4, m.Groups["n"].Length))) * (m.Groups["unit"].Value[0] == 'h' ? 60 : 1));
                 CcFocus.Set(null, null);
                 FocusTimer.Start(on, mins);
-                say("Do Not Disturb is " + (on ? "on" + (mins > 0 ? " for " + SiriSpan(mins * 60) : "") : "off") + ".");
+                say(on ? (mins > 0 ? string.Format(Lang.T("Do Not Disturb is on for {0}."), SiriSpan(mins * 60)) : Lang.T("Do Not Disturb is on.")) : Lang.T("Do Not Disturb is off."));
                 return;
             }
 
@@ -125,8 +127,8 @@ namespace MacDock
             { SiriWeather(say); return; }
 
             // time and date
-            if (Regex.IsMatch(s, @"^(what time is it|what's the time|what is the time|time)$")) { say("It's " + DateTime.Now.ToString("h:mm tt") + "."); return; }
-            if (Regex.IsMatch(s, @"^(what's the date|what is the date|what day is it|date|today's date)( today)?$")) { say("Today is " + DateTime.Now.ToString("dddd, d MMMM yyyy") + "."); return; }
+            if (Regex.IsMatch(s, @"^(what time is it|what's the time|what is the time|time)$")) { say(string.Format(Lang.T("It's {0}."), DateTime.Now.ToString("h:mm tt"))); return; }
+            if (Regex.IsMatch(s, @"^(what's the date|what is the date|what day is it|date|today's date)( today)?$")) { say(string.Format(Lang.T("Today is {0}."), DateTime.Now.ToString("dddd, d MMMM yyyy"))); return; }
 
             // apps
             if ((m = Regex.Match(s, @"^(open|launch|start|run) (up )?(the )?(?<app>.+?)( app)?$")).Success)
@@ -158,7 +160,7 @@ namespace MacDock
                 });
                 return;
             }
-            say(SiriNoModel);
+            say(Lang.T(SiriNoModel));
         }
 
         internal const string SiriNoModel = "No on-device model is downloaded yet, so I can only do commands: apps, timers, reminders, volume, brightness, Dark Mode, Do Not Disturb, screenshots, weather and maths.";
@@ -196,8 +198,8 @@ namespace MacDock
         static string SiriSpan(int secs)
         {
             var parts = new List<string>();
-            Action<int, string> add = (v, unit) => { if (v > 0) parts.Add(v + " " + unit + (v == 1 ? "" : "s")); };
-            add(secs / 3600, "hour"); add(secs / 60 % 60, "minute"); add(secs % 60, "second");
+            Action<int, string> add = (v, unit) => { if (v > 0) parts.Add(v + " " + unit + (v == 1 || Lang.Chinese ? "" : "s")); };
+            add(secs / 3600, Lang.T("hour")); add(secs / 60 % 60, Lang.T("minute")); add(secs % 60, Lang.T("second"));
             return string.Join(" ", parts.ToArray());
         }
 
@@ -205,8 +207,8 @@ namespace MacDock
         static void SiriWeather(Action<string> say)
         {
             WxData d = WeatherFeed.Data;
-            if (d == null) { say("No saved forecast. Turn on the weather widget in Settings > Island Internet."); return; }
-            say("It's currently " + WidgetCondition(d.Code).ToLowerInvariant() + " and " + WeatherFeed.Deg(d.Temp) + "\u00B0."); // the card has the rest
+            if (d == null) { say(Lang.T("No saved forecast. Turn on the weather widget in Settings > Island Internet.")); return; }
+            say(string.Format(Lang.T("It's currently {0} and {1}°."), WidgetCondition(d.Code).ToLowerInvariant(), WeatherFeed.Deg(d.Temp))); // the card has the rest
         }
 
         static void SiriOpen(string name, Action<string> say, Action<Action> close)
@@ -222,13 +224,13 @@ namespace MacDock
                     string want = flat(name);
                     var hit = apps.Where(a => want.Length > 1 && flat(a.Key).Contains(want))
                         .OrderBy(a => flat(a.Key) == want ? 0 : flat(a.Key).StartsWith(want) ? 1 : 2).ThenBy(a => a.Key.Length).FirstOrDefault();
-                    if (hit.Key == null) { say("I couldn't find an app called " + name + "."); return; }
-                    say("Opening " + hit.Key + ".");
+                    if (hit.Key == null) { say(string.Format(Lang.T("I couldn't find an app called {0}."), name)); return; }
+                    say(string.Format(Lang.T("Opening {0}."), hit.Key));
                     string target = ShellIcons.AppsFolderPrefix + hit.Value;
                     Thread.Sleep(500);
                     close(() => Pwa.Launch(target));
                 }
-                catch (Exception ex) { Program.Log(ex); say("I couldn't open that."); }
+                catch (Exception ex) { Program.Log(ex); say(Lang.T("I couldn't open that.")); }
             }) { IsBackground = true };
             t.SetApartmentState(ApartmentState.STA);
             t.Start();

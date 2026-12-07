@@ -70,37 +70,37 @@ namespace MacDock
         {
             switch (id)
             {
-                case "media": return "Artwork and playback controls";
-                case "activities": return "Timers, downloads and charging";
-                case "calendar": return "Your next events";
-                case "weather": return "Weather and world clocks";
-                case "worldclock": return "Analog clock and world clock cities";
-                case "screenshot": return "Capture the screen, a window or an area";
-                case "rings": return "Focus, water and stand-up rings";
-                case "lenovo": return "Conservation and rapid charge";
-                case "tools": return "Note, calculator, screenshot and record";
-                case "reminders": return "Your latest notes and reminders";
-                case "image-reducer": return "Make pictures smaller";
-                case "image-converter": return "Change a picture's format";
-                case "battery": return "This PC and connected devices";
-                case "system": return "CPU, memory and disk";
-                case "storage": return "Free space on your drives";
-                case "pcmanager": return "Memory, storage and cleanup";
-                case "activitymon": return "CPU and memory live";
-                case "calculator": return "Your latest sums";
-                case "quicklook": return "Preview recent files";
-                case "network": return "Wi-Fi, speeds and Bluetooth";
-                case "month": return "This month at a glance";
-                case "sun": return "Sunrise, sunset and daylight";
-                case "moonphase": return "Tonight's moon";
-                case "screentime": return "Today and this week, top apps";
-                case "note": return "Type, copy and clear your note";
-                case "photo": return "Today over your wallpaper";
-                case "yearprogress": return "Day, week and year so far";
-                case "countdown": return "Days until your date";
-                case "converter": return "Convert common units";
-                case "recentfiles": return "Files you opened lately";
-                default: return "Smart Stack widget";
+                case "media": return Lang.T("Artwork and playback controls");
+                case "activities": return Lang.T("Timers, downloads and charging");
+                case "calendar": return Lang.T("Your next events");
+                case "weather": return Lang.T("Weather and world clocks");
+                case "worldclock": return Lang.T("Analog clock and world clock cities");
+                case "screenshot": return Lang.T("Capture the screen, a window or an area");
+                case "rings": return Lang.T("Focus, water and stand-up rings");
+                case "lenovo": return Lang.T("Conservation and rapid charge");
+                case "tools": return Lang.T("Note, calculator, screenshot and record");
+                case "reminders": return Lang.T("Your latest notes and reminders");
+                case "image-reducer": return Lang.T("Make pictures smaller");
+                case "image-converter": return Lang.T("Change a picture's format");
+                case "battery": return Lang.T("This PC and connected devices");
+                case "system": return Lang.T("CPU, memory and disk");
+                case "storage": return Lang.T("Free space on your drives");
+                case "pcmanager": return Lang.T("Memory, storage and cleanup");
+                case "activitymon": return Lang.T("CPU and memory live");
+                case "calculator": return Lang.T("Your latest sums");
+                case "quicklook": return Lang.T("Preview recent files");
+                case "network": return Lang.T("Wi-Fi, speeds and Bluetooth");
+                case "month": return Lang.T("This month at a glance");
+                case "sun": return Lang.T("Sunrise, sunset and daylight");
+                case "moonphase": return Lang.T("Tonight's moon");
+                case "screentime": return Lang.T("Today and this week, top apps");
+                case "note": return Lang.T("Type, copy and clear your note");
+                case "photo": return Lang.T("Today over your wallpaper");
+                case "yearprogress": return Lang.T("Day, week and year so far");
+                case "countdown": return Lang.T("Days until your date");
+                case "converter": return Lang.T("Convert common units");
+                case "recentfiles": return Lang.T("Files you opened lately");
+                default: return Lang.T("Smart Stack widget");
             }
         }
 
@@ -606,13 +606,13 @@ namespace MacDock
                     var full = new RectangleF((CanvasW - w) / 2f, pill.Top, w, pill.Height);
                     if (gallery)
                     {
-                        g.DrawStringAA("Add Widgets", boldFont, Brushes.White, new RectangleF(full.Left, full.Top + 12 * Ds, full.Width, 26 * Ds), sf);
+                        g.DrawStringAA(Lang.T("Add Widgets"), boldFont, Brushes.White, new RectangleF(full.Left, full.Top + 12 * Ds, full.Width, 26 * Ds), sf);
                         var q = new RectangleF(full.Left + 18, full.Top + 46 * Ds, full.Width - 36, 28 * Ds);
                         using (var path = Layered.RoundedRect(q, q.Height / 2f))
                         using (var b = new SolidBrush(Color.FromArgb(searching ? 56 : 36, 255, 255, 255))) g.FillPath(b, path);
                         float gx0 = q.Left + 15 * Ds, gy0 = q.Top + q.Height / 2 - 1;
                         using (var pen = new Pen(dim, 1.6f * Ds)) { g.DrawEllipse(pen, gx0 - 5 * Ds, gy0 - 5 * Ds, 9 * Ds, 9 * Ds); g.DrawLine(pen, gx0 + 3 * Ds, gy0 + 3 * Ds, gx0 + 7 * Ds, gy0 + 7 * Ds); }
-                        searchInput.Draw(g, new RectangleF(q.Left + 28 * Ds, q.Top, q.Width - 40 * Ds, q.Height), bodyFont, Color.White, Color.FromArgb(10, 132, 255), Color.FromArgb(140, 255, 255, 255), "Search widgets", searching);
+                        searchInput.Draw(g, new RectangleF(q.Left + 28 * Ds, q.Top, q.Width - 40 * Ds, q.Height), bodyFont, Color.White, Color.FromArgb(10, 132, 255), Color.FromArgb(140, 255, 255, 255), Lang.T("Search widgets"), searching);
                     }
                     else
                     {
@@ -641,7 +641,7 @@ namespace MacDock
                         var done = new RectangleF(mid - 44 * Ds, bottomH - 40 * Ds, 88 * Ds, 28 * Ds);
                         using (var path = Layered.RoundedRect(done, done.Height / 2f))
                         using (var b = new SolidBrush(Color.FromArgb(48, 255, 255, 255))) g.FillPath(b, path);
-                        g.DrawStringAA("Back", boldFont, Brushes.White, done, sf);
+                        g.DrawStringAA(Lang.T("Back"), boldFont, Brushes.White, done, sf);
                     }
                     else
                     {
@@ -680,8 +680,8 @@ namespace MacDock
                                             shape.AddBezier(sx - a, sy, sx - k, sy - k, sx - k, sy - k, sx, sy - a);
                                             g.FillPath(Brushes.White, shape);
                                         }
-                            g.DrawStringAA(i == 0 ? "Smart Rotate" : "Suggestions", nameFont, Brushes.White, new RectangleF(cx - 66 * Ds, q.Bottom + 1, 132 * Ds, 17 * Ds), sf);
-                            g.DrawStringAA(on ? "On" : "Off", nameFont, dim, new RectangleF(cx - 66 * Ds, q.Bottom + 15 * Ds, 132 * Ds, 17 * Ds), sf);
+                            g.DrawStringAA(i == 0 ? Lang.T("Smart Rotate") : Lang.T("Suggestions"), nameFont, Brushes.White, new RectangleF(cx - 66 * Ds, q.Bottom + 1, 132 * Ds, 17 * Ds), sf);
+                            g.DrawStringAA(on ? Lang.T("On") : Lang.T("Off"), nameFont, dim, new RectangleF(cx - 66 * Ds, q.Bottom + 15 * Ds, 132 * Ds, 17 * Ds), sf);
                         }
                     }
                 }

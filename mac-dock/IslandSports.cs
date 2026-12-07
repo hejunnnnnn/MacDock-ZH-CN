@@ -94,17 +94,17 @@ namespace MacDock
     {
         void SportsSettings()
         {
-            Head("Sports scores");
+            Head(Lang.T("Sports scores"));
             SetCard c = NewCard();
-            Toggle(c, "Sports score pop-ups (uses internet)", SetCfg.GetBool("island-sports", false), v => SetCfg.SetBool("island-sports", v));
+            Toggle(c, Lang.T("Sports score pop-ups (uses internet)"), SetCfg.GetBool("island-sports", false), v => SetCfg.SetBool("island-sports", v));
             int at = SportsCfg.League;
-            Link(c, "League", SportsCfg.Names[at], () =>
+            Link(c, Lang.T("League"), Lang.T(SportsCfg.Names[at]), () =>
             {
                 SetCfg.Set("island-sports-league", SportsCfg.Paths[(at + 1) % SportsCfg.Paths.Length], false);
                 BuildPage(current);
             });
-            Field(c, "Team", SportsCfg.Team, null, false, v => SetCfg.Set("island-sports-team", v.Length == 0 ? null : v, false));
-            Note("Needs \"Allow internet features\". Scores come from ESPN once a minute.");
+            Field(c, Lang.T("Team"), SportsCfg.Team, null, false, v => SetCfg.Set("island-sports-team", v.Length == 0 ? null : v, false));
+            Note(Lang.T("Needs \"Allow internet features\". Scores come from ESPN once a minute."));
         }
     }
 }

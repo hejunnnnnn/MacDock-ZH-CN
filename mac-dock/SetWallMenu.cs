@@ -42,19 +42,19 @@ namespace MacDock
         {
             var list = new List<MenuEntry>();
             if (delete != null)
-                list.Add(Entry("Delete Download", "trash", () =>
+                list.Add(Entry(Lang.T("Delete Download"), "trash", () =>
                 {
                     if (!inUse && confirm == null) { DeleteTile(delete, false); return; }
                     // a second, short menu asks before a whole set or the picture in use goes
                     BeginInvoke((Action)(() => PopTileMenu(new List<MenuEntry>
                     {
-                        MenuEntry.Item(confirm ?? "In use. Switch and delete?", null, null),
+                        MenuEntry.Item(confirm ?? Lang.T("In use. Switch and delete?"), null, null),
                         MenuEntry.Sep(),
-                        Entry(inUse ? "Switch and Delete" : "Delete", "trash", () => DeleteTile(delete, inUse)),
-                        MenuEntry.Item("Cancel", null, () => { })
+                        Entry(inUse ? Lang.T("Switch and Delete") : Lang.T("Delete"), "trash", () => DeleteTile(delete, inUse)),
+                        MenuEntry.Item(Lang.T("Cancel"), null, () => { })
                     }, at)));
                 }));
-            if (show != null && File.Exists(show)) list.Add(Entry("Show in Explorer", "folder", () => Reveal(show)));
+            if (show != null && File.Exists(show)) list.Add(Entry(Lang.T("Show in Explorer"), "folder", () => Reveal(show)));
             if (list.Count > 0) PopTileMenu(list, at);
         }
 
@@ -81,7 +81,7 @@ namespace MacDock
             var photos = set.Photos.ToList();
             if (!photos.Any(p => WpStore.Has(p) || p.Now != WpStore.State.None)) return;
             var first = photos.FirstOrDefault(p => WpStore.Has(p));
-            TileMenu(at, set.Name, first == null ? null : WpStore.PathOf(first), inUse, inUse ? "In use. Switch and delete all 4?" : "Delete all 4 photos of " + set.Name + "?", () =>
+            TileMenu(at, set.Name, first == null ? null : WpStore.PathOf(first), inUse, inUse ? Lang.T("In use. Switch and delete all 4?") : string.Format(Lang.T("Delete all 4 photos of {0}?"), set.Name), () =>
             {
                 if (inUse) Wallpapers.SwitchAway(i => false);
                 WpStore.Delete(photos);
@@ -92,7 +92,7 @@ namespace MacDock
         {
             if (clip.Now == Aerial.State.None) return;
             bool inUse = Wallpapers.On && Wallpapers.UsingFile(Aerial.PathOf(clip));
-            TileMenu(at, clip.Name, Aerial.PathOf(clip), inUse, "Delete the clip \"" + clip.Name + "\"?", () =>
+            TileMenu(at, clip.Name, Aerial.PathOf(clip), inUse, string.Format(Lang.T("Delete the clip \"{0}\"?"), clip.Name), () =>
             {
                 if (inUse) Wallpapers.SwitchAway(i => false);
                 lock (thumbs) foreach (string key in thumbs.Keys.Where(k => k.StartsWith("aerial|" + clip.File + "|")).ToList()) thumbs.Remove(key);

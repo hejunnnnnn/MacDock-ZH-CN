@@ -97,11 +97,11 @@ namespace MacDock
             if (!IslandCfg.BrightOn) return;
             int b = Displays.PanelLevel;
             popDisplays = Displays.List();
-            if (popDisplays.Count < 2) ShowToast("Brightness", b + "%", Color.White, 6, b / 100.0, 1.6, null, null);
+            if (popDisplays.Count < 2) ShowToast(Lang.T("Brightness"), b + "%", Color.White, 6, b / 100.0, 1.6, null, null);
             else
             {
                 if (mode != Mode.Toast || toastKind != ToastDisplays) popBars.Clear(); // a new pop-up fills its bars in
-                ShowToast("Brightness", "", Color.White, ToastDisplays, b / 100.0, 2.4, "sunmin", null);
+                ShowToast(Lang.T("Brightness"), "", Color.White, ToastDisplays, b / 100.0, 2.4, "sunmin", null);
             }
         }
 
@@ -125,7 +125,7 @@ namespace MacDock
 
                     // First line: name left, percent right, on one baseline. Second: the slider under both.
                     float baseline = (float)Math.Round(top + 16), x = left + 28;
-                    string value = known ? d.Percent + "%" : "No DDC/CI";
+                    string value = known ? d.Percent + "%" : Lang.T("No DDC/CI");
                     float valueW = PopWidth(g, known ? "100%" : value, boldFont);
                     PopLine(g, Typography.Safe(d.Name), boldFont, known ? title : detail, x, right - x - valueW - 10, baseline);
                     PopLine(g, value, boldFont, detail, right - valueW, valueW, baseline, StringAlignment.Far);
@@ -145,7 +145,7 @@ namespace MacDock
                 }
                 if (!PopLinkShown) return;
                 float mid = y + LinkRow / 2f + 2;
-                PopLine(g, "Link displays", boldFont, title, left, 160, (float)Math.Round(mid + PopCap(g, boldFont) / 2));
+                PopLine(g, Lang.T("Link displays"), boldFont, title, left, 160, (float)Math.Round(mid + PopCap(g, boldFont) / 2));
                 bool on = Displays.Linked;
                 var sw = new RectangleF(right - 36, mid - 11, 36, 22);
                 using (var track = new SolidBrush(A(on ? Color.FromArgb(52, 199, 89) : IslandTheme.Button, alpha)))

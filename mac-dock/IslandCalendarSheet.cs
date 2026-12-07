@@ -27,7 +27,7 @@ namespace MacDock
             month = new DateTime(selected.Year, selected.Month, 1);
         }
 
-        public override string Title { get { return "Calendar"; } }
+        public override string Title { get { return Lang.T("Calendar"); } }
         public override string Symbol { get { return "calendar"; } }
         public override Color Tint { get { return Red; } }
         public override void Opened() { LoadEvents(); }
@@ -147,7 +147,7 @@ namespace MacDock
             Chevron(g, new RectangleF(right - bd, y, bd, bd), 1, a, () => GoMonth(1));
             var today = new RectangleF(right - bd - 8 * S.Ds - 60 * S.Ds, y, 60 * S.Ds, bd);
             S.Round(g, today, bd / 2, A(Color.FromArgb(36, 255, 255, 255), a));
-            S.Say(g, "Today", S.Caption, red, today, StringAlignment.Center);
+            S.Say(g, Lang.T("Today"), S.Caption, red, today, StringAlignment.Center);
             S.AddHit(Rectangle.Round(today), () =>
             {
                 GoMonth((DateTime.Today.Year - month.Year) * 12 + DateTime.Today.Month - month.Month);
@@ -207,24 +207,24 @@ namespace MacDock
                 string holiday = Holidays.NameOn(day);
                 List<CalEvent> list = EventsOn(day);
                 if (holiday == null && list.Count == 0 && !dayOnly) continue;
-                string head = (day == DateTime.Today ? "TODAY  ·  " : day == DateTime.Today.AddDays(1) ? "TOMORROW  ·  " : "") + day.ToString("dddd, d MMMM").ToUpper();
+                string head = (day == DateTime.Today ? Lang.T("TODAY  ·  ") : day == DateTime.Today.AddDays(1) ? Lang.T("TOMORROW  ·  ") : "") + day.ToString("dddd, d MMMM").ToUpper();
                 S.Say(g, head, S.Small, day == DateTime.Today ? red : gray, new RectangleF(area.Left + 6, y, area.Width - 12, 20 * S.Ds));
                 y += 22 * S.Ds;
-                if (holiday != null) { AgendaRow(g, area, y, red, holiday, "Holiday  ·  All day", white, gray, a, null, null); y += 40 * S.Ds; shown++; }
+                if (holiday != null) { AgendaRow(g, area, y, red, holiday, Lang.T("Holiday  ·  All day"), white, gray, a, null, null); y += 40 * S.Ds; shown++; }
                 foreach (CalEvent e in list)
                 {
-                    string when = e.AllDay ? "All day" : (e.Start.Date < day ? "Until " + e.End.ToString("t") : e.Start.ToString("t") + " – " + e.End.ToString("t"));
+                    string when = e.AllDay ? Lang.T("All day") : (e.Start.Date < day ? Lang.T("Until ") + e.End.ToString("t") : e.Start.ToString("t") + " – " + e.End.ToString("t"));
                     string id = e.LocalId;
-                    if (e.JoinUrl != null && id == null) when += "  ·  Tap to join";
+                    if (e.JoinUrl != null && id == null) when += Lang.T("  ·  Tap to join");
                     Action edit = id == null ? (Action)null : () => { LocalEvent own = LocalEvents.Find(id); if (own != null) S.Show(new EventEditView(this, own)); };
                     AgendaRow(g, area, y, A(EventColour(e), a), e.Title, when, white, gray, a, id == null ? e.JoinUrl : null, edit);
                     y += 40 * S.Ds; shown++;
                 }
-                if (holiday == null && list.Count == 0) { S.Say(g, loading ? "Loading…" : "No events", S.Caption, faint, new RectangleF(area.Left + 6, y, area.Width - 12, 24 * S.Ds)); y += 28 * S.Ds; }
+                if (holiday == null && list.Count == 0) { S.Say(g, loading ? Lang.T("Loading…") : Lang.T("No events"), S.Caption, faint, new RectangleF(area.Left + 6, y, area.Width - 12, 24 * S.Ds)); y += 28 * S.Ds; }
                 y += 4 * S.Ds;
             }
             if (shown == 0 && !dayOnly)
-                S.Say(g, loading ? "Loading…" : CalendarFeed.HasSource ? "No more events this month" : "No events. Tap + to add one.", S.Caption, gray, new RectangleF(area.Left + 6, y + 8 * S.Ds, area.Width - 12, 24 * S.Ds));
+                S.Say(g, loading ? Lang.T("Loading…") : CalendarFeed.HasSource ? Lang.T("No more events this month") : Lang.T("No events. Tap + to add one."), S.Caption, gray, new RectangleF(area.Left + 6, y + 8 * S.Ds, area.Width - 12, 24 * S.Ds));
             S.ScrollLimit(y - top - area.Height);
             g.Restore(state);
         }

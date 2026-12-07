@@ -31,7 +31,7 @@ namespace MacDock
                     if (clips.Any(c => c.Text == text)) continue;
                     string label = System.Text.RegularExpressions.Regex.Replace(text.Trim(), @"\s+", " ");
                     if (label.Length > 120) label = label.Substring(0, 120);
-                    clips.Add(new ClipEntry { Text = text, Label = Typography.Safe(label), Sub = "Text", Key = "t:" + text, Pinned = true });
+                    clips.Add(new ClipEntry { Text = text, Label = Typography.Safe(label), Sub = Lang.T("Text"), Key = "t:" + text, Pinned = true });
                 }
                 ClipSortPins();
             }

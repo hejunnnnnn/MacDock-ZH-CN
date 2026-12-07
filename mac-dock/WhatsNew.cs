@@ -85,7 +85,7 @@ namespace MacDock
         WhatsNewForm(float forceScale, Size forceArea)
         {
             SetUi.Apply(SetUi.WantDark());
-            Text = "What's New in MacDock";
+            Text = Lang.T("What's New in MacDock");
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
@@ -341,8 +341,8 @@ namespace MacDock
                 int y = I(i * RowH);
                 string[] it = Items[i];
                 Symbol(g, it[0], 80 * u, y + I(RowH) / 2f, 1.22f * u, Hex(it[1]));
-                Say(g, it[2], head, SetUi.Text, new RectangleF(I(112), y + I(8), I(468), I(21)));
-                Say(g, it[3], body, SetUi.Dim, new RectangleF(I(112), y + I(29), I(468), I(21)));
+                Say(g, Lang.T(it[2]), head, SetUi.Text, new RectangleF(I(112), y + I(8), I(468), I(21)));
+                Say(g, Lang.T(it[3]), body, SetUi.Dim, new RectangleF(I(112), y + I(29), I(468), I(21)));
             }
         }
 
@@ -376,8 +376,8 @@ namespace MacDock
                 }
 
             if (logo != null) g.DrawImage(logo, (W - I(72)) / 2, I(32), I(72), I(72));
-            Say(g, "What\u2019s New in MacDock", title, SetUi.Text, new RectangleF(0, I(112), W, I(42)), StringAlignment.Center);
-            Say(g, "Version " + Application.ProductVersion, small, SetUi.Dim, new RectangleF(0, I(155), W, I(20)), StringAlignment.Center);
+            Say(g, Lang.T("What\u2019s New in MacDock"), title, SetUi.Text, new RectangleF(0, I(112), W, I(42)), StringAlignment.Center);
+            Say(g, string.Format(Lang.T("Version {0}"), Application.ProductVersion), small, SetUi.Dim, new RectangleF(0, I(155), W, I(20)), StringAlignment.Center);
 
             // Continue: the macOS default push button (accent gradient, soft shadow, thin top light; darker while pressed)
             button = new Rectangle(I(180), I(BaseH - 52), I(240), I(34));
@@ -393,7 +393,7 @@ namespace MacDock
             using (var edge = new LinearGradientBrush(new RectangleF(face.X, face.Y - 1, face.Width, face.Height + 2), Color.FromArgb(down ? 20 : 80, 255, 255, 255), Color.FromArgb(8, 255, 255, 255), LinearGradientMode.Vertical))
             using (var pen = new Pen(edge, 1f))
                 g.DrawPath(pen, gp);
-            Say(g, "Continue", bf, Color.White, face, StringAlignment.Center);
+            Say(g, Lang.T("Continue"), bf, Color.White, face, StringAlignment.Center);
         }
         // A tinted symbol about 24 units wide: line drawings in the manner of SF Symbols, else a CcGlyphs glyph.
         static void Symbol(Graphics g, string name, float cx, float cy, float k, Color c)

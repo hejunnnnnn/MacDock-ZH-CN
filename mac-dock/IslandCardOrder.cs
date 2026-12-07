@@ -277,7 +277,7 @@ namespace MacDock
                 }
             using (var pen = new Pen(SetUi.Chevron, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 for (int k = -1; k <= 1; k++) g.DrawLine(pen, 16, mid + k * 4, 28, mid + k * 4); // grip
-            SetText.DrawText(g, name(it.Id), Typography.Body(), new Rectangle(40, (int)Math.Round(y), Math.Max(0, Width - UpX - 48), RowH), SetUi.Text,
+            SetText.DrawText(g, Lang.T(name(it.Id)), Typography.Body(), new Rectangle(40, (int)Math.Round(y), Math.Max(0, Width - UpX - 48), RowH), SetUi.Text,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.Left);
             PaintArrow(g, i, 1, Width - UpX, mid, i > 0);
             PaintArrow(g, i, -1, Width - DownX, mid, i < items.Count - 1);
@@ -297,23 +297,23 @@ namespace MacDock
     {
         void CardOrderSettings()
         {
-            Head("Smart Stack layout");
+            Head(Lang.T("Smart Stack layout"));
             RowSettings(NewCard());
             int rowsShown = IslandStackRows.Count;
             var lists = new List<CardOrderList>();
             for (int r = 0; r < rowsShown; r++)
             {
-                Head(rowsShown > 1 ? "Row " + (r + 1) + " card order" : "Smart Stack card order");
+                Head(rowsShown > 1 ? string.Format(Lang.T("Row {0} card order"), r + 1) : Lang.T("Smart Stack card order"));
                 var one = new CardOrderList(rowsShown > 1 ? r : -1) { Tag = "card-order" };
                 Add(one);
                 lists.Add(one);
             }
             if (IslandStackRows.Requested > 1) RowCardLists();
             SetCard c = NewCard();
-            Link(c, "Reset order", null, () => { foreach (CardOrderList one in lists) one.ResetOrder(); });
-            Toggle(c, "Smart Rotate (show the most relevant card)", SetCfg.GetBool("island-smart-rotate", false), v => SetCfg.SetBool("island-smart-rotate", v));
-            Toggle(c, "Widget Suggestions (add a card while it is relevant)", SetCfg.GetBool("island-suggestions", false), v => SetCfg.SetBool("island-suggestions", v));
-            Note("Drag cards to reorder them; a switch hides a card.");
+            Link(c, Lang.T("Reset order"), null, () => { foreach (CardOrderList one in lists) one.ResetOrder(); });
+            Toggle(c, Lang.T("Smart Rotate (show the most relevant card)"), SetCfg.GetBool("island-smart-rotate", false), v => SetCfg.SetBool("island-smart-rotate", v));
+            Toggle(c, Lang.T("Widget Suggestions (add a card while it is relevant)"), SetCfg.GetBool("island-suggestions", false), v => SetCfg.SetBool("island-suggestions", v));
+            Note(Lang.T("Drag cards to reorder them; a switch hides a card."));
         }
     }
 }

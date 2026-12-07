@@ -118,7 +118,7 @@ namespace MacDock
                 if (best == null || kv.Value.Size > best.Bytes)
                 {
                     string name = Path.GetFileNameWithoutExtension(kv.Key);
-                    if (name.StartsWith("Unconfirmed ", StringComparison.OrdinalIgnoreCase)) name = "Downloading";
+                    if (name.StartsWith("Unconfirmed ", StringComparison.OrdinalIgnoreCase)) name = Lang.T("Downloading");
                     best = new DownloadInfo { Name = name, Bytes = kv.Value.Size, Speed = kv.Value.Speed };
                 }
             }
@@ -176,7 +176,7 @@ namespace MacDock
             if (Tm.Finished)
             {
                 Tm.Finished = false;
-                if (IslandCfg.TimerOn && ActivitiesOn) ShowToast("Timer done", Elapsed(timerTotal), Color.FromArgb(255, 159, 10), 5, -1, 8, null, null);
+                if (IslandCfg.TimerOn && ActivitiesOn) ShowToast(Lang.T("Timer done"), Elapsed(timerTotal), Color.FromArgb(255, 159, 10), 5, -1, 8, null, null);
             }
             if (!ActivitiesOn) return;
             ActivityFeed.Ensure();
@@ -210,14 +210,14 @@ namespace MacDock
             Color orange = Color.FromArgb(255, 159, 10), blue = Color.FromArgb(10, 132, 255), green = Color.FromArgb(48, 209, 88);
             if (timerOn && top < end)
             {
-                float x = ActivityRow(g, pill, top, "timer", orange, "Timer", Clock(TimerRemain), 1 - TimerRemain / Math.Max(1, timerTotal), alpha);
+                float x = ActivityRow(g, pill, top, "timer", orange, Lang.T("Timer"), Clock(TimerRemain), 1 - TimerRemain / Math.Max(1, timerTotal), alpha);
                 x = RoundButton(g, x, top + ActRowH / 2f, "xmark", alpha, TimerCancel);
                 RoundButton(g, x, top + ActRowH / 2f, timerPaused ? "play" : "pause", alpha, TimerPause);
                 top += ActRowH;
             }
             if (swOn && top < end)
             {
-                float x = ActivityRow(g, pill, top, "stopwatch", orange, "Stopwatch", Elapsed(SwElapsed), -1, alpha);
+                float x = ActivityRow(g, pill, top, "stopwatch", orange, Lang.T("Stopwatch"), Elapsed(SwElapsed), -1, alpha);
                 x = RoundButton(g, x, top + ActRowH / 2f, "xmark", alpha, SwReset);
                 RoundButton(g, x, top + ActRowH / 2f, swRunning ? "pause" : "play", alpha, SwToggle);
                 top += ActRowH;
@@ -225,7 +225,7 @@ namespace MacDock
             if (PomoActive && top < end)
             {
                 bool focus = pomo == PomoState.Focus;
-                float x = ActivityRow(g, pill, top, focus ? "target" : "cup", focus ? Color.FromArgb(255, 105, 97) : green, focus ? "Focus session" : "Break", Clock(PomoRemain), 1 - PomoRemain / Math.Max(1, pomoTotal), alpha);
+                float x = ActivityRow(g, pill, top, focus ? "target" : "cup", focus ? Color.FromArgb(255, 105, 97) : green, focus ? Lang.T("Focus session") : Lang.T("Break"), Clock(PomoRemain), 1 - PomoRemain / Math.Max(1, pomoTotal), alpha);
                 x = RoundButton(g, x, top + ActRowH / 2f, "xmark", alpha, PomoStop);
                 RoundButton(g, x, top + ActRowH / 2f, pomoPaused ? "play" : "pause", alpha, PomoTogglePause);
                 top += ActRowH;
@@ -233,12 +233,12 @@ namespace MacDock
             int copy = ActivityFeed.CopyPercent;
             if (copy >= 0 && top < end)
             {
-                ActivityRow(g, pill, top, "copy", blue, "Copying files", copy + "%", copy / 100.0, alpha);
+                ActivityRow(g, pill, top, "copy", blue, Lang.T("Copying files"), copy + "%", copy / 100.0, alpha);
                 top += ActRowH;
             }
             if (IslandCfg.PowerPopOn && SystemInfo.HasBattery && SystemInfo.Charging && top < end)
             {
-                ActivityRow(g, pill, top, "bolt", green, "Charging", SystemInfo.BatteryPercent + "%", SystemInfo.BatteryPercent / 100.0, alpha);
+                ActivityRow(g, pill, top, "bolt", green, Lang.T("Charging"), SystemInfo.BatteryPercent + "%", SystemInfo.BatteryPercent / 100.0, alpha);
                 top += ActRowH;
             }
 
@@ -252,9 +252,9 @@ namespace MacDock
             foreach (int min in new[] { 1, 5, 10, 25 })
             {
                 int m = min;
-                qx = Chip(g, qx, qy, m + " min", cw, alpha, () => TimerStart(m));
+                qx = Chip(g, qx, qy, string.Format(Lang.T("{0} min"), m), cw, alpha, () => TimerStart(m));
             }
-            Chip(g, qx, qy, "Stopwatch", cw * 1.5f, alpha, () => { if (swOn) SwReset(); else SwToggle(); });
+            Chip(g, qx, qy, Lang.T("Stopwatch"), cw * 1.5f, alpha, () => { if (swOn) SwReset(); else SwToggle(); });
         }
 
         // Glyph, title, value and an optional progress line. Returns the x where buttons may start (right to left).

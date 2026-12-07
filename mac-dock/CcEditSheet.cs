@@ -21,7 +21,7 @@ namespace MacDock
 
         public CcSheetWindow() : base(Target)
         {
-            Text = "Edit Controls";
+            Text = Lang.T("Edit Controls");
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
             StartPosition = FormStartPosition.Manual;
             BackColor = Dark_;
@@ -182,7 +182,7 @@ namespace MacDock
             if (all && query.Length == 0) { news = new RectangleF(left, y, usable, Px(166)); y = news.Bottom + Px(16); }
 
             var sections = new List<KeyValuePair<string, List<CcInfo>>>();
-            if (all && query.Length == 0) sections.Add(new KeyValuePair<string, List<CcInfo>>("Suggestions", CcLayout.Suggestions.Select(CcLayout.Info).ToList()));
+            if (all && query.Length == 0) sections.Add(new KeyValuePair<string, List<CcInfo>>(Lang.T("Suggestions"), CcLayout.Suggestions.Select(CcLayout.Info).ToList()));
             foreach (string c in Categories.Skip(1))
             {
                 if (!all && c != category && query.Length == 0) continue;
@@ -223,7 +223,7 @@ namespace MacDock
                 using (var centre = CcPaint.Centered(true))
                 {
                     if (!news.IsEmpty) DrawNews(g, news);
-                    foreach (var head in heads) g.DrawStringAA(head.Value, Typography.Heading(), gray, new RectangleF(left, head.Key, usable, Px(22)), left_);
+                    foreach (var head in heads) g.DrawStringAA(Lang.T(head.Value), Typography.Heading(), gray, new RectangleF(left, head.Key, usable, Px(22)), left_);
                     foreach (float at in lines.Take(Math.Max(0, lines.Count - 1))) g.DrawLine(line, left, at, left + usable, at);
                     foreach (SheetItem item in items)
                     {
@@ -232,9 +232,9 @@ namespace MacDock
                         if (GlassRim.On) GlassRim.Draw(g, item.Rect, rad, s, true);
                         CcPaint.Content(g, item.Info, item.Rect, s);
                         float cw = Math.Max(item.Rect.Width, Px(74)) + Px(8);
-                        g.DrawStringAA(item.Info.Name, Typography.Caption(), white, new RectangleF(item.Rect.X + item.Rect.Width / 2 - cw / 2, item.Rect.Bottom + Px(4), cw, Px(34)), centre);
+                        g.DrawStringAA(Lang.T(item.Info.Name), Typography.Caption(), white, new RectangleF(item.Rect.X + item.Rect.Width / 2 - cw / 2, item.Rect.Bottom + Px(4), cw, Px(34)), centre);
                     }
-                    if (sections.Count == 0) g.DrawStringAA("No Results", Typography.Title(), gray, new RectangleF(0, 0, width, viewRect.Height), centre);
+                    if (sections.Count == 0) g.DrawStringAA(Lang.T("No Results"), Typography.Title(), gray, new RectangleF(0, 0, width, viewRect.Height), centre);
                 }
             }
             scroll = Math.Max(0, Math.Min(scroll, contentH - viewRect.Height));
@@ -248,8 +248,8 @@ namespace MacDock
             {
                 bool roomy = r.Width >= Px(440); // a narrowed sheet has no room for the picture
                 var text = new RectangleF(r.X + Px(26), r.Y + Px(24), roomy ? Px(190) : r.Width - Px(52), r.Height - Px(30));
-                g.DrawStringAA("What’s New", Typography.Heading(), white, text.X, text.Y);
-                g.DrawStringAA("Resize and rearrange controls to suit you: drag a tile to move it, or drag its corner to resize it. Controls can also go in the menu bar.", Typography.Caption(), soft,
+                g.DrawStringAA(Lang.T("What’s New"), Typography.Heading(), white, text.X, text.Y);
+                g.DrawStringAA(Lang.T("Resize and rearrange controls to suit you: drag a tile to move it, or drag its corner to resize it. Controls can also go in the menu bar."), Typography.Caption(), soft,
                     new RectangleF(text.X, text.Y + Px(24), text.Width, text.Height - Px(24)), StringFormat.GenericTypographic);
             }
             if (r.Width < Px(440)) return;
@@ -338,7 +338,7 @@ namespace MacDock
                     }
                     var text = new RectangleF(searchRect.X + Px(30), searchRect.Y, searchRect.Width - Px(40), searchRect.Height);
                     string shown = Typography.Safe(query);
-                    g.DrawStringAA(query.Length == 0 ? "Search Controls" : shown, Typography.Body(), query.Length == 0 ? gray : white, text, left);
+                    g.DrawStringAA(query.Length == 0 ? Lang.T("Search Controls") : shown, Typography.Body(), query.Length == 0 ? gray : white, text, left);
                     if (searchFocus && caretOn)
                     {
                         float cx = text.X + (query.Length == 0 ? 0 : Math.Min(text.Width, g.MeasureString(shown, Typography.Body(), 4000, left).Width));
@@ -353,17 +353,17 @@ namespace MacDock
                         var ic = new RectangleF(r.X + Px(10), r.Y + (r.Height - Px(26)) / 2, Px(26), Px(26));
                         if (i > 0) CcPaint.Fill(g, ic, Px(7), CategoryColor(Categories[i]));
                         CcGlyphs.Draw(g, CategoryGlyph(Categories[i]), ic.X + ic.Width / 2, ic.Y + ic.Height / 2, (i > 0 ? 0.7f : 0.95f) * s, Color.White);
-                        g.DrawStringAA(Categories[i], Typography.Body(), white, new RectangleF(r.X + Px(50), r.Y, r.Width - Px(54), r.Height), left);
+                        g.DrawStringAA(Lang.T(Categories[i]), Typography.Body(), white, new RectangleF(r.X + Px(50), r.Y, r.Width - Px(54), r.Height), left);
                     }
 
                     float fy = all.Height - Px(FooterH) + Px(4);
                     using (var wrap = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center })
-                        g.DrawStringAA("Drag a control to place it in Control Center or Menu Bar…", Typography.Caption(), white,
+                        g.DrawStringAA(Lang.T("Drag a control to place it in Control Center or Menu Bar…"), Typography.Caption(), white,
                             new RectangleF(Px(SideW + 18), fy, resetRect.Left - Px(SideW + 28), Px(FooterH - 8)), wrap);
                     CcPaint.Fill(g, resetRect, resetRect.Height / 2, Color.FromArgb(40, 255, 255, 255));
-                    g.DrawStringAA("Reset to Default", Typography.Caption(), white, resetRect, centre);
+                    g.DrawStringAA(Lang.T("Reset to Default"), Typography.Caption(), white, resetRect, centre);
                     CcPaint.Fill(g, doneRect, doneRect.Height / 2, Blue);
-                    g.DrawStringAA("Done", Typography.Heading(), white, doneRect, centre);
+                    g.DrawStringAA(Lang.T("Done"), Typography.Heading(), white, doneRect, centre);
                 }
             }
             sheetDirty = true;

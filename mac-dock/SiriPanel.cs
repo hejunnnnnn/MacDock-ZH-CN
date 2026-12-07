@@ -137,7 +137,7 @@ namespace MacDock
                         }),
                         () => closed || mine != turn);
                 }
-                catch (Exception ex) { Program.Log("Siri: " + ex); pending = "Something went wrong."; }
+                catch (Exception ex) { Program.Log("Siri: " + ex); pending = Lang.T("Something went wrong."); }
                 S.Changed();
             }
 
@@ -258,7 +258,7 @@ namespace MacDock
                 float panelW = 400 * s, textW = panelW - 68 * s, most = area.Height - 62 * s;
                 List<SiriTurn> before = reply ? Earlier() : new List<SiriTurn>();
                 float past = Thread(g, before, 0, 0, textW, 0, false);
-                bool offer = reply && answer == SiriNoModel;
+                bool offer = reply && (answer == SiriNoModel || answer == Lang.T(SiriNoModel));
                 string[] chips = reply && !keep && !streaming && !offer && SiriTalk.On ? Chips() : new string[0];
                 float more = offer || chips.Length > 0 ? 42 * s : 0;
                 float tall = keep ? 26 * s : reply ? g.MeasureString(body, font, (int)textW).Height + 4 : 0, textTop = Math.Max(ih + 12 * s, 24 * s), card = weather ? 104 * s : 0;
@@ -353,12 +353,12 @@ namespace MacDock
                             for (int i = 0; i < chips.Length; i++)
                             {
                                 string ask = chips[i];
-                                S.Button(g, new RectangleF(from + i * (cw + 8 * s), at0 + past + tall + (card > 0 ? card + 22 * s : 10 * s), cw, 28 * s), ask, Color.FromArgb(120, 180, 255), a, () => Submit(ask == "Shorter" ? "say that again in one short sentence" : ask));
+                                S.Button(g, new RectangleF(from + i * (cw + 8 * s), at0 + past + tall + (card > 0 ? card + 22 * s : 10 * s), cw, 28 * s), Lang.T(ask), Color.FromArgb(120, 180, 255), a, () => Submit(ask == "Shorter" ? "say that again in one short sentence" : ask));
                             }
                         }
                         if (copied != null && t < copiedUntil)
-                            S.Say(g, "Copied", S.Small, S.White(a), new RectangleF(cx - 40 * s, drop.Top + 4 * s + S.IdleSize.Height, 80 * s, 16 * s), StringAlignment.Center);
-                        if (offer && a > 40) S.Button(g, new RectangleF(cx - 90 * s, at0 + past + tall + 10 * s, 180 * s, 30 * s), "Download a model\u2026", Color.FromArgb(120, 180, 255), a, () => S.CloseThen(() => SettingsForm.ShowSettings("island-siri")));
+                            S.Say(g, Lang.T("Copied"), S.Small, S.White(a), new RectangleF(cx - 40 * s, drop.Top + 4 * s + S.IdleSize.Height, 80 * s, 16 * s), StringAlignment.Center);
+                        if (offer && a > 40) S.Button(g, new RectangleF(cx - 90 * s, at0 + past + tall + 10 * s, 180 * s, 30 * s), Lang.T("Download a model\u2026"), Color.FromArgb(120, 180, 255), a, () => S.CloseThen(() => SettingsForm.ShowSettings("island-siri")));
                         g.Restore(cut);
                     }
 
@@ -391,7 +391,7 @@ namespace MacDock
                     if (SiriTalk.On)
                     {
                         var again = new RectangleF(entry.Right - 172 * s, entry.Top + 6 * s, 128 * s, entry.Height - 12 * s);
-                        S.Button(g, again, "New conversation", Color.FromArgb(120, 180, 255), fade, () => { SiriTalk.Clear(); turn++; answer = ""; asked = ""; input.Clear(); searched = ""; S.ScrollTop(); });
+                        S.Button(g, again, Lang.T("New conversation"), Color.FromArgb(120, 180, 255), fade, () => { SiriTalk.Clear(); turn++; answer = ""; asked = ""; input.Clear(); searched = ""; S.ScrollTop(); });
                         room = 214 * s;
                     }
                     Field(g, new RectangleF(entry.Left + 34 * s, entry.Top, entry.Width - room, entry.Height), S.Row, fade);
@@ -441,7 +441,7 @@ namespace MacDock
 
             void Field(Graphics g, RectangleF box, Font font, int a)
             {
-                input.Draw(g, box, font, S.White(a), IslandSheet.A(Color.FromArgb(110, 170, 255), a), S.Gray(a * 4 / 5), "Search or Ask", true);
+                input.Draw(g, box, font, S.White(a), IslandSheet.A(Color.FromArgb(110, 170, 255), a), S.Gray(a * 4 / 5), Lang.T("Search or Ask"), true);
                 if (a > 40) S.AddHit(Rectangle.Round(box), () => { input.Click(S.Pointer.X); S.Changed(); });
             }
 
@@ -469,7 +469,7 @@ namespace MacDock
 
             void Finished()
             {
-                bool command = answer != SiriNoModel;
+                bool command = answer != SiriNoModel && answer != Lang.T(SiriNoModel);
                 if (command) SiriTalk.Add(asked, answer);
                 toEnd = true;
                 if (spoken && command && SiriTalk.On && !following) FollowUp();

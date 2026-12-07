@@ -84,7 +84,7 @@ namespace MacDock
             }
             DownloadItem done = DownloadWatch.TakeFinished();
             if (done != null && HubCfg.Downloads)
-                ShowToast("Downloaded", Typography.Safe(done.Name), Color.FromArgb(10, 132, 255), 8, -1, 5, null, delegate { DownloadWatch.Open(done); });
+                ShowToast(Lang.T("Downloaded"), Typography.Safe(done.Name), Color.FromArgb(10, 132, 255), 8, -1, 5, null, delegate { DownloadWatch.Open(done); });
             int v = hubVersion;
             if (v != hubSeen) { hubSeen = v; Wake(); }
         }

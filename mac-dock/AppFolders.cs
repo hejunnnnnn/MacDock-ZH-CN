@@ -326,9 +326,9 @@ namespace MacDock
         void AddFolderMenu(List<MenuEntry> list, Item it)
         {
             string raw = it.Entry.Raw, key = it.Key;
-            list.Add(MenuEntry.Item("Open", null, () => BeginInvoke((Action)(() => { Item cur = items.FirstOrDefault(x => x.Key == key); if (cur != null) OpenFolder(cur, true); }))));
-            list.Add(MenuEntry.Item("Rename...", null, () => BeginInvoke((Action)(() => RenameFolder(raw)))));
-            list.Add(MenuEntry.Item("Delete Folder (keep apps in Dock)", null, LockAll || IsLocked(it) ? null : (Action)(() => DeleteFolder(raw))));
+            list.Add(MenuEntry.Item(Lang.T("Open"), null, () => BeginInvoke((Action)(() => { Item cur = items.FirstOrDefault(x => x.Key == key); if (cur != null) OpenFolder(cur, true); }))));
+            list.Add(MenuEntry.Item(Lang.T("Rename..."), null, () => BeginInvoke((Action)(() => RenameFolder(raw)))));
+            list.Add(MenuEntry.Item(Lang.T("Delete Folder (keep apps in Dock)"), null, LockAll || IsLocked(it) ? null : (Action)(() => DeleteFolder(raw))));
         }
     }
 
@@ -578,10 +578,10 @@ namespace MacDock
                 var list = new List<MenuEntry>();
                 if (i >= 0)
                 {
-                    list.Add(MenuEntry.Item("Open", null, () => { if (Launch != null) Launch(i); }));
-                    list.Add(MenuEntry.Item("Remove from Folder", null, () => { if (Remove != null) Remove(i); }));
+                    list.Add(MenuEntry.Item(Lang.T("Open"), null, () => { if (Launch != null) Launch(i); }));
+                    list.Add(MenuEntry.Item(Lang.T("Remove from Folder"), null, () => { if (Remove != null) Remove(i); }));
                 }
-                else list.Add(MenuEntry.Item("Rename...", null, () => { if (Rename != null) Rename(); }));
+                else list.Add(MenuEntry.Item(Lang.T("Rename..."), null, () => { if (Rename != null) Rename(); }));
                 if (menu != null) menu.Close();
                 MenuPopup m = null;
                 m = new MenuPopup(list, PointToScreen(e.Location), 0, () => { if (menu == m) menu = null; });

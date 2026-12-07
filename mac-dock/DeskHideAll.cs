@@ -32,7 +32,7 @@ namespace MacDock
 
         public static MenuEntry HideEntry()
         {
-            MenuEntry m = MenuEntry.Item(HideLabel, null, () => SetHidden(!Hidden));
+            MenuEntry m = MenuEntry.Item(Lang.T(HideLabel), null, () => SetHidden(!Hidden));
             m.Icon = "hidewidgets";
             return m;
         }

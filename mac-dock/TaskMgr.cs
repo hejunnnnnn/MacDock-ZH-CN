@@ -524,7 +524,7 @@ namespace MacDock
 
         TaskMgr()
         {
-            Text = "Activity Monitor";
+            Text = Lang.T("Activity Monitor");
             MacWindow.Unify(this); FormBorderStyle = FormBorderStyle.Sizable; // the native Windows title bar (minimize, maximize, close) stays on top
             StartPosition = FormStartPosition.CenterScreen;
             ShowInTaskbar = true;
@@ -689,15 +689,15 @@ namespace MacDock
             Func<Action, Action> later = act => () => { if (!IsDisposed) BeginInvoke(act); }; // after the menu has gone
             var list = new List<MenuEntry>
             {
-                MenuEntry.Item("Get Info", null, later(() => ShowInfo(r))),
+                MenuEntry.Item(Lang.T("Get Info"), null, later(() => ShowInfo(r))),
                 MenuEntry.Sep(),
-                MenuEntry.Item("Quit…", null, why == null ? later(AskQuit) : null),
-                MenuEntry.Item("Force Quit…", null, why == null ? later(AskQuit) : null),
+                MenuEntry.Item(Lang.T("Quit…"), null, why == null ? later(AskQuit) : null),
+                MenuEntry.Item(Lang.T("Force Quit…"), null, why == null ? later(AskQuit) : null),
                 MenuEntry.Sep(),
-                MenuEntry.Item("Show in Explorer", null, string.IsNullOrEmpty(r.Path) ? (Action)null : () => { try { Process.Start("explorer.exe", "/select,\"" + r.Path + "\""); } catch { } }),
-                MenuEntry.Item("Copy Name", null, later(() => { try { Clipboard.SetText(r.Name); } catch { } })),
-                MenuEntry.Item("Copy PID", null, later(() => { try { Clipboard.SetText(r.Pid.ToString()); } catch { } })),
-                MenuEntry.Item("Copy Path", null, string.IsNullOrEmpty(r.Path) ? (Action)null : later(() => { try { Clipboard.SetText(r.Path); } catch { } }))
+                MenuEntry.Item(Lang.T("Show in Explorer"), null, string.IsNullOrEmpty(r.Path) ? (Action)null : () => { try { Process.Start("explorer.exe", "/select,\"" + r.Path + "\""); } catch { } }),
+                MenuEntry.Item(Lang.T("Copy Name"), null, later(() => { try { Clipboard.SetText(r.Name); } catch { } })),
+                MenuEntry.Item(Lang.T("Copy PID"), null, later(() => { try { Clipboard.SetText(r.Pid.ToString()); } catch { } })),
+                MenuEntry.Item(Lang.T("Copy Path"), null, string.IsNullOrEmpty(r.Path) ? (Action)null : later(() => { try { Clipboard.SetText(r.Path); } catch { } }))
             };
             if (rowMenu != null && !rowMenu.IsDisposed) rowMenu.Close();
             rowMenu = new MenuPopup(list, at, 0, () => rowMenu = null);
@@ -711,13 +711,13 @@ namespace MacDock
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var rows = new List<string[]>();
             rows.Add(new[] { "PID", r.Pid.ToString() });
-            rows.Add(new[] { "Path", string.IsNullOrEmpty(r.Path) ? "—" : r.Path });
+            rows.Add(new[] { Lang.T("Path"), string.IsNullOrEmpty(r.Path) ? "—" : r.Path });
             rows.Add(new[] { "% CPU", r.Cpu.ToString("0.0", inv) });
-            rows.Add(new[] { "Threads", r.Threads.ToString() });
-            rows.Add(new[] { "Memory", Bytes(r.Mem) });
-            rows.Add(new[] { "Private Memory", Bytes(r.Priv) });
-            rows.Add(new[] { "Disk Read / Written", Bytes(r.ReadTot) + " / " + Bytes(r.WriteTot) });
-            rows.Add(new[] { "GPU", tab == 4 ? (r.Gpu.ToString("0.0", inv) + "% on " + (r.GpuName.Length > 0 ? r.GpuName : "no GPU") + (r.GpuMem > 0 ? ", " + Bytes(r.GpuMem) : "")) : "Open the GPU tab to measure" });
+            rows.Add(new[] { Lang.T("Threads"), r.Threads.ToString() });
+            rows.Add(new[] { Lang.T("Memory"), Bytes(r.Mem) });
+            rows.Add(new[] { Lang.T("Private Memory"), Bytes(r.Priv) });
+            rows.Add(new[] { Lang.T("Disk Read / Written"), Bytes(r.ReadTot) + " / " + Bytes(r.WriteTot) });
+            rows.Add(new[] { "GPU", tab == 4 ? string.Format(Lang.T("{0}% on {1}{2}"), r.Gpu.ToString("0.0", inv), r.GpuName.Length > 0 ? r.GpuName : Lang.T("no GPU"), r.GpuMem > 0 ? ", " + Bytes(r.GpuMem) : "") : Lang.T("Open the GPU tab to measure") });
             Sheet(r.Name, r.Name, r.Pid, true);
             infoRows = rows;
             Invalidate();
@@ -831,7 +831,7 @@ namespace MacDock
             int sw = Math.Min(P(196), Math.Max(P(130), w / 4));
             searchR = new Rectangle(w - sw - P(14), P(14), sw, P(28));
             int tw = 0; Font tf = Typography.Secondary();
-            for (int i = 0; i < Tabs; i++) { tabW[i] = TextW(tabNames[i], tf) + P(20); tw += tabW[i]; } // each pill fits its own text
+            for (int i = 0; i < Tabs; i++) { tabW[i] = TextW(Lang.T(tabNames[i]), tf) + P(20); tw += tabW[i]; } // each pill fits its own text
             tabsR = new Rectangle(Math.Max(quitR.Right + P(14), Math.Min((w - tw) / 2, searchR.X - P(14) - tw)), P(14), tw, P(28));
             headerR = new Rectangle(0, th, w, HdrH);
             tableR = new Rectangle(0, th + HdrH, w, Math.Max(0, h - th - HdrH - BottomH));
@@ -853,10 +853,10 @@ namespace MacDock
         // null when the process may be quit; otherwise why not. MacDock itself and system processes are never ended.
         internal static string Why(TmRow r)
         {
-            if (r == null) return "Select a process first.";
-            if (r.Pid < 0) return "This is not a process.";
-            if (r.Pid <= 4 || r.Session == 0 || r.Pid == Process.GetCurrentProcess().Id) return "“" + r.Name + "” is a system process and can't be quit.";
-            foreach (string n in protectedNames) if (string.Equals(r.Name, n, StringComparison.OrdinalIgnoreCase)) return "“" + r.Name + "” is needed by Windows or MacDock and can't be quit.";
+            if (r == null) return Lang.T("Select a process first.");
+            if (r.Pid < 0) return Lang.T("This is not a process.");
+            if (r.Pid <= 4 || r.Session == 0 || r.Pid == Process.GetCurrentProcess().Id) return string.Format(Lang.T("“{0}” is a system process and can't be quit."), r.Name);
+            foreach (string n in protectedNames) if (string.Equals(r.Name, n, StringComparison.OrdinalIgnoreCase)) return string.Format(Lang.T("“{0}” is needed by Windows or MacDock and can't be quit."), r.Name);
             return null;
         }
 
@@ -870,11 +870,11 @@ namespace MacDock
         {
             TmRow r = Selected();
             string why = Why(r);
-            if (why != null) { Alert(why, "", "OK"); return; }
+            if (why != null) { Alert(why, "", Lang.T("OK")); return; }
             sheetName = r.Name; sheetPid = r.Pid;
-            string answer = Alert("Are you sure you want to quit this process?", "“" + r.Name + "” (PID " + r.Pid + ")", "Force Quit", "Quit", "Cancel");
-            if (answer == "Quit") DoQuit(false);
-            else if (answer == "Force Quit") DoQuit(true);
+            string answer = Alert(Lang.T("Are you sure you want to quit this process?"), string.Format(Lang.T("“{0}” (PID {1})"), r.Name, r.Pid), Lang.T("Force Quit"), Lang.T("Quit"), Lang.T("Cancel"));
+            if (answer == Lang.T("Quit")) DoQuit(false);
+            else if (answer == Lang.T("Force Quit")) DoQuit(true);
         }
 
         // MacDock's macOS alert; with three buttons the middle one is the blue default and Force Quit is red.
@@ -898,21 +898,21 @@ namespace MacDock
             int pid = sheetPid; string nm = sheetName;
             TmRow r = null; foreach (TmRow x in view) if (x.Pid == pid) r = x;
             string why = Why(r);
-            if (why != null) { Alert(why, "", "OK"); return; }
+            if (why != null) { Alert(why, "", Lang.T("OK")); return; }
             string msg = null;
             try
             {
                 using (Process p = Process.GetProcessById(pid))
                 {
                     if (force) p.Kill();
-                    else if (!p.CloseMainWindow()) msg = "“" + nm + "” has no window to close. Use Force Quit to end it.";
+                    else if (!p.CloseMainWindow()) msg = string.Format(Lang.T("“{0}” has no window to close. Use Force Quit to end it."), nm);
                 }
             }
             catch (ArgumentException) { }
-            catch (Win32Exception) { msg = "Windows didn't allow ending “" + nm + "”."; }
+            catch (Win32Exception) { msg = string.Format(Lang.T("Windows didn't allow ending “{0}”."), nm); }
             catch (InvalidOperationException) { }
             catch (Exception ex) { msg = ex.Message; }
-            sheetText = null; Invalidate(); if (msg != null) Alert(msg, "", "OK"); else Poll();
+            sheetText = null; Invalidate(); if (msg != null) Alert(msg, "", Lang.T("OK")); else Poll();
         }
 
         // ---------- input ----------
@@ -1338,7 +1338,7 @@ namespace MacDock
                 if (i == tab) FillRound(g, Theme.Light ? Color.FromArgb(235, 255, 255, 255) : Color.FromArgb(90, 255, 255, 255), seg, seg.Height / 2f);
                 Color pill = Over(BackColor, Fill(10, 18));
                 if (i == tab) pill = Over(pill, Theme.Light ? Color.FromArgb(235, 255, 255, 255) : Color.FromArgb(90, 255, 255, 255));
-                Label(g, tabNames[i], Typography.Secondary(), Txt(i == tab ? 1f : 0.7f), pill, RectangleF.Inflate(seg, -P(7), -P(3)), sfCenter);
+                Label(g, Lang.T(tabNames[i]), Typography.Secondary(), Txt(i == tab ? 1f : 0.7f), pill, RectangleF.Inflate(seg, -P(7), -P(3)), sfCenter);
             }
             // search pill with a magnifier
             FillRound(g, search.BackColor, searchR, searchR.Height / 2f);
@@ -1348,7 +1348,7 @@ namespace MacDock
                 g.DrawEllipse(pen, cx - rr, cy - rr, rr * 2, rr * 2);
                 g.DrawLine(pen, cx + rr * 0.72f, cy + rr * 0.72f, cx + rr * 1.6f, cy + rr * 1.6f);
             }
-            if (search.Text.Length == 0 && !search.Focused) Label(g, "Search", Typography.Secondary(), Txt(0.4f), search.BackColor, new RectangleF(search.Left, search.Top, search.Width, search.Height), sfLeft);
+            if (search.Text.Length == 0 && !search.Focused) Label(g, Lang.T("Search"), Typography.Secondary(), Txt(0.4f), search.BackColor, new RectangleF(search.Left, search.Top, search.Width, search.Height), sfLeft);
         }
 
         void DrawTable(Graphics g, bool header)
@@ -1364,7 +1364,7 @@ namespace MacDock
                 int x0 = edges[i], x1 = i == cols.Length - 1 ? headerR.Right : edges[i + 1];
                 var cell = new RectangleF(x0 + P(i == 0 ? 36 : 6), headerR.Y, x1 - x0 - P(i == 0 ? 36 : 18), headerR.Height);
                 bool sorted = sortCol[tab] == i;
-                string title = cols[i].Title;
+                string title = Lang.T(cols[i].Title);
                 Label(g, title, hf, Txt(sorted ? 0.95f : 0.6f), BackColor, cell, i == 0 ? sfLeft : sfRight);
                 if (sorted)
                 {
@@ -1469,10 +1469,10 @@ namespace MacDock
             string[][] lines;
             ProcResult r = last;
             var inv = System.Globalization.CultureInfo.InvariantCulture;
-            if (tab == 0) lines = new[] { new[] { "CPU Load", r.SysCpu.ToString("0.0", inv) + "%" }, new[] { "Processes", r.Procs.Count.ToString() }, new[] { "Threads", r.Threads.ToString() } };
-            else if (tab == 1) lines = new[] { new[] { "Physical Memory", Bytes(r.PhysTotal) }, new[] { "Memory Used", Bytes(r.PhysTotal - r.PhysAvail) }, new[] { "Available", Bytes(r.PhysAvail) }, new[] { "Committed", Bytes(r.CommitUsed) } };
-            else if (tab == 2) lines = new[] { new[] { "Reads/s", Rate(r.TotRd) }, new[] { "Writes/s", Rate(r.TotWr) } };
-            else if (tab == 3) lines = new[] { new[] { "Received/s", Rate(r.NetDn) }, new[] { "Sent/s", Rate(r.NetUp) } };
+            if (tab == 0) lines = new[] { new[] { Lang.T("CPU Load"), r.SysCpu.ToString("0.0", inv) + "%" }, new[] { Lang.T("Processes"), r.Procs.Count.ToString() }, new[] { Lang.T("Threads"), r.Threads.ToString() } };
+            else if (tab == 1) lines = new[] { new[] { Lang.T("Physical Memory"), Bytes(r.PhysTotal) }, new[] { Lang.T("Memory Used"), Bytes(r.PhysTotal - r.PhysAvail) }, new[] { Lang.T("Available"), Bytes(r.PhysAvail) }, new[] { Lang.T("Committed"), Bytes(r.CommitUsed) } };
+            else if (tab == 2) lines = new[] { new[] { Lang.T("Reads/s"), Rate(r.TotRd) }, new[] { Lang.T("Writes/s"), Rate(r.TotWr) } };
+            else if (tab == 3) lines = new[] { new[] { Lang.T("Received/s"), Rate(r.NetDn) }, new[] { Lang.T("Sent/s"), Rate(r.NetUp) } };
             else { lines = new string[0][]; DrawGpuDetails(g, r); }
             Font lf = Typography.Secondary(), vf = Typography.Heading();
             float y = statsR.Y + P(14), lh = P(24);
@@ -1534,19 +1534,19 @@ namespace MacDock
         {
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var rows = new List<string[]>();
-            rows.Add(new[] { "Type", a.Kind });
-            rows.Add(new[] { "Load", a.Load.ToString("0.0", inv) + "%" });
-            rows.Add(new[] { "Dedicated Memory", a.Vram > 0 ? Bytes(a.Vram) : "None" });
-            rows.Add(new[] { "Dedicated In Use", Bytes(a.UsedDedicated) });
-            rows.Add(new[] { "Dedicated Free", a.Vram > 0 ? Bytes(Math.Max(0, a.Vram - a.UsedDedicated)) : "—" });
-            rows.Add(new[] { "Shared Memory", a.Shared > 0 ? Bytes(a.Shared) : "None" });
-            rows.Add(new[] { "Shared In Use", Bytes(a.UsedShared) });
-            rows.Add(new[] { "Driver", a.Driver.Length > 0 ? a.Driver : "—" });
+            rows.Add(new[] { Lang.T("Type"), Lang.T(a.Kind) });
+            rows.Add(new[] { Lang.T("Load"), a.Load.ToString("0.0", inv) + "%" });
+            rows.Add(new[] { Lang.T("Dedicated Memory"), a.Vram > 0 ? Bytes(a.Vram) : Lang.T("None") });
+            rows.Add(new[] { Lang.T("Dedicated In Use"), Bytes(a.UsedDedicated) });
+            rows.Add(new[] { Lang.T("Dedicated Free"), a.Vram > 0 ? Bytes(Math.Max(0, a.Vram - a.UsedDedicated)) : "—" });
+            rows.Add(new[] { Lang.T("Shared Memory"), a.Shared > 0 ? Bytes(a.Shared) : Lang.T("None") });
+            rows.Add(new[] { Lang.T("Shared In Use"), Bytes(a.UsedShared) });
+            rows.Add(new[] { Lang.T("Driver"), a.Driver.Length > 0 ? a.Driver : "—" });
             var users = last.Procs.FindAll(p => p.GpuName == a.Name && (p.GpuMem > 0 || p.Gpu > 0));
             users.Sort((x, y) => y.Gpu != x.Gpu ? y.Gpu.CompareTo(x.Gpu) : y.GpuMem.CompareTo(x.GpuMem));
-            if (users.Count == 0) rows.Add(new[] { "Top Apps", "None right now" });
+            if (users.Count == 0) rows.Add(new[] { Lang.T("Top Apps"), Lang.T("None right now") });
             for (int i = 0; i < users.Count && i < 3; i++)
-                rows.Add(new[] { i == 0 ? "Top Apps" : "", users[i].Name + "  ·  " + users[i].Gpu.ToString("0.0", inv) + "%  ·  " + Bytes(users[i].GpuMem) });
+                rows.Add(new[] { i == 0 ? Lang.T("Top Apps") : "", users[i].Name + "  ·  " + users[i].Gpu.ToString("0.0", inv) + "%  ·  " + Bytes(users[i].GpuMem) });
             Sheet(a.Name, a.Name, int.MinValue, true);
             infoRows = rows;
             hotCard = -1; Cursor = Cursors.Default;
@@ -1561,9 +1561,9 @@ namespace MacDock
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             long vtotal = 0; foreach (GpuInfo a0 in r.Gpus) vtotal += a0.Vram;
             string[][] totals = {
-                new[] { "GPU Load", r.GpuOk ? r.GpuTotal.ToString("0.0", inv) + "%" : "Reading…" },
-                new[] { "Total Video Memory", r.GpuOk && vtotal > 0 ? Bytes(vtotal) : "—" },
-                new[] { "In Use / Remaining", r.GpuOk ? Bytes(r.GpuMemTotal) + " / " + (vtotal > r.GpuMemTotal ? Bytes(vtotal - r.GpuMemTotal) : "—") : "—" } };
+                new[] { Lang.T("GPU Load"), r.GpuOk ? r.GpuTotal.ToString("0.0", inv) + "%" : Lang.T("Reading…") },
+                new[] { Lang.T("Total Video Memory"), r.GpuOk && vtotal > 0 ? Bytes(vtotal) : "—" },
+                new[] { Lang.T("In Use / Remaining"), r.GpuOk ? Bytes(r.GpuMemTotal) + " / " + (vtotal > r.GpuMemTotal ? Bytes(vtotal - r.GpuMemTotal) : "—") : "—" } };
             float tw = w / totals.Length;
             for (int i = 0; i < totals.Length; i++)
             {
@@ -1601,12 +1601,12 @@ namespace MacDock
                 Draw(g, a.Name, vf, Txt(1f), new RectangleF(ix, cy, iw, P(22)), sfLeft);
                 cy += P(24);
                 string[][] rows = {
-                    new[] { "Type", a.Kind },
-                    new[] { "Dedicated", a.Vram > 0 ? Bytes(a.Vram) : "None" },
-                    new[] { "Shared", a.Shared > 0 ? Bytes(a.Shared) : "None" },
-                    new[] { "Load", a.Load.ToString("0.0", inv) + "%" },
-                    new[] { "In use", Bytes(a.UsedDedicated) },
-                    new[] { "Driver", a.Driver.Length > 0 ? a.Driver : "—" } };
+                    new[] { Lang.T("Type"), Lang.T(a.Kind) },
+                    new[] { Lang.T("Dedicated"), a.Vram > 0 ? Bytes(a.Vram) : Lang.T("None") },
+                    new[] { Lang.T("Shared"), a.Shared > 0 ? Bytes(a.Shared) : Lang.T("None") },
+                    new[] { Lang.T("Load"), a.Load.ToString("0.0", inv) + "%" },
+                    new[] { Lang.T("In use"), Bytes(a.UsedDedicated) },
+                    new[] { Lang.T("Driver"), a.Driver.Length > 0 ? a.Driver : "—" } };
                 foreach (string[] row in rows)
                 {
                     Draw(g, row[0], lf, Txt(0.6f), new RectangleF(ix, cy, kw, rh), sfLeft);
@@ -1657,7 +1657,7 @@ namespace MacDock
             if (sheetInfo)
             {
                 sheetOk = new Rectangle(card.X + (card.Width - P(110)) / 2, by, P(110), bh);
-                SheetBtn(g, sheetOk, "OK", true, "sok");
+                SheetBtn(g, sheetOk, Lang.T("OK"), true, "sok");
             }
             else
             {
@@ -1665,9 +1665,9 @@ namespace MacDock
                 sheetCancel = new Rectangle(card.X + P(20), by, bw, bh);
                 sheetForce = new Rectangle(sheetCancel.Right + P(8), by, bw, bh);
                 sheetQuit = new Rectangle(sheetForce.Right + P(8), by, bw, bh);
-                SheetBtn(g, sheetCancel, "Cancel", false, "scancel");
-                SheetBtn(g, sheetForce, "Force Quit", false, "sforce");
-                SheetBtn(g, sheetQuit, "Quit", true, "squit");
+                SheetBtn(g, sheetCancel, Lang.T("Cancel"), false, "scancel");
+                SheetBtn(g, sheetForce, Lang.T("Force Quit"), false, "sforce");
+                SheetBtn(g, sheetQuit, Lang.T("Quit"), true, "squit");
             }
         }
 
@@ -1693,7 +1693,7 @@ namespace MacDock
             }
             sheetOk = new Rectangle(card.X + (card.Width - P(110)) / 2, card.Bottom - P(18) - P(30), P(110), P(30));
             sheetCancel = sheetQuit = sheetForce = Rectangle.Empty;
-            SheetBtn(g, sheetOk, "OK", true, "sok");
+            SheetBtn(g, sheetOk, Lang.T("OK"), true, "sok");
         }
 
         void SheetBtn(Graphics g, Rectangle r, string text, bool primary, string id)

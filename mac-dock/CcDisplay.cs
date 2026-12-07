@@ -39,7 +39,7 @@ namespace MacDock
         void DisplayMirror(string id, bool on)
         {
             foreach (PanelRow r in rows)
-                if (r.Key == id + "#0") { r.Active = on; r.Anim = on ? 1 : 0; r.Sub = on ? "On" : "Off"; }
+                if (r.Key == id + "#0") { r.Active = on; r.Anim = on ? 1 : 0; r.Sub = on ? Lang.T("On") : Lang.T("Off"); }
         }
 
         void ToggleDark()
@@ -78,20 +78,20 @@ namespace MacDock
             }
 
             float cx = f.Left + f.Width / 2f;
-            DisplayRound(g, cx - Sx(56), y + Sx(36), "dark", "Dark Mode", v.Dark, Color.FromArgb(94, 92, 230), fg, ToggleDark);
-            DisplayRound(g, cx + Sx(56), y + Sx(36), "warm", "Night Light", v.Night == true, Color.FromArgb(255, 149, 0), fg, ToggleNight);
+            DisplayRound(g, cx - Sx(56), y + Sx(36), "dark", Lang.T("Dark Mode"), v.Dark, Color.FromArgb(94, 92, 230), fg, ToggleDark);
+            DisplayRound(g, cx + Sx(56), y + Sx(36), "warm", Lang.T("Night Light"), v.Night == true, Color.FromArgb(255, 149, 0), fg, ToggleNight);
             y += Sx(100);
 
             if (v.Warmth >= 0)
             {
-                MediaText(g, "Night Light Warmth", small, dim, new RectangleF(left, y, w, Sx(20)), StringAlignment.Near);
+                MediaText(g, Lang.T("Night Light Warmth"), small, dim, new RectangleF(left, y, w, Sx(20)), StringAlignment.Near);
                 DisplaySlider(g, left, y + Sx(36), w, "sunmin", "moon", v.Warmth / 100.0, fg, dim,
                     at => { v.Warmth = (int)Math.Round(at * 100); NightLight.SetStrengthLatest(v.Warmth); });
             }
 
             var more = new Rectangle(left - Sx(8), f.Bottom - Sx(46), w + Sx(16), Sx(32));
             FillRound(g, more, more.Height / 2f, Color.FromArgb(v.Hits.Count == v.Hover ? 56 : 22, fg));
-            MediaText(g, "Display Settings…", small, fg, more, StringAlignment.Center);
+            MediaText(g, Lang.T("Display Settings…"), small, fg, more, StringAlignment.Center);
             v.Hits.Add(new KeyValuePair<Rectangle, Action>(more, () => { BeginClose(); Panels.OpenDisplaySettings(); }));
         }
 

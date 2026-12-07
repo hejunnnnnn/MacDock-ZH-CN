@@ -96,7 +96,7 @@ namespace MacDock
             bool? on = v.Sheet == "focus" ? DoNotDisturb.IsOn() : v.Sheet == "wifi" || v.Sheet == "bluetooth" ? v.SheetRows[0].Toggle : null;
             if (on == null || v.Row.Active == on.Value) return;
             v.Row.Active = on.Value; v.Row.Anim = on.Value ? 1 : 0;
-            v.Row.Sub = on.Value ? "On" : "Off";
+            v.Row.Sub = on.Value ? Lang.T("On") : Lang.T("Off");
             v.Mini.Clear(new Rectangle(0, 0, v.Mini.Width, v.Mini.Height));
             DrawSheetMini();
         }
@@ -243,7 +243,7 @@ namespace MacDock
             if (rows != null) return rows;
             string name = id == "wifi" ? "Wi-Fi" : id == "bluetooth" ? "Bluetooth" : id == "cast" ? "Screen Mirroring" : id == "localsend" ? "LocalSend" : id == "airdrop" ? "AirDrop"
                 : id == "nightlight" ? "Night Light" : id == "battery" ? "Battery" : id == "accessibility" ? "Accessibility Shortcuts" : id == "hearing" ? "Hearing" : "Focus";
-            return new List<PanelRow> { PanelRow.Title(name), PanelRow.Info("Status", "Loading...") };
+            return new List<PanelRow> { PanelRow.Title(Lang.T(name)), PanelRow.Info(Lang.T("Status"), Lang.T("Loading...")) };
         }
 
         internal static void SheetLoad(string id, GlassPanel panel)
@@ -270,7 +270,7 @@ namespace MacDock
             string active = DoNotDisturb.IsOn() ? CcFocus.Mode : null;
             DateTime? until = active != null ? CcFocus.Until : null;
             DateTime now = DateTime.Now;
-            var rows = new List<PanelRow> { PanelRow.Title("Focus", active != null, want => Task.Run(() =>
+            var rows = new List<PanelRow> { PanelRow.Title(Lang.T("Focus"), active != null, want => Task.Run(() =>
             {
                 CcFocus.Set(want ? CcFocus.Mode : null, null);
                 DoNotDisturb.Set(want);
@@ -291,15 +291,15 @@ namespace MacDock
             {
                 string id = m[0];
                 bool on = active == id;
-                string sub = !on ? null : until.HasValue ? "Until " + until.Value.ToShortTimeString() : "On";
-                PanelRow mode = PanelRow.Item(m[1], sub, on, null);
+                string sub = !on ? null : until.HasValue ? string.Format(Lang.T("Until {0}"), until.Value.ToShortTimeString()) : Lang.T("On");
+                PanelRow mode = PanelRow.Item(Lang.T(m[1]), sub, on, null);
                 mode.Glyph = m[2];
                 press(mode, on ? null : id, null);
                 if (id != (active ?? "dnd")) continue;
                 DateTime hour = now.AddHours(1);
                 DateTime later = now.Hour < 18 ? now.Date.AddHours(18) : now.Date.AddDays(now.Hour < 7 ? 0 : 1).AddHours(7);
-                string laterName = now.Hour < 18 ? "Until this evening" : "Until tomorrow morning";
-                PanelRow one = PanelRow.Item("For 1 hour", null, until.HasValue && until.Value < later && (until.Value - now).TotalMinutes <= 60, null);
+                string laterName = now.Hour < 18 ? Lang.T("Until this evening") : Lang.T("Until tomorrow morning");
+                PanelRow one = PanelRow.Item(Lang.T("For 1 hour"), null, until.HasValue && until.Value < later && (until.Value - now).TotalMinutes <= 60, null);
                 one.Half = true;
                 press(one, id, hour);
                 PanelRow rest = PanelRow.Item(laterName, null, until.HasValue && Math.Abs((until.Value - later).TotalMinutes) < 1, null);
@@ -307,7 +307,7 @@ namespace MacDock
                 press(rest, id, later);
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Focus Settings…", Open("ms-settings:notifications")));
+            rows.Add(PanelRow.Button(Lang.T("Focus Settings…"), Open("ms-settings:notifications")));
             return rows;
         }
     }

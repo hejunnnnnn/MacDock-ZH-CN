@@ -107,7 +107,7 @@ namespace MacDock
 
         PCManagerApp() : base(Target)
         {
-            Text = "PC Manager";
+            Text = Lang.T("PC Manager");
             AutoScaleMode = AutoScaleMode.None;
             MinimumSize = new Size(P(720), P(480));
             Size = new Size(P(880), P(620));
@@ -163,17 +163,17 @@ namespace MacDock
         void Load_(int p, bool again)
         {
             Volumes.Want();
-            if ((p == 0 || p == 1 || p == 2 || p == 9) && (junk == null || again)) Work("Checking your PC…", () => junk = Measured(junk));
+            if ((p == 0 || p == 1 || p == 2 || p == 9) && (junk == null || again)) Work(Lang.T("Checking your PC…"), () => junk = Measured(junk));
             if (p == 0 && (startup == null || again)) Work(null, () => startup = PcData.Startup());
             if (p == 0 && (security == null || again)) Work(null, () => security = PcData.Security());
-            if (p == 1 && (large == null || again)) Work("Looking for large files…", () => large = PcData.LargeFiles());
+            if (p == 1 && (large == null || again)) Work(Lang.T("Looking for large files…"), () => large = PcData.LargeFiles());
             if (p == 3) Sample();
             if (p == 10) { Work(null, () => heavy = PcGame.HeavyApps()); Work(null, () => unplayed = PcData.UnplayedGames()); }
             if (p == 4) Work(null, () => startup = PcData.Startup());
             if (p == 5) Work(null, () => browser = PcData.Browser());
             if (p == 6) Work(null, () => senders = PcData.Senders());
-            if (p == 8 && (apps == null || again)) Work("Looking for removable apps…", () => apps = PcBloat.List());
-            if (p == 7) Work("Reading security status…", () => { security = PcData.Security(); updates = PcData.Updates(); });
+            if (p == 8 && (apps == null || again)) Work(Lang.T("Looking for removable apps…"), () => apps = PcBloat.List());
+            if (p == 7) Work(Lang.T("Reading security status…"), () => { security = PcData.Security(); updates = PcData.Updates(); });
         }
 
         void Sample()
@@ -191,7 +191,7 @@ namespace MacDock
         bool Sure(string title, string message, string yes)
         {
             using (Bitmap picture = AppIcon(128))
-            using (var ask = new MacAlert(title, message, picture, new[] { yes, "Cancel" }, 1, 0)) // Cancel is the default
+            using (var ask = new MacAlert(title, message, picture, new[] { yes, Lang.T("Cancel") }, 1, 0)) // Cancel is the default
             {
                 ask.ShowDialog(this);
                 return ask.Answer == yes;
@@ -204,23 +204,23 @@ namespace MacDock
         {
             if (Busy || junk == null) return;
             List<PcJunk> temp = junk.Take(2).ToList();
-            if (!Sure("Boost this PC?", "Permanently deletes " + Size_(temp.Sum(j => j.Bytes)) + " of temporary files older than a day, and frees idle memory. Documents, photos, videos and other personal files are kept.", "Boost")) return;
-            Start("Boosting…", total => "Freed " + Size_(total), temp.Select(CleanStep).Concat(new[] { MemoryStep() }), () => Work(null, () => junk = Measured(junk)));
+            if (!Sure(Lang.T("Boost this PC?"), string.Format(Lang.T("Permanently deletes {0} of temporary files older than a day, and frees idle memory. Documents, photos, videos and other personal files are kept."), Size_(temp.Sum(j => j.Bytes))), Lang.T("Boost"))) return;
+            Start(Lang.T("Boosting…"), total => string.Format(Lang.T("Freed {0}"), Size_(total)), temp.Select(CleanStep).Concat(new[] { MemoryStep() }), () => Work(null, () => junk = Measured(junk)));
         }
 
-        void FreeMemory() { Start("Freeing memory…", total => "Freed " + Size_(total), new[] { MemoryStep() }); }
+        void FreeMemory() { Start(Lang.T("Freeing memory…"), total => string.Format(Lang.T("Freed {0}"), Size_(total)), new[] { MemoryStep() }); }
 
         void CleanPicked()
         {
             if (Busy || junk == null) return;
             List<PcJunk> picked = junk.Where(j => j.Picked && !j.Admin && j.Files > 0 && j.Ai == (page == 9)).ToList();
-            if (picked.Count == 0) { status = "Nothing selected to clean."; Invalidate(); return; }
+            if (picked.Count == 0) { status = Lang.T("Nothing selected to clean."); Invalidate(); return; }
             CleanThese(picked);
         }
         void Trash(PcFile f)
         {
-            if (!Sure("Move to Recycle Bin?", Path.GetFileName(f.Path) + " (" + Size_(f.Size) + ")", "Move to Bin")) return;
-            Work("Moving…", () => RecycleBin.Delete(new[] { f.Path }), () => { if (!File.Exists(f.Path)) { large.Remove(f); junk = null; removed.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + Path.GetFileName(f.Path) + "  ·  to Recycle Bin"); status = "Moved " + Size_(f.Size) + " to the Recycle Bin."; Animate(); } });
+            if (!Sure(Lang.T("Move to Recycle Bin?"), string.Format(Lang.T("{0} ({1})"), Path.GetFileName(f.Path), Size_(f.Size)), Lang.T("Move to Bin"))) return;
+            Work(Lang.T("Moving…"), () => RecycleBin.Delete(new[] { f.Path }), () => { if (!File.Exists(f.Path)) { large.Remove(f); junk = null; removed.Insert(0, string.Format(Lang.T("{0}  {1}  ·  to Recycle Bin"), DateTime.Now.ToString("HH:mm"), Path.GetFileName(f.Path))); status = string.Format(Lang.T("Moved {0} to the Recycle Bin."), Size_(f.Size)); Animate(); } });
         }
 
         static void Reveal(string path) { try { Process.Start("explorer.exe", "/select,\"" + path + "\""); } catch (Exception ex) { Program.Log(ex); } }
@@ -230,24 +230,24 @@ namespace MacDock
         {
             string why = TaskMgr.Why(r);
             if (why != null) { status = why; Invalidate(); return; }
-            if (!Sure("Quit “" + r.Name + "”?", "It is closed at once (PID " + r.Pid + "). Unsaved work in it is lost.", "Force Quit")) return;
+            if (!Sure(string.Format(Lang.T("Quit “{0}”?"), r.Name), string.Format(Lang.T("It is closed at once (PID {0}). Unsaved work in it is lost."), r.Pid), Lang.T("Force Quit"))) return;
             try { using (Process p = Process.GetProcessById(r.Pid)) if (p.ProcessName.Equals(r.Name, StringComparison.OrdinalIgnoreCase)) p.Kill(); }
             catch (ArgumentException) { }
-            catch (Exception ex) { Program.Log(ex); status = "Windows didn't allow ending “" + r.Name + "”."; }
+            catch (Exception ex) { Program.Log(ex); status = string.Format(Lang.T("Windows didn't allow ending “{0}”."), r.Name); }
             Sample();
         }
 
         void FlipStartup(PcStartup s)
         {
-            string risk = Risky(s) ? "Careful: this looks like a security, audio or driver helper, and something may stop working. " : "";
-            if (s.Enabled && !Sure("Turn off “" + s.Name + "” at sign-in?", risk + "It will no longer start by itself. You can turn it on again here.", "Turn Off")) return;
+            string risk = Risky(s) ? Lang.T("Careful: this looks like a security, audio or driver helper, and something may stop working. ") : "";
+            if (s.Enabled && !Sure(string.Format(Lang.T("Turn off “{0}” at sign-in?"), s.Name), risk + Lang.T("It will no longer start by itself. You can turn it on again here."), Lang.T("Turn Off"))) return;
             try { PcData.SetStartup(s, !s.Enabled); } catch (Exception ex) { Program.Log(ex); status = ex.Message; }
             Invalidate();
         }
 
         void FlipPopup(string name, bool on, Action<bool> set)
         {
-            if (on && !Sure("Turn off “" + name + "”?", "These pop-ups stop until you turn them on again here.", "Turn Off")) return;
+            if (on && !Sure(string.Format(Lang.T("Turn off “{0}”?"), name), Lang.T("These pop-ups stop until you turn them on again here."), Lang.T("Turn Off"))) return;
             try { set(!on); } catch (Exception ex) { Program.Log(ex); status = ex.Message; }
             Invalidate();
         }
@@ -264,91 +264,92 @@ namespace MacDock
             {
                 int load; long free, total;
                 PcData.Memory(out load, out free, out total);
-                l.Add(new Item { Title = "Boost", Sub = "Removes old temporary files and frees idle memory", Button = "Boost", Run = Boost });
-                l.Add(new Item { Title = "Auto Boost", Sub = PcAuto.Status, Button = PcAuto.Label(PcAuto.Minutes), Run = AutoMenu });
+                l.Add(new Item { Title = Lang.T("Boost"), Sub = Lang.T("Removes old temporary files and frees idle memory"), Button = Lang.T("Boost"), Run = Boost });
+                l.Add(new Item { Title = Lang.T("Auto Boost"), Sub = PcAuto.Status, Button = PcAuto.Label(PcAuto.Minutes), Run = AutoMenu });
                 l.Add(new Item { Donut = true });
                 AddRecommended(l);
-                l.Add(Head("Health"));
-                l.Add(new Item { Title = "Memory", Sub = Size_(free) + " free of " + Size_(total), Value = load + "%", Warn = load > 85, Bar = load / 100.0, Button = "Free Up", Run = FreeMemory });
+                l.Add(Head(Lang.T("Health")));
+                l.Add(new Item { Title = Lang.T("Memory"), Sub = string.Format(Lang.T("{0} free of {1}"), Size_(free), Size_(total)), Value = load + "%", Warn = load > 85, Bar = load / 100.0, Button = Lang.T("Free Up"), Run = FreeMemory });
                 VolumeRow sys = Volumes.Rows.FirstOrDefault(v => v.System);
-                if (sys != null) l.Add(new Item { Title = "Storage", Sub = Size_(sys.Free) + " free on " + sys.Title, Bar = sys.Fraction, Warn = sys.Fraction > 0.9, Button = "Manage", Run = () => Go(1) });
-                if (junk != null) l.Add(new Item { Title = "Temporary files", Sub = junk[0].Files + junk[1].Files + " files", Value = Size_(junk[0].Bytes + junk[1].Bytes), Button = "Review", Run = () => Go(2) });
-                if (startup != null) l.Add(new Item { Title = "Startup apps", Value = startup.Count(s => s.Enabled) + " on", Button = "Review", Run = () => Go(4) });
-                if (security != null) l.Add(new Item { Title = "Protection", Value = security.All(f => f.Good) ? "Good" : "Needs attention", Warn = !security.All(f => f.Good), Button = "Details", Run = () => Go(7) });
-                if (PcData.RestartPending) l.Add(new Item { Title = "Restart needed", Sub = "An update finishes after a restart", Warn = true });
+                if (sys != null) l.Add(new Item { Title = Lang.T("Storage"), Sub = string.Format(Lang.T("{0} free on {1}"), Size_(sys.Free), sys.Title), Bar = sys.Fraction, Warn = sys.Fraction > 0.9, Button = Lang.T("Manage"), Run = () => Go(1) });
+                if (junk != null) l.Add(new Item { Title = Lang.T("Temporary files"), Sub = string.Format(Lang.T("{0} files"), junk[0].Files + junk[1].Files), Value = Size_(junk[0].Bytes + junk[1].Bytes), Button = Lang.T("Review"), Run = () => Go(2) });
+                if (startup != null) l.Add(new Item { Title = Lang.T("Startup apps"), Value = string.Format(Lang.T("{0} on"), startup.Count(s => s.Enabled)), Button = Lang.T("Review"), Run = () => Go(4) });
+                if (security != null) l.Add(new Item { Title = Lang.T("Protection"), Value = security.All(f => f.Good) ? Lang.T("Good") : Lang.T("Needs attention"), Warn = !security.All(f => f.Good), Button = Lang.T("Details"), Run = () => Go(7) });
+                if (PcData.RestartPending) l.Add(new Item { Title = Lang.T("Restart needed"), Sub = Lang.T("An update finishes after a restart"), Warn = true });
             }
             else if (page == 1)
             {
-                l.Add(Head("Drives"));
+                l.Add(Head(Lang.T("Drives")));
                 AddDrives(l);
                 AddRecommendations(l);
-                l.Add(new Item { Title = "Storage Sense", Sub = "Windows' automatic cleanup", Value = PcData.StorageSenseOn ? "On" : "Off", Button = "Settings", Run = () => Settings_("ms-settings:storagesense") });
-                l.Add(new Item { Title = "Cleanup", Sub = "Temporary files, caches and the Recycle Bin", Button = "Open", Run = () => Go(2) });
-                l.Add(Head("Large files (100 MB and up)"));
+                l.Add(new Item { Title = Lang.T("Storage Sense"), Sub = Lang.T("Windows' automatic cleanup"), Value = PcData.StorageSenseOn ? Lang.T("On") : Lang.T("Off"), Button = Lang.T("Settings"), Run = () => Settings_("ms-settings:storagesense") });
+                l.Add(new Item { Title = Lang.T("Cleanup"), Sub = Lang.T("Temporary files, caches and the Recycle Bin"), Button = Lang.T("Open"), Run = () => Go(2) });
+                l.Add(Head(Lang.T("Large files (100 MB and up)")));
                 if (large != null)
                     foreach (PcFile file in large)
                     {
                         PcFile f = file;
-                        l.Add(new Item { Key = "f" + f.Path, Title = Path.GetFileName(f.Path), Sub = Path.GetDirectoryName(f.Path), Value = Size_(f.Size), Button = "Show", Run = () => Reveal(f.Path), Second = "Delete", Run2 = () => Trash(f) });
+                        l.Add(new Item { Key = "f" + f.Path, Title = Path.GetFileName(f.Path), Sub = Path.GetDirectoryName(f.Path), Value = Size_(f.Size), Button = Lang.T("Show"), Run = () => Reveal(f.Path), Second = Lang.T("Delete"), Run2 = () => Trash(f) });
                     }
-                if (large != null && large.Count == 0) l.Add(new Item { Title = "No large files in your folders" });
+                if (large != null && large.Count == 0) l.Add(new Item { Title = Lang.T("No large files in your folders") });
             }
             else if (page == 2 && junk != null)
             {
-                l.Add(new Item { Title = "Selected: " + Size_(junk.Where(j => j.Picked && !j.Admin && !j.Ai).Sum(j => j.Bytes)), Button = "Clean", Run = CleanPicked, Second = "Rescan", Run2 = () => Load_(2, true) });
-                l.Add(Head("What to remove"));
+                l.Add(new Item { Title = string.Format(Lang.T("Selected: {0}"), Size_(junk.Where(j => j.Picked && !j.Admin && !j.Ai).Sum(j => j.Bytes))), Button = Lang.T("Clean"), Run = CleanPicked, Second = Lang.T("Rescan"), Run2 = () => Load_(2, true) });
+                l.Add(Head(Lang.T("What to remove")));
                 foreach (PcJunk kind in junk.Where(k => !k.Ai).OrderBy(k => k.YourCall))
                 {
                     PcJunk j = kind;
-                    if (j.YourCall && !l.Any(x => x.Head && x.Title.StartsWith("Your call"))) l.Add(Head("Your call: tick only what you can do without"));
-                    if (j.Admin) l.Add(new Item { Title = j.Name, Sub = j.Note, Value = j.Bytes > 0 ? Size_(j.Bytes) : "", Warn = true, Button = "Open", Run = () => Settings_("ms-settings:storagesense") });
+                    string yourCall = Lang.T("Your call: tick only what you can do without");
+                    if (j.YourCall && !l.Any(x => x.Head && x.Title == yourCall)) l.Add(Head(yourCall));
+                    if (j.Admin) l.Add(new Item { Title = j.Name, Sub = j.Note, Value = j.Bytes > 0 ? Size_(j.Bytes) : "", Warn = true, Button = Lang.T("Open"), Run = () => Settings_("ms-settings:storagesense") });
                     else l.Add(new Item { Title = j.Name, Sub = j.Note, Value = Size_(j.Bytes), Check = j.Picked, Flip = () => { if (Busy) return; j.Picked = !j.Picked; Invalidate(); } });
                 }
                 if (removed.Count > 0)
                 {
-                    l.Add(Head("Removed"));
+                    l.Add(Head(Lang.T("Removed")));
                     foreach (string line in removed.Take(20)) l.Add(new Item { Title = line });
                 }
             }
             else if (page == 3 && procs != null)
             {
-                l.Add(new Item { Title = procs.Procs.Count + " processes", Sub = "CPU " + procs.SysCpu.ToString("0") + "%  ·  Memory " + procs.MemLoad + "%", Button = byCpu ? "Sort: CPU" : "Sort: Memory", Run = () => { byCpu = !byCpu; Invalidate(); }, Second = "Activity Monitor", Run2 = () => TaskMgr.Open(0) });
-                l.Add(Head("Busiest"));
+                l.Add(new Item { Title = string.Format(Lang.T("{0} processes"), procs.Procs.Count), Sub = string.Format(Lang.T("CPU {0}%  ·  Memory {1}%"), procs.SysCpu.ToString("0"), procs.MemLoad), Button = byCpu ? Lang.T("Sort: CPU") : Lang.T("Sort: Memory"), Run = () => { byCpu = !byCpu; Invalidate(); }, Second = Lang.T("Activity Monitor"), Run2 = () => TaskMgr.Open(0) });
+                l.Add(Head(Lang.T("Busiest")));
                 foreach (TmRow row in (byCpu ? procs.Procs.OrderByDescending(r => r.Cpu) : procs.Procs.OrderByDescending(r => r.Mem)).Take(40))
                 {
                     TmRow r = row;
-                    l.Add(new Item { Title = r.Name, Sub = "CPU " + r.Cpu.ToString("0.0") + "%" + (TaskMgr.Why(r) == null ? "" : "  ·  System process, protected"), Value = Size_(r.Mem), Button = TaskMgr.Why(r) == null ? "Quit" : null, Run = () => EndProcess(r) });
+                    l.Add(new Item { Title = r.Name, Sub = string.Format(Lang.T("CPU {0}%"), r.Cpu.ToString("0.0")) + (TaskMgr.Why(r) == null ? "" : Lang.T("  ·  System process, protected")), Value = Size_(r.Mem), Button = TaskMgr.Why(r) == null ? Lang.T("Quit") : null, Run = () => EndProcess(r) });
                 }
             }
             else if (page == 4 && startup != null)
             {
-                l.Add(new Item { Title = "Windows startup settings", Sub = "Store apps and entries for all users are changed there", Button = "Open", Run = () => Settings_("ms-settings:startupapps") });
-                l.Add(Head("Starts when you sign in"));
+                l.Add(new Item { Title = Lang.T("Windows startup settings"), Sub = Lang.T("Store apps and entries for all users are changed there"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:startupapps") });
+                l.Add(Head(Lang.T("Starts when you sign in")));
                 foreach (PcStartup entry in startup)
                 {
                     PcStartup s = entry;
                     bool own = s.Name.StartsWith("MacDock", StringComparison.OrdinalIgnoreCase);
-                    l.Add(new Item { Title = s.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? s.Name.Substring(0, s.Name.Length - 4) : s.Name, Sub = (Risky(s) ? "Recommended to keep  ·  " : "") + s.Where + "  ·  " + s.Command, Switch = s.Machine || own ? (bool?)null : s.Enabled, Value = s.Machine || own ? (s.Enabled ? "On" : "Off") : null, Flip = () => FlipStartup(s) });
+                    l.Add(new Item { Title = s.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ? s.Name.Substring(0, s.Name.Length - 4) : s.Name, Sub = (Risky(s) ? Lang.T("Recommended to keep  ·  ") : "") + s.Where + "  ·  " + s.Command, Switch = s.Machine || own ? (bool?)null : s.Enabled, Value = s.Machine || own ? (s.Enabled ? Lang.T("On") : Lang.T("Off")) : null, Flip = () => FlipStartup(s) });
                 }
             }
             else if (page == 5 && browser != null)
             {
-                l.Add(Head("Default apps"));
+                l.Add(Head(Lang.T("Default apps")));
                 l.AddRange(browser.Take(4).Select(Fact));
-                l.Add(new Item { Title = "Change default apps", Sub = "Windows lets only you choose these", Button = "Open", Run = () => Settings_("ms-settings:defaultapps") });
-                l.Add(Head("Protection"));
+                l.Add(new Item { Title = Lang.T("Change default apps"), Sub = Lang.T("Windows lets only you choose these"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:defaultapps") });
+                l.Add(Head(Lang.T("Protection")));
                 l.AddRange(browser.Skip(4).Select(Fact));
-                l.Add(new Item { Title = "Proxy settings", Button = "Open", Run = () => Settings_("ms-settings:network-proxy") });
+                l.Add(new Item { Title = Lang.T("Proxy settings"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:network-proxy") });
             }
             else if (page == 6 && senders != null)
             {
-                l.Add(Head("Windows suggestions and ads"));
+                l.Add(Head(Lang.T("Windows suggestions and ads")));
                 foreach (string[] tip in PcData.Tips)
                 {
                     string[] t = tip; bool on = PcData.TipOn(t);
                     l.Add(new Item { Title = t[0], Switch = on, Flip = () => FlipPopup(t[0], on, v => PcData.SetTip(t, v)) });
                 }
-                l.Add(Head("App notifications"));
+                l.Add(Head(Lang.T("App notifications")));
                 foreach (string sender in senders)
                 {
                     string id = sender, name = PcData.SenderName(id); bool on = PcData.SenderOn(id);
@@ -357,12 +358,12 @@ namespace MacDock
             }
             else if (page == 7 && updates != null)
             {
-                l.Add(Head("Protection"));
+                l.Add(Head(Lang.T("Protection")));
                 l.AddRange(security.Select(Fact));
-                l.Add(new Item { Title = "Virus scan", Sub = "Scans run in Windows Security", Button = "Open", Run = () => Settings_("windowsdefender://threat") });
-                l.Add(Head("Windows Update"));
+                l.Add(new Item { Title = Lang.T("Virus scan"), Sub = Lang.T("Scans run in Windows Security"), Button = Lang.T("Open"), Run = () => Settings_("windowsdefender://threat") });
+                l.Add(Head(Lang.T("Windows Update")));
                 l.AddRange(updates.Select(Fact));
-                l.Add(new Item { Title = "Check for updates", Button = "Open", Run = () => Settings_("ms-settings:windowsupdate") });
+                l.Add(new Item { Title = Lang.T("Check for updates"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:windowsupdate") });
             }
             else if (page == 8) AddDebloat(l);
             else if (page == 9 && junk != null) AddAiPage(l);
@@ -419,13 +420,13 @@ namespace MacDock
                 var chip = new Rectangle(r.X + P(7), r.Y + P(5), P(24), P(24));
                 Pill(g, chip, tints[i], P(6));
                 Glyph(g, i, new RectangleF(chip.X + P(4), chip.Y + P(4), P(16), P(16)), Color.White, 1.6f * S);
-                Say(g, pages[i], Typography.Body(), page == i ? Color.White : Ink, new Rectangle(r.X + P(39), r.Y, r.Width - P(41), r.Height));
+                Say(g, Lang.T(pages[i]), Typography.Body(), page == i ? Color.White : Ink, new Rectangle(r.X + P(39), r.Y, r.Width - P(41), r.Height));
                 Hit("p" + i, r, () => Go(n));
             }
 
             int x = Side + P(22), right = w - P(22);
             using (Font big = Typography.Pixel(24 * S, FontStyle.Bold, pages[page]))
-            using (var b = new SolidBrush(Ink)) g.DrawStringAA(pages[page], big, b, x - P(4), P(12));
+            using (var b = new SolidBrush(Ink)) g.DrawStringAA(Lang.T(pages[page]), big, b, x - P(4), P(12));
             if (status.Length > 0) Say(g, status, Typography.Secondary(), soft, new Rectangle(x, P(44), right - x, P(20)));
 
             List<Item> items = WithGhosts(Build());
@@ -477,7 +478,7 @@ namespace MacDock
                     if (button.Label == null) continue;
                     int wide = TextRenderer.MeasureText(button.Label, Typography.Secondary()).Width + P(18);
                     var r = new Rectangle(end - wide, mid - P(13), wide, P(26));
-                    bool main = button.Label == "Boost" || button.Label == "Clean" || button.Label == "Remove";
+                    bool main = button.Label == Lang.T("Boost") || button.Label == Lang.T("Clean") || button.Label == Lang.T("Remove");
                     string id = "b" + i + button.Label;
                     Pill(g, r, main ? Accent : Wash(hover == id ? 34 : 20, hover == id ? 52 : 34), P(13));
                     Say(g, button.Label, Typography.Secondary(), main ? Color.White : Ink, r, TextFormatFlags.HorizontalCenter);
@@ -503,7 +504,7 @@ namespace MacDock
             foreach (var fresh in freshRows) Veil(g, fresh);
             freshRows.Clear();
             content = y - start + P(12);
-            if (items.Count == 0) Say(g, working ? status : "Loading…", Typography.Body(), soft, new Rectangle(Side, h / 2 - P(15), w - Side, P(30)), TextFormatFlags.HorizontalCenter);
+            if (items.Count == 0) Say(g, working ? status : Lang.T("Loading…"), Typography.Body(), soft, new Rectangle(Side, h / 2 - P(15), w - Side, P(30)), TextFormatFlags.HorizontalCenter);
             g.ResetClip();
             PaintRun(g, soft);
             PaintPress(g);

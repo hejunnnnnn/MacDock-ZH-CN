@@ -109,7 +109,7 @@ namespace MacDock
             this.n = n; this.icon = icon; this.badge = badge; this.dismiss = dismiss; this.openApp = openApp;
         }
 
-        public override string Title { get { return "Notification"; } }
+        public override string Title { get { return Lang.T("Notification"); } }
         public override string Symbol { get { return null; } }
         public override Color Tint { get { return IslandTheme.Accent; } }
         public override int RefreshMs { get { return n.Image != null && NotifPhotos.Loading(n.Image) ? 100 : 0; } }
@@ -120,7 +120,7 @@ namespace MacDock
             // One inset inside the sheet's 32 px corners: radius 20 keeps the card and the capsules concentric.
             var buttons = new RectangleF(area.Left + inset, area.Bottom - inset - bh, area.Width - 2 * inset, bh);
             float x = buttons.Left, w = buttons.Width, tw = w - 2 * pad;
-            string app = string.IsNullOrEmpty(n.App) ? "Notification" : n.App;
+            string app = string.IsNullOrEmpty(n.App) ? Lang.T("Notification") : n.App;
             string title = Typography.Safe(n.Title ?? "").Trim(), body = Typography.Safe(n.Body ?? "").Trim();
             Font tf = Typography.FontFor(S.Row, title.Replace("\r", "").Replace('\n', ' '));
             Font bf = Typography.FontFor(S.Number, body.Replace("\r", "").Replace('\n', ' '));
@@ -148,7 +148,7 @@ namespace MacDock
                     S.Say(g, app.Substring(0, 1).ToUpperInvariant(), S.Row, S.White(a), ir, StringAlignment.Center);
                 }
                 float tx = ir.Right + 12 * ds, hw = card.Right - pad - tx;
-                string when = n.Time.Date == DateTime.Today ? "Today, " + n.Time.ToString("h:mm tt") : n.Time.ToString("ddd d MMM, h:mm tt");
+                string when = n.Time.Date == DateTime.Today ? string.Format(Lang.T("Today, {0}"), n.Time.ToString("h:mm tt")) : n.Time.ToString("ddd d MMM, h:mm tt");
                 S.Say(g, app, S.Row, S.White(a), new RectangleF(tx, ir.Top, hw, d / 2));
                 if (!string.IsNullOrEmpty(n.PhoneName)) when += "  ·  " + Typography.Safe(n.PhoneName);
                 S.Say(g, when, S.Caption, S.Gray(a), new RectangleF(tx, ir.Top + d / 2, hw, d / 2));
@@ -175,7 +175,7 @@ namespace MacDock
                         {
                             S.Round(g, pr, 8 * ds, S.Fill(a));
                             IslandSharp.Stack(g, "photo", pr.Left + pr.Width / 2, pr.Top + pr.Height / 2 - 14 * ds, 1.6f * ds, S.Gray(a));
-                            S.Say(g, "Photo", S.Row, S.Gray(a), new RectangleF(pr.Left, pr.Top + pr.Height / 2 + 10 * ds, pr.Width, 24 * ds), StringAlignment.Center);
+                            S.Say(g, Lang.T("Photo"), S.Row, S.Gray(a), new RectangleF(pr.Left, pr.Top + pr.Height / 2 + 10 * ds, pr.Width, 24 * ds), StringAlignment.Center);
                         }
                     }
                     g.Restore(saved);
@@ -183,9 +183,9 @@ namespace MacDock
             }
 
             float each = openApp == null ? buttons.Width : (buttons.Width - 8 * ds) / 2;
-            S.Button(g, new RectangleF(buttons.Left, buttons.Top, each, bh), "Dismiss", IslandTheme.Badge, a, () => { dismiss(); S.Dismiss(true); });
+            S.Button(g, new RectangleF(buttons.Left, buttons.Top, each, bh), Lang.T("Dismiss"), IslandTheme.Badge, a, () => { dismiss(); S.Dismiss(true); });
             if (openApp != null)
-                S.Button(g, new RectangleF(buttons.Right - each, buttons.Top, each, bh), "Open app", Tint, a, () => S.CloseThen(openApp));
+                S.Button(g, new RectangleF(buttons.Right - each, buttons.Top, each, bh), Lang.T("Open app"), Tint, a, () => S.CloseThen(openApp));
         }
     }
 }

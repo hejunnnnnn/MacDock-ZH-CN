@@ -116,7 +116,7 @@ namespace MacDock
                 foreach (ExtraTimer each in extraTimers.ToArray())
                 {
                     ExtraTimer timer_ = each;
-                    SheetRow(S, g, new RectangleF(left, y, w, 30 * s), each.Minutes + " min timer", Clock(Math.Max(0, (each.End - DateTime.Now).TotalSeconds)) + "  ×", a, () => { extraTimers.Remove(timer_); S.Changed(); });
+                    SheetRow(S, g, new RectangleF(left, y, w, 30 * s), string.Format(Lang.T("{0} min timer"), each.Minutes), Clock(Math.Max(0, (each.End - DateTime.Now).TotalSeconds)) + "  ×", a, () => { extraTimers.Remove(timer_); S.Changed(); });
                     y += 33 * s;
                 }
                 y += 6 * s;

@@ -192,7 +192,7 @@ namespace MacDock
             {
                 result = null; resultNote = "";
                 IslandNote n = IslandNotes.Parse(text, DateTime.Now);
-                if (n != null && n.Due != DateTime.MinValue) resultNote = "Reminder: " + n.When;
+                if (n != null && n.Due != DateTime.MinValue) resultNote = string.Format(Lang.T("Reminder: {0}"), n.When);
             }
             Retarget();
             Changed();
@@ -207,14 +207,14 @@ namespace MacDock
             {
                 IslandNote n = IslandNotes.Add(text);
                 if (n == null) return;
-                message = n.Due == DateTime.MinValue ? "Note saved" : "Reminder set for " + n.When;
+                message = n.Due == DateTime.MinValue ? Lang.T("Note saved") : string.Format(Lang.T("Reminder set for {0}"), n.When);
                 text = ""; caret = 0; Evaluate();
                 return;
             }
             if (IslandCalc.IsTranslation(text))
             {
                 if (translating) return;
-                translating = true; result = "Translating…"; resultNote = ""; Retarget(); Changed();
+                translating = true; result = Lang.T("Translating…"); resultNote = ""; Retarget(); Changed();
                 string asked = text;
                 IslandCalc.Translate(asked, (answer, note) =>
                 {
@@ -246,8 +246,8 @@ namespace MacDock
 
         void Copy(string s)
         {
-            try { Clipboard.SetText(s, TextDataFormat.UnicodeText); message = "Copied " + (s.Length > 30 ? s.Substring(0, 29) + "…" : s); }
-            catch { message = "Clipboard is busy"; }
+            try { Clipboard.SetText(s, TextDataFormat.UnicodeText); message = string.Format(Lang.T("Copied {0}"), s.Length > 30 ? s.Substring(0, 29) + "…" : s); }
+            catch { message = Lang.T("Clipboard is busy"); }
             Changed();
         }
 
@@ -399,7 +399,7 @@ namespace MacDock
                     bool isCalc = name == "Calculate";
                     var r = new RectangleF(tx, y, tw, th);
                     if (isCalc == calc) Fill(g, r, th / 2f, A(Color.FromArgb(56, 255, 255, 255), a));
-                    g.DrawStringAA(name, small, isCalc == calc ? white : gray, r, mid);
+                    g.DrawStringAA(Lang.T(name), small, isCalc == calc ? white : gray, r, mid);
                     hits.Add(new KeyValuePair<Rectangle, Action>(Rectangle.Round(r), () => SetTab(isCalc)));
                     tx += tw;
                 }
@@ -413,7 +413,7 @@ namespace MacDock
                 {
                     // iOS-style Done: saves what is typed and closes (Esc closes without saving)
                     var done = new RectangleF(field.Right - 56 * Ds, field.Top, 52 * Ds, field.Height);
-                    g.DrawStringAA("Done", small, accent, done, mid);
+                    g.DrawStringAA(Lang.T("Done"), small, accent, done, mid);
                     hits.Add(new KeyValuePair<Rectangle, Action>(Rectangle.Round(done), () => { Submit(); Dismiss(); }));
                     inner.Width -= 52 * Ds;
                 }
@@ -448,7 +448,7 @@ namespace MacDock
                     y += 40 * Ds;
                 }
 
-                string hint = message.Length > 0 ? message : resultNote.Length > 0 ? resultNote : calc ? "Return copies the answer" : "Return saves  ·  add “at 5pm” for a reminder";
+                string hint = message.Length > 0 ? message : resultNote.Length > 0 ? resultNote : calc ? Lang.T("Return copies the answer") : Lang.T("Return saves  ·  add “at 5pm” for a reminder");
                 g.DrawStringAA(Typography.Safe(hint), small, gray, new RectangleF(p.Left + 22, y, p.Width - 44, 20 * Ds), left);
                 y += 24 * Ds;
 
@@ -481,7 +481,7 @@ namespace MacDock
                             g.DrawLine(pen, x.Left + 4, x.Top + 4, x.Right - 4, x.Bottom - 4);
                             g.DrawLine(pen, x.Right - 4, x.Top + 4, x.Left + 4, x.Bottom - 4);
                         }
-                        hits.Add(new KeyValuePair<Rectangle, Action>(Rectangle.Round(RectangleF.Inflate(x, 6, 6)), () => { IslandNotes.Remove(n); message = "Deleted"; Retarget(); Changed(); }));
+                        hits.Add(new KeyValuePair<Rectangle, Action>(Rectangle.Round(RectangleF.Inflate(x, 6, 6)), () => { IslandNotes.Remove(n); message = Lang.T("Deleted"); Retarget(); Changed(); }));
                     }
                 }
             }

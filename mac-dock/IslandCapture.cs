@@ -44,7 +44,7 @@ namespace MacDock
                 IslandSharp.Cc(g, "shot", pill.Left + 15, cy, 0.7f, yellow);
                 using (var b = new SolidBrush(yellow))
                 using (var sf = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
-                    g.DrawStringAA(left + " s", nameFont, b, new RectangleF(pill.Left + 22, pill.Top, pill.Width - 33, pill.Height), sf);
+                    g.DrawStringAA(left + Lang.T(" s"), nameFont, b, new RectangleF(pill.Left + 22, pill.Top, pill.Width - 33, pill.Height), sf);
                 return;
             }
             bool held = ScreenCapture.RecPaused;

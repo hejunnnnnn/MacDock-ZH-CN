@@ -24,7 +24,7 @@ namespace MacDock
                 string[] there = folders.Where(d => Directory.Exists(d) && (File.GetAttributes(d) & FileAttributes.ReparsePoint) == 0).ToArray();
                 if (there.Length == 0) return;
                 bool open = Running(running);
-                kinds.Add(new PcJunk { Name = name, Note = open ? "Quit " + running[0] + " first. Skipped while it is open" : note, Folders = there, MinAgeHours = hours, Apps = running, Ai = true });
+                kinds.Add(new PcJunk { Name = name, Note = open ? string.Format(Lang.T("Quit {0} first. Skipped while it is open"), running[0]) : note, Folders = there, MinAgeHours = hours, Apps = running, Ai = true });
             };
 
             // desktop apps: the app's own web caches, crash reports and logs. Left alone while the app is open.
@@ -35,19 +35,19 @@ namespace MacDock
                 string packages = Path.Combine(local, "Packages");
                 if (app[1] != null && Directory.Exists(packages))
                     roots.AddRange(Directory.GetDirectories(packages, app[1]).Select(p => Path.Combine(p, @"LocalCache\Roaming", app[0])));
-                add(app[0] + " app caches and logs", "Caches, crash reports and logs. Chats and sign-in stay", 24, new[] { app[0] }, roots.SelectMany(r => under(r, web)));
+                add(string.Format(Lang.T("{0} app caches and logs"), app[0]), Lang.T("Caches, crash reports and logs. Chats and sign-in stay"), 24, new[] { app[0] }, roots.SelectMany(r => under(r, web)));
             }
 
             // command line tools and local models: temporary and log folders only
-            add("Claude Code leftovers", "Old debug logs, shell snapshots and caches. Chats and memory stay", 24, null,
+            add(Lang.T("Claude Code leftovers"), Lang.T("Old debug logs, shell snapshots and caches. Chats and memory stay"), 24, null,
                 under(Path.Combine(home, ".claude"), new[] { "debug", "shell-snapshots", "telemetry", "cache" }).Concat(new[] { Path.Combine(local, @"claude-cli-nodejs\Cache") }));
-            add("Codex leftovers", "Old logs and caches. Sessions and sign-in stay", 24, new[] { "Codex" }, under(Path.Combine(home, ".codex"), new[] { "cache", "log" }));
-            add("Cline cache", "Downloaded model lists and caches. Tasks stay", 24, new[] { "Code" }, new[] { Path.Combine(roaming, @"Code\User\globalStorage\saoudrizwan.claude-dev\cache") });
-            add("Ollama update downloads", "Old installers. Models stay", 168, null, new[] { Path.Combine(local, @"Ollama\updates") });
+            add(Lang.T("Codex leftovers"), Lang.T("Old logs and caches. Sessions and sign-in stay"), 24, new[] { "Codex" }, under(Path.Combine(home, ".codex"), new[] { "cache", "log" }));
+            add(Lang.T("Cline cache"), Lang.T("Downloaded model lists and caches. Tasks stay"), 24, new[] { "Code" }, new[] { Path.Combine(roaming, @"Code\User\globalStorage\saoudrizwan.claude-dev\cache") });
+            add(Lang.T("Ollama update downloads"), Lang.T("Old installers. Models stay"), 168, null, new[] { Path.Combine(local, @"Ollama\updates") });
 
             // installers an updater has already used
             foreach (string app in new[] { "Cursor", "Windsurf", "Antigravity", "Claude", "ChatGPT", "Codex" })
-                add(app + " old installers", "Update downloads older than a week", 168, new[] { app }, new[] { Path.Combine(local, app.ToLowerInvariant() + "-updater") });
+                add(string.Format(Lang.T("{0} old installers"), app), Lang.T("Update downloads older than a week"), 168, new[] { app }, new[] { Path.Combine(local, app.ToLowerInvariant() + "-updater") });
         }
 
         static bool Running(string[] apps)
@@ -71,9 +71,9 @@ namespace MacDock
         void AddAiPage(List<Item> l)
         {
             List<PcJunk> ai = junk.Where(j => j.Ai).ToList();
-            if (ai.Count == 0) { l.Add(new Item { Title = "No AI app leftovers found" }); return; }
-            l.Add(new Item { Title = "Selected: " + Size_(ai.Where(j => j.Picked).Sum(j => j.Bytes)), Button = "Clean", Run = CleanPicked, Second = "Rescan", Run2 = () => Load_(9, true) });
-            l.Add(Head("Deleted for good, not to the Recycle Bin"));
+            if (ai.Count == 0) { l.Add(new Item { Title = Lang.T("No AI app leftovers found") }); return; }
+            l.Add(new Item { Title = string.Format(Lang.T("Selected: {0}"), Size_(ai.Where(j => j.Picked).Sum(j => j.Bytes))), Button = Lang.T("Clean"), Run = CleanPicked, Second = Lang.T("Rescan"), Run2 = () => Load_(9, true) });
+            l.Add(Head(Lang.T("Deleted for good, not to the Recycle Bin")));
             foreach (PcJunk each in ai)
             {
                 PcJunk j = each;
@@ -81,7 +81,7 @@ namespace MacDock
             }
             if (removed.Count > 0)
             {
-                l.Add(Head("Removed"));
+                l.Add(Head(Lang.T("Removed")));
                 foreach (string line in removed.Take(20)) l.Add(new Item { Title = line });
             }
         }

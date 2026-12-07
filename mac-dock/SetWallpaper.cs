@@ -223,26 +223,26 @@ namespace MacDock
         {
             WatchStore();
             storeTiles.Clear();
-            Head("Wallpaper");
+            Head(Lang.T("Wallpaper"));
             SetCard c = NewCard();
             int look = Wallpapers.Look, mode = Wallpapers.Mode;
-            Toggle(c, "Use a MacDock wallpaper", Wallpapers.On, v => ApplyWallpaper(() => v ? Wallpapers.TurnOn() : Wallpapers.Disable()));
+            Toggle(c, Lang.T("Use a MacDock wallpaper"), Wallpapers.On, v => ApplyWallpaper(() => v ? Wallpapers.TurnOn() : Wallpapers.Disable()));
             var modes = new SetModeBar { Selected = mode, Tag = "grid" };
             modes.Picked += i => ApplyWallpaper(() => Wallpapers.SetMode(i));
             Add(modes);
             if (mode == 0) TimeOfDay();
-            else if (mode == 1) Note("Light or dark picture follows the Windows theme.");
+            else if (mode == 1) Note(Lang.T("Light or dark picture follows the Windows theme."));
             else
             {
                 c = NewCard();
-                PickerRow(c, "Appearance", new[] { "Light", "Dark" }, look == 2 ? 1 : 0, i =>
+                PickerRow(c, Lang.T("Appearance"), new[] { Lang.T("Light"), Lang.T("Dark") }, look == 2 ? 1 : 0, i =>
                 {
                     SetCfg.Set("wallpaper-look", Wallpapers.Looks[i + 1].ToLowerInvariant(), false);
                     return Wallpapers.SetMode(2);
-                }, "Couldn't change the appearance.");
+                }, Lang.T("Couldn't change the appearance."));
             }
 
-            Head("Pictures");
+            Head(Lang.T("Pictures"));
             if (openGroup == Unset)
             {
                 // first time: the group of the picture in use, else Photo Stills
@@ -254,25 +254,25 @@ namespace MacDock
             PhotoGroup(mode);
             OnlineGroup();
 
-            Head("More pictures");
+            Head(Lang.T("More pictures"));
             c = NewCard();
-            Drill(c, RowSymbol.Folder, "Download location", WpPlace.Chosen.Length == 0 ? "Default" : !WpPlace.ChosenReachable ? "Offline" : WpPlace.Chosen, () => { placeStatus = ""; GoTo("wallpaper-location", true); });
-            Drill(c, RowSymbol.Clock, "Auto change", WpAuto.On ? "Every " + WpAuto.Intervals[WpAuto.Interval].ToLowerInvariant() : "Off", () => GoTo("wallpaper-auto", true));
-            Drill(c, RowSymbol.Folder, "Choose from file...", null, () =>
+            Drill(c, RowSymbol.Folder, Lang.T("Download location"), WpPlace.Chosen.Length == 0 ? Lang.T("Default") : !WpPlace.ChosenReachable ? Lang.T("Offline") : WpPlace.Chosen, () => { placeStatus = ""; GoTo("wallpaper-location", true); });
+            Drill(c, RowSymbol.Clock, Lang.T("Auto change"), WpAuto.On ? "Every " + WpAuto.Intervals[WpAuto.Interval].ToLowerInvariant() : Lang.T("Off"), () => GoTo("wallpaper-auto", true));
+            Drill(c, RowSymbol.Folder, Lang.T("Choose from file..."), null, () =>
             {
                 using (var d = new MacOpenDialog())
                 {
-                    d.Title = "Choose a wallpaper";
-                    d.Filter = "Images (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|All files (*.*)|*.*";
+                    d.Title = Lang.T("Choose a wallpaper");
+                    d.Filter = Lang.T("Images (*.jpg;*.jpeg;*.png;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif|All files (*.*)|*.*");
                     if (d.ShowDialog(this) != DialogResult.OK) return;
                     string f = d.FileName;
                     ApplyWallpaper(() => { Wallpapers.Release(); return SetSys.SetWallpaper(f); });
                 }
             });
-            PickerRow(c, "Picture style", SetSys.StyleNames, SetSys.StyleIndex(), i => SetSys.SetStyle(i), "Couldn't change the picture style.");
+            PickerRow(c, Lang.T("Picture style"), SetSys.StyleNames, SetSys.StyleIndex(), i => SetSys.SetStyle(i), Lang.T("Couldn't change the picture style."));
 
             c = NewCard();
-            Drill(c, RowSymbol.People, "Credits", "Photographers and licences", () => GoTo("wallpaper-credits", true));
+            Drill(c, RowSymbol.People, Lang.T("Credits"), Lang.T("Photographers and licences"), () => GoTo("wallpaper-credits", true));
             statusNote = Note("");
         }
 
@@ -296,7 +296,7 @@ namespace MacDock
             if (all.Count == 0) { Empty("Photo Stills", "photos\\catalog.tsv lists none"); return; }
             var kinds = all.Select(Wallpapers.Category).Distinct().ToList();
             bool holds = Wallpapers.On && mode != 0 && Wallpapers.Chosen >= 0;
-            if (!Group(Photos, RowSymbol.Pictures, "Photo Stills", "Real photographs in " + kinds.Count + " categories", all.Count(Wallpapers.Available) + " of " + all.Count + " downloaded")) return;
+            if (!Group(Photos, RowSymbol.Pictures, Lang.T("Photo Stills"), string.Format(Lang.T("Real photographs in {0} categories"), kinds.Count), string.Format(Lang.T("{0} of {1} downloaded"), all.Count(Wallpapers.Available), all.Count))) return;
             if (openKind == null) openKind = kinds[0];
             SetCard c = NewCard();
             var absent = all.SelectMany(Wallpapers.PhotosOf).Where(p => !WpStore.Has(p)).ToList();
@@ -307,14 +307,14 @@ namespace MacDock
                 var part = all.Where(i => Wallpapers.Category(i) == kind).ToList();
                 bool open = openKind == kind;
                 if (c == null) c = NewCard();
-                SetRow row = Inner(c, RowSymbol.Scene(kind), kind, part.Count(Wallpapers.Available) + " of " + part.Count + " downloaded", () => { openKind = openKind == kind ? "" : kind; RebuildWallpaper(); });
+                SetRow row = Inner(c, RowSymbol.Scene(kind), Lang.T(kind), string.Format(Lang.T("{0} of {1} downloaded"), part.Count(Wallpapers.Available), part.Count), () => { openKind = openKind == kind ? "" : kind; RebuildWallpaper(); });
                 row.Down = open;
                 if (!open) continue;
                 var bare = part.SelectMany(Wallpapers.PhotosOf).Where(p => p.Thumb != null && !File.Exists(WpStore.Preview(p))).ToList();
                 if (bare.Count > 0)
                 {
                     if (previewAsked.Add(kind)) WpStore.LoadPreviews(bare);
-                    Inner(c, RowSymbol.Cloud, WpStore.LoadingPreviews ? "Loading previews..." : "Load previews", bare.Count + " small pictures", () => WpStore.LoadPreviews(bare));
+                    Inner(c, RowSymbol.Cloud, WpStore.LoadingPreviews ? Lang.T("Loading previews...") : Lang.T("Load previews"), string.Format(Lang.T("{0} small pictures"), bare.Count), () => WpStore.LoadPreviews(bare));
                 }
                 var missing = part.SelectMany(Wallpapers.PhotosOf).Where(p => !WpStore.Has(p)).ToList();
                 if (missing.Count > 0) { DownloadGroup(c, missing); c.Rows.Last().Indent = Nest; }
@@ -384,12 +384,12 @@ namespace MacDock
         {
             var sets = Wallpapers.DaySets;
             if (sets.Count == 0) Empty("Time of day sets", "photos\\catalog.tsv lists none");
-            if (!Group(TimeGroup, RowSymbol.Clock, "Time of Day", "Photos that change with the sun", sets.Count(x => x.Ready) + " of " + sets.Count + " downloaded")) return;
+            if (!Group(TimeGroup, RowSymbol.Clock, Lang.T("Time of Day"), Lang.T("Photos that change with the sun"), string.Format(Lang.T("{0} of {1} downloaded"), sets.Count(x => x.Ready), sets.Count))) return;
             var bare = sets.SelectMany(x => x.Photos).Where(p => p.Thumb != null && !File.Exists(WpStore.Preview(p))).ToList();
             if (bare.Count > 0)
             {
                 if (previewAsked.Add("Time of Day")) WpStore.LoadPreviews(bare);
-                Inner(NewCard(), RowSymbol.Cloud, WpStore.LoadingPreviews ? "Loading previews..." : "Load previews", bare.Count + " small pictures", () => WpStore.LoadPreviews(bare));
+                Inner(NewCard(), RowSymbol.Cloud, WpStore.LoadingPreviews ? Lang.T("Loading previews...") : Lang.T("Load previews"), string.Format(Lang.T("{0} small pictures"), bare.Count), () => WpStore.LoadPreviews(bare));
             }
             bool time = Wallpapers.On && Wallpapers.Mode == 0;
             int inUse = Wallpapers.DaySetIndex;
@@ -417,23 +417,23 @@ namespace MacDock
             var clips = Aerial.All.FindAll(a => a.Now == Aerial.State.Ready);
             bool on = Aerial.Wanted;
             if (clips.Count == 0) Empty("Aerial videos", "no downloaded clip in " + Aerial.Dir);
-            if (!Group(AerialsGroup, RowSymbol.Play, "Aerial", on ? "Moving video wallpapers" : "Moving video wallpapers (switched off)", clips.Count + " of " + Aerial.All.Count(a => !a.Legacy || a.Now != Aerial.State.None) + " downloaded")) return;
+            if (!Group(AerialsGroup, RowSymbol.Play, Lang.T("Aerial"), on ? Lang.T("Moving video wallpapers") : Lang.T("Moving video wallpapers (switched off)"), string.Format(Lang.T("{0} of {1} downloaded"), clips.Count, Aerial.All.Count(a => !a.Legacy || a.Now != Aerial.State.None)))) return;
             SetCard c = NewCard();
-            if (!on) Inner(c, RowSymbol.Play, "Enable Aerial videos", "Off", () => GoTo("wallpaper-aerial", true));
+            if (!on) Inner(c, RowSymbol.Play, Lang.T("Enable Aerial videos"), Lang.T("Off"), () => GoTo("wallpaper-aerial", true));
             foreach (string each in Aerial.Categories.Skip(1))
             {
                 int kind = Array.IndexOf(Aerial.Categories, each);
                 var part = Aerial.All.Where(a => a.Category == each && (!a.Legacy || a.Now != Aerial.State.None)).ToList();
-                Inner(c, RowSymbol.Scene(each), each, part.Count(a => a.Now == Aerial.State.Ready) + " of " + part.Count + " downloaded", () => { aerialCategory = kind; aerialShown = 12; GoTo("wallpaper-aerial", true); });
+                Inner(c, RowSymbol.Scene(each), Lang.T(each), string.Format(Lang.T("{0} of {1} downloaded"), part.Count(a => a.Now == Aerial.State.Ready), part.Count), () => { aerialCategory = kind; aerialShown = 12; GoTo("wallpaper-aerial", true); });
             }
-            if (clips.Count == 0) { Note("No clip downloaded yet."); return; }
+            if (clips.Count == 0) { Note(Lang.T("No clip downloaded yet.")); return; }
             var grid = new SetWallGrid { Tag = "grid" };
             foreach (var a in clips) grid.Cells.Add(new SetWallGrid.Cell { Title = a.Name, Thumb = AerialThumb(a), Badge = on ? WallBadge.Play : WallBadge.Off });
             grid.Selected = Wallpapers.On ? clips.FindIndex(a => Wallpapers.UsingFile(Aerial.PathOf(a))) : -1;
             grid.Asked += (n, at) => ClipMenu(at, clips[n]);
             grid.Picked += i => BeginInvoke((Action)(() =>
             {
-                if (!Aerial.Wanted) { SetStatus("Enable Aerial videos first."); return; }
+                if (!Aerial.Wanted) { SetStatus(Lang.T("Enable Aerial videos first.")); return; }
                 ApplyWallpaper(() => Wallpapers.UseAerial(clips[i]));
             }));
             Add(grid);
@@ -446,10 +446,10 @@ namespace MacDock
             var files = WpPlace.OnlineFiles().ToList();
             bool on = WpOnline.Wanted;
             if (files.Count == 0) Empty("Online gallery", "nothing downloaded into " + dir);
-            if (!Group(OnlineSaved, RowSymbol.Globe, "Online Gallery", on ? "Pictures saved from Wikimedia Commons" : "Saved pictures (gallery switched off)", files.Count + " downloaded")) return;
+            if (!Group(OnlineSaved, RowSymbol.Globe, Lang.T("Online Gallery"), on ? Lang.T("Pictures saved from Wikimedia Commons") : Lang.T("Saved pictures (gallery switched off)"), string.Format(Lang.T("{0} downloaded"), files.Count))) return;
             SetCard c = NewCard();
-            Inner(c, RowSymbol.Globe, on ? "Browse the gallery" : "Enable the online gallery", on ? "" : "Off", () => GoTo("wallpaper-online", true));
-            if (files.Count == 0) { Note("No picture downloaded yet."); return; }
+            Inner(c, RowSymbol.Globe, on ? Lang.T("Browse the gallery") : Lang.T("Enable the online gallery"), on ? "" : Lang.T("Off"), () => GoTo("wallpaper-online", true));
+            if (files.Count == 0) { Note(Lang.T("No picture downloaded yet.")); return; }
             var grid = new SetWallGrid { Tag = "grid" };
             foreach (string file in files)
             {
@@ -463,7 +463,7 @@ namespace MacDock
             grid.Asked += (n, at) => OnlineMenu(at, files[n]);
             grid.Picked += i => BeginInvoke((Action)(() =>
             {
-                if (!WpOnline.Wanted) { SetStatus("Enable the online gallery first."); return; }
+                if (!WpOnline.Wanted) { SetStatus(Lang.T("Enable the online gallery first.")); return; }
                 ApplyWallpaper(() => Wallpapers.UseOnline(files[i]));
             }));
             Add(grid);
@@ -489,8 +489,8 @@ namespace MacDock
             var absent = photos.Where(p => !WpStore.Has(p)).ToList();
             if (absent.Count == 0) return;
             if (absent.Any(p => p.Now == WpStore.State.Downloading || p.Now == WpStore.State.Queued))
-                Drill(c, RowSymbol.Cloud, "Cancel downloads", absent.Count + " left", () => WpStore.Cancel(absent));
-            else Drill(c, RowSymbol.Cloud, "Download all", absent.Count + " photos, " + Megabytes(absent), () => WpStore.Start(absent));
+                Drill(c, RowSymbol.Cloud, Lang.T("Cancel downloads"), string.Format(Lang.T("{0} left"), absent.Count), () => WpStore.Cancel(absent));
+            else Drill(c, RowSymbol.Cloud, Lang.T("Download all"), string.Format(Lang.T("{0} photos, {1}"), absent.Count, Megabytes(absent)), () => WpStore.Start(absent));
         }
 
         // Rebuilds when a download starts or ends and moves the progress rings in between, while this window lives.
@@ -538,14 +538,14 @@ namespace MacDock
         {
             if (count == 0) return;
             bool open = openCredits == title;
-            SetRow row = Drill(NewCard(), RowSymbol.People, title, count + (count == 1 ? " credit" : " credits"), () => { openCredits = openCredits == title ? "" : title; RebuildWallpaper(); });
+            SetRow row = Drill(NewCard(), RowSymbol.People, title, count + (count == 1 ? Lang.T(" credit") : Lang.T(" credits")), () => { openCredits = openCredits == title ? "" : title; RebuildWallpaper(); });
             row.Down = open;
             if (open) fill(NewCard());
         }
 
         void WallpaperCreditsPage()
         {
-            Head("Photographers and licences");
+            Head(Lang.T("Photographers and licences"));
             var daySets = WpStore.All.Where(p => p.Group == "day").Select(p => p.Set).Distinct().OrderBy(s => s).ToList(); // three groups: one list of all of them is too tall to scroll smoothly
             foreach (var group in WpStore.All.GroupBy(p => p.Group == "day" ? "Time of day " + (daySets.IndexOf(p.Set) * 3 / daySets.Count + 1) + " of 3" : "Stills: " + (string.IsNullOrEmpty(p.Set) ? "Featured" : p.Set)).OrderByDescending(g => g.Key))
             {
@@ -555,14 +555,14 @@ namespace MacDock
                     foreach (var p in photos)
                     {
                         int m = Array.IndexOf(new[] { "dawn", "noon", "afternoon", "night" }, p.Moment);
-                        string name = m >= 0 ? p.Set + " " + Wallpapers.DayNames[m].ToLowerInvariant() : p.File.EndsWith("-dark.jpg") ? p.Title + " (dark)" : p.Title;
+                        string name = m >= 0 ? p.Set + " " + Wallpapers.DayNames[m].ToLowerInvariant() : p.File.EndsWith("-dark.jpg") ? p.Title + Lang.T(" (dark)") : p.Title;
                         CreditRow(card, name, p.By + "  ·  " + p.Licence, p.Page);
                     }
                 });
             }
 
             string[] saved = WpPlace.OnlineFiles().Select(f => Path.ChangeExtension(f, ".txt")).Where(File.Exists).ToArray();
-            CreditGroup("Online gallery", saved.Length, card =>
+            CreditGroup(Lang.T("Online gallery"), saved.Length, card =>
             {
                 foreach (string file in saved)
                 {
@@ -576,14 +576,14 @@ namespace MacDock
                     CreditRow(card, l[0], l[1].Replace("Photographer: ", "") + "  ·  " + licence, page.StartsWith("https://") ? page : null);
                 }
             });
-            if (saved.Length == 0) Note("Nothing downloaded from the online gallery yet.");
+            if (saved.Length == 0) Note(Lang.T("Nothing downloaded from the online gallery yet."));
 
             var clips = Aerial.All.FindAll(a => a.Now == Aerial.State.Ready);
-            CreditGroup("Aerial videos", clips.Count, card => { foreach (var a in clips) CreditRow(card, a.Name, a.Source + "  ·  aerial video", null); });
-            Note("Aerial videos belong to Apple, Amazon, Jetson Creative and Robin Fourcade.");
-            Note("Preview pictures come from aerial-videos.netlify.app.");
+            CreditGroup(Lang.T("Aerial videos"), clips.Count, card => { foreach (var a in clips) CreditRow(card, a.Name, a.Source + Lang.T("  ·  aerial video"), null); });
+            Note(Lang.T("Aerial videos belong to Apple, Amazon, Jetson Creative and Robin Fourcade."));
+            Note(Lang.T("Preview pictures come from aerial-videos.netlify.app."));
 
-            Head("Licences");
+            Head(Lang.T("Licences"));
             SetCard last = NewCard();
             Link(last, "Unsplash License", "unsplash.com", () => SetUi.OpenTarget("https://unsplash.com/license"));
         }
@@ -593,35 +593,35 @@ namespace MacDock
         void TimeOfDay()
         {
             int inUse = Wallpapers.DaySetIndex;
-            if (inUse < 0) { Note("Download a set under Time of day sets below to use this mode."); return; }
+            if (inUse < 0) { Note(Lang.T("Download a set under Time of day sets below to use this mode.")); return; }
             SetCard c = NewCard();
-            Toggle(c, "Pause on battery and fullscreen", Wallpapers.PauseWanted, v => { SetCfg.SetBool("wallpaper-pause", v); Wallpapers.Sync(); });
-            Field(c, "City (empty: from time zone)", Wallpapers.City, null, false, v =>
+            Toggle(c, Lang.T("Pause on battery and fullscreen"), Wallpapers.PauseWanted, v => { SetCfg.SetBool("wallpaper-pause", v); Wallpapers.Sync(); });
+            Field(c, Lang.T("City (empty: from time zone)"), Wallpapers.City, null, false, v =>
             {
                 SetCfg.Set("wallpaper-city", v.Length == 0 ? null : v, false);
                 BeginInvoke((Action)(() => ApplyWallpaper(() => Wallpapers.SetMode(0))));
             });
             double hour = previewHour >= 0 ? previewHour : DateTime.Now.TimeOfDay.TotalHours;
             SetRow row = null;
-            row = SliderRow(c, "Preview the day  " + Clock(hour), hour / 24.0, Wallpapers.On, v =>
+            row = SliderRow(c, string.Format(Lang.T("Preview the day  {0}"), Clock(hour)), hour / 24.0, Wallpapers.On, v =>
             {
                 previewHour = Math.Min(23.99, v * 24);
-                row.Label = "Preview the day  " + Clock(previewHour);
+                row.Label = string.Format(Lang.T("Preview the day  {0}"), Clock(previewHour));
                 row.Invalidate();
                 Wallpapers.Preview(previewHour);
             });
             WpSun.Place place = WpSun.Current(Wallpapers.City);
             DateTime rise, noon, set;
             WpSun.Times(DateTime.Today.AddHours(12).ToUniversalTime().Date, place, out rise, out noon, out set);
-            string unknown = Wallpapers.City.Length > 0 && WpSun.Find(Wallpapers.City) == null ? "\"" + Wallpapers.City + "\" isn't in the city list. " : "";
-            Note(unknown + place.Name + ": sunrise " + rise.ToLocalTime().ToString("HH:mm") + ", noon " + noon.ToLocalTime().ToString("HH:mm") + ", sunset " + set.ToLocalTime().ToString("HH:mm") + ".");
+            string unknown = Wallpapers.City.Length > 0 && WpSun.Find(Wallpapers.City) == null ? string.Format(Lang.T("\"{0}\" isn't in the city list. "), Wallpapers.City) : "";
+            Note(unknown + string.Format(Lang.T("{0}: sunrise {1}, noon {2}, sunset {3}."), place.Name, rise.ToLocalTime().ToString("HH:mm"), noon.ToLocalTime().ToString("HH:mm"), set.ToLocalTime().ToString("HH:mm")));
         }
 
         static string Clock(double hour) { return DateTime.Today.AddHours(hour).ToString("HH:mm"); }
 
         void ApplyWallpaper(Func<bool> apply)
         {
-            SetStatus("Setting the wallpaper...");
+            SetStatus(Lang.T("Setting the wallpaper..."));
             System.Threading.Tasks.Task.Run(() =>
             {
                 bool ok = false;
@@ -630,7 +630,7 @@ namespace MacDock
                 {
                     if (!current.StartsWith("wallpaper")) return;
                     BuildPage(current);
-                    if (!ok) SetStatus("Couldn't set the wallpaper. Download a picture first, or Windows refused it.");
+                    if (!ok) SetStatus(Lang.T("Couldn't set the wallpaper. Download a picture first, or Windows refused it."));
                 });
             });
         }

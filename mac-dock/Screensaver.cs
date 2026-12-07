@@ -13,7 +13,7 @@ namespace MacDock
     {
         public const string Arg = "--screensaver";
         public static readonly string[] Styles = { "drift", "arabesque", "clock", "photos", "video", "wallpaper" };
-        public static readonly string[] StyleNames = { "Drift", "Arabesque", "Clock", "Photos", "My video", "Wallpaper" };
+        public static readonly string[] StyleNames = { Lang.T("Drift"), Lang.T("Arabesque"), Lang.T("Clock"), Lang.T("Photos"), Lang.T("My video"), Lang.T("Wallpaper") };
 
         public static bool Enabled { get { return SetCfg.GetBool("screensaver", false); } }
         public static bool AllScreens { get { return SetCfg.GetBool("screensaver-all-screens", true); } }

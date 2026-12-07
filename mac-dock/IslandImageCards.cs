@@ -37,7 +37,7 @@ namespace MacDock
             var chips = new System.Collections.Generic.List<Tuple<string, Action>>(); // left to right
             if (convert)
             {
-                chips.Add(Tuple.Create<string, Action>("To " + ImageTools.Format.ToUpperInvariant(),
+                chips.Add(Tuple.Create<string, Action>(string.Format(Lang.T("To {0}"), ImageTools.Format.ToUpperInvariant()),
                     () => { ImageToolUi.Next(ImageTools.Formats, v => ImageTools.Format = v, ImageTools.Format); Wake(); }));
                 if (ImageTools.Format == "pdf")
                     chips.Add(Tuple.Create<string, Action>(ImageTools.A4 ? "A4" : "As is", () => { ImageTools.A4 = !ImageTools.A4; Wake(); }));
@@ -70,7 +70,7 @@ namespace MacDock
             string notice = convert || ImageJobs.Busy ? null : ImageJobs.LastNotice;
             using (var amber = new SolidBrush(c.Fade(Color.FromArgb(255, 159, 10))))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter })
-                g.DrawStringAA(ImageJobs.Busy ? "Working…" : notice != null ? notice + " · " + Typography.Safe(last) : last != null ? Typography.Safe(last) : "Drop images or PDFs here", nameFont, notice != null ? amber : c.Gray,
+                g.DrawStringAA(ImageJobs.Busy ? Lang.T("Working…") : notice != null ? notice + " · " + Typography.Safe(last) : last != null ? Typography.Safe(last) : Lang.T("Drop images or PDFs here"), nameFont, notice != null ? amber : c.Gray,
                     new RectangleF(r.Left + 12, r.Top + 52 * s, r.Width - 24, 20 * s), sf);
         }
 

@@ -74,7 +74,7 @@ namespace MacDock
             CardButton(c, r.Right - 18, r.Top + 17 * s, 56 * s, 24 * s, "Edit", () => { CountdownFile.Edit(); ClosePanel(); });
             string n = Math.Abs(days).ToString();
             CardText(c, n, bigFont, Color.White, r.Left + 18, r.Top + 30 * s, r.Width - 36, 34 * s);
-            string line = (days == 0 ? "Today: " : (Math.Abs(days) == 1 ? "day " : "days ") + (days > 0 ? "until " : "since ")) + Typography.Safe(title);
+            string line = days == 0 ? string.Format(Lang.T("Today: {0}"), Typography.Safe(title)) : string.Format(Lang.T(Math.Abs(days) == 1 ? (days > 0 ? "day until {0}" : "day since {0}") : (days > 0 ? "days until {0}" : "days since {0}")), Typography.Safe(title), Math.Abs(days));
             CardText(c, line, Typography.FontFor(bodyFont, line), Color.White, r.Left + 18, r.Top + 64 * s, r.Width - 36, 18 * s);
         }
 
@@ -157,7 +157,7 @@ namespace MacDock
             string path = shot.Path;
             c.AddHit(Rectangle.Round(box), () => { try { ClosePanel(); if (!CaptureOpen.FromDock(path)) Process.Start(path); } catch (Exception ex) { Program.Log("Island memory: " + ex.Message); } });
             IslandSharp.Stack(c.G, "photo", box.Left + 16 * s, box.Bottom - 14 * s, 0.62f * s, c.Fade(Color.White));
-            CardText(c, "Memory from " + shot.Taken.ToString("d MMMM yyyy"), boldFont, Color.White, box.Left + 28 * s, box.Bottom - 24 * s, box.Width - 36 * s, 20 * s);
+            CardText(c, string.Format(Lang.T("Memory from {0}"), shot.Taken.ToString("d MMMM yyyy")), boldFont, Color.White, box.Left + 28 * s, box.Bottom - 24 * s, box.Width - 36 * s, 20 * s);
         }
 
         void DrawQuoteCard(IslandCardContext c, RectangleF r)

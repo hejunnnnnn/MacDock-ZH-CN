@@ -36,7 +36,7 @@ namespace MacDock
         public static void ShowText(Control ui, string title, string body, Action<string> failed)
         {
             try { textTitle = title; textBody = body; Open(); }
-            catch (Exception ex) { Program.Log("Share sheet: " + ex); failed("Sharing isn't available"); }
+            catch (Exception ex) { Program.Log("Share sheet: " + ex); failed(Lang.T("Sharing isn't available")); }
         }
 
         // Reads the files off the UI thread, then opens the share sheet on it.
@@ -58,10 +58,10 @@ namespace MacDock
                     ui.BeginInvoke((Action)(() =>
                     {
                         try { items = list; textBody = null; Open(); }
-                        catch (Exception ex) { Program.Log("Share sheet: " + ex); failed("Sharing isn't available"); }
+                        catch (Exception ex) { Program.Log("Share sheet: " + ex); failed(Lang.T("Sharing isn't available")); }
                     }));
                 }
-                catch (Exception ex) { Program.Log("Share sheet: " + ex); try { ui.BeginInvoke((Action)(() => failed("Couldn't share those files"))); } catch { } }
+                catch (Exception ex) { Program.Log("Share sheet: " + ex); try { ui.BeginInvoke((Action)(() => failed(Lang.T("Couldn't share those files")))); } catch { } }
             });
             t.IsBackground = true;
             t.Start();
@@ -109,7 +109,7 @@ namespace MacDock
             {
                 object data = Rt.Get(Rt.Get(args, "Request"), "Data");
                 object props = Rt.Get(data, "Properties");
-                props.GetType().GetProperty("Title").SetValue(props, textBody != null ? textTitle : "Share from MacDock", null);
+                props.GetType().GetProperty("Title").SetValue(props, textBody != null ? textTitle : Lang.T("Share from MacDock"), null);
                 if (textBody != null) { data.GetType().GetMethod("SetText").Invoke(data, new object[] { textBody }); return; }
                 MethodInfo set = data.GetType().GetMethods().First(m => m.Name == "SetStorageItems" && m.GetParameters().Length == 1);
                 set.Invoke(data, new[] { items });
@@ -179,11 +179,11 @@ namespace MacDock
         {
             float s = c.Scale;
             StripShot[] shots = strip;
-            CardHeader(c, r, "photo", "Recent screenshots", SysBlue);
+            CardHeader(c, r, "photo", Lang.T("Recent screenshots"), SysBlue);
             if (ShareSheet.On && shots.Length > 0)
             {
                 string newest = shots[0].Path;
-                CardButton(c, r.Right - 18, r.Top + 15 * s, 62 * s, 20 * s, "Share", () => ShareFiles(new[] { newest }));
+                CardButton(c, r.Right - 18, r.Top + 15 * s, 62 * s, 20 * s, Lang.T("Share"), () => ShareFiles(new[] { newest }));
             }
             stripRects.Clear();
             float gap = 8 * s, w = (r.Width - 36 - 3 * gap) / 4f, h = 54 * s, y = r.Top + 30 * s;

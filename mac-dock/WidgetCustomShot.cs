@@ -65,17 +65,17 @@ namespace MacDock
             foreach (string preset in Presets())
             {
                 string p = preset;
-                list.Add(MenuEntry.Item("Capture " + Label(p), null, () => Shoot(ShotKind.Region, 0, p)));
+                list.Add(MenuEntry.Item(string.Format(Lang.T("Capture {0}"), Label(p)), null, () => Shoot(ShotKind.Region, 0, p)));
             }
             list.Add(MenuEntry.Sep());
-            list.Add(MenuEntry.Item("Repeat Last Region", null, () => Shoot(ShotKind.Repeat, 0, null)));
-            list.Add(MenuEntry.Item("Capture Window", null, () => Shoot(ShotKind.Window, 0, null)));
+            list.Add(MenuEntry.Item(Lang.T("Repeat Last Region"), null, () => Shoot(ShotKind.Repeat, 0, null)));
+            list.Add(MenuEntry.Item(Lang.T("Capture Window"), null, () => Shoot(ShotKind.Window, 0, null)));
             foreach (int secs in new[] { 3, 5, 10 })
             {
                 int d = secs;
-                list.Add(MenuEntry.Item("Select Area After " + d + " s", null, () => Shoot(ShotKind.Region, d, null)));
+                list.Add(MenuEntry.Item(string.Format(Lang.T("Select Area After {0} s"), d), null, () => Shoot(ShotKind.Region, d, null)));
             }
-            list.Add(MenuEntry.Item("Open Screenshots Folder", null, ShotFolder.Open));
+            list.Add(MenuEntry.Item(Lang.T("Open Screenshots Folder"), null, ShotFolder.Open));
             list.Add(MenuEntry.Sep());
         }
 

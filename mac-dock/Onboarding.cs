@@ -11,6 +11,7 @@ namespace MacDock
     {
         public const string Handle = "@gadgetcue";
         public const string Line = "This app is brought to you by " + Handle;
+        public static string LineText { get { return string.Format(Lang.T("This app is brought to you by {0}"), Handle); } }
         public const string YouTube = "https://www.youtube.com/@gadgetcue";
         public const string Instagram = "https://www.instagram.com/gadgetcue";
         public const string Facebook = "https://www.facebook.com/gadgetcue1";
@@ -88,7 +89,15 @@ namespace MacDock
             SetUi.Apply(SetUi.WantDark());
             testScale = forceScale;
             pages = Pages;
-            Text = "Welcome to MacDock";
+            // The tour text is data until it is drawn: translate it once, in place, so measuring and drawing agree.
+            if (Lang.Chinese)
+                for (int i = 0; i < pages.Length; i++)
+                    for (int j = 0; j < pages[i].Length; j++)
+                    {
+                        if (i > 0 && j > 0) { string[] kv = pages[i][j].Split('|'); if (kv.Length == 2) pages[i][j] = Lang.T(kv[0]) + "|" + Lang.T(kv[1]); }
+                        else pages[i][j] = Lang.T(pages[i][j]);
+                    }
+            Text = Lang.T("Welcome to MacDock");
             MacLook.Sheet(this, false);
             // the red close button of a macOS window (there is no Windows title bar)
             var close = new Panel { Bounds = new Rectangle(14, 14, 13, 13), BackColor = Color.FromArgb(255, 95, 87), Cursor = Cursors.Hand };
@@ -262,12 +271,12 @@ namespace MacDock
             int cy = dotY - I(70 * s);
             if (page == pages.Length - 1)
             {
-                TextRenderer.DrawText(g, Credits.Line, sf, new Rectangle(m, cy, W - 2 * m, lh), SetUi.Dim, CC);
+                TextRenderer.DrawText(g, Credits.LineText, sf, new Rectangle(m, cy, W - 2 * m, lh), SetUi.Dim, CC);
                 string[][] L = Credits.Links;
                 int tot = 0; int[] ws = new int[L.Length]; int sp = I(22 * s);
                 for (int i = 0; i < L.Length; i++) { ws[i] = TextRenderer.MeasureText(L[i][0], sf).Width; tot += ws[i] + (i > 0 ? sp : 0); }
                 int x = (W - tot) / 2;
-                TextRenderer.DrawText(g, "Follow us", sf, new Rectangle(m, cy + I(24 * s), W - 2 * m, lh), SetUi.Dim, CC);
+                TextRenderer.DrawText(g, Lang.T("Follow us"), sf, new Rectangle(m, cy + I(24 * s), W - 2 * m, lh), SetUi.Dim, CC);
                 for (int i = 0; i < L.Length; i++)
                 {
                     Rectangle r = new Rectangle(x, cy + I(48 * s), ws[i], lh);
@@ -278,7 +287,7 @@ namespace MacDock
                     x += ws[i] + sp;
                 }
             }
-            else TextRenderer.DrawText(g, Credits.Line, sf, new Rectangle(m, cy + I(24 * s), W - 2 * m, lh), SetUi.Dim, CC);
+            else TextRenderer.DrawText(g, Credits.LineText, sf, new Rectangle(m, cy + I(24 * s), W - 2 * m, lh), SetUi.Dim, CC);
 
             int dx = (W - (pages.Length * dstep - (dstep - dsz))) / 2;
             for (int i = 0; i < pages.Length; i++)
@@ -288,13 +297,13 @@ namespace MacDock
             int nw = I(112 * s);
             Rectangle next = new Rectangle(W - m - nw, btnY, nw, btnH);
             Rectangle back = new Rectangle(m, btnY, I(80 * s), btnH);
-            Btn(g, next, !last ? "Next" : "Get Started", true, bf, s);
+            Btn(g, next, !last ? Lang.T("Next") : Lang.T("Get Started"), true, bf, s);
             hits.Add(Tuple.Create(next, (Action)Next));
-            if (page > 0) { Btn(g, back, "Back", false, bf, s); hits.Add(Tuple.Create(back, (Action)(() => { page--; Invalidate(); }))); }
+            if (page > 0) { Btn(g, back, Lang.T("Back"), false, bf, s); hits.Add(Tuple.Create(back, (Action)(() => { page--; Invalidate(); }))); }
             else if (!last)
             {
                 Rectangle skip = new Rectangle(m, btnY, I(60 * s), btnH);
-                TextRenderer.DrawText(g, "Skip", sf, skip, SetUi.Dim, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, Lang.T("Skip"), sf, skip, SetUi.Dim, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 hits.Add(Tuple.Create(skip, (Action)Close));
             }
         }

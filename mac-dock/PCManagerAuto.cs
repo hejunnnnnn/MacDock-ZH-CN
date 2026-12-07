@@ -14,7 +14,7 @@ namespace MacDock
     static class PcAuto
     {
         public static readonly int[] Choices = { 0, 30, 60, 180, 360, 1440 };
-        public static string Label(int m) { return m == 0 ? "Off" : m < 60 ? "Every " + m + " minutes" : m == 60 ? "Every hour" : m == 1440 ? "Every day" : "Every " + m / 60 + " hours"; }
+        public static string Label(int m) { return m == 0 ? Lang.T("Off") : m < 60 ? string.Format(Lang.T("Every {0} minutes"), m) : m == 60 ? Lang.T("Every hour") : m == 1440 ? Lang.T("Every day") : string.Format(Lang.T("Every {0} hours"), m / 60); }
 
         public static int Minutes
         {
@@ -50,12 +50,12 @@ namespace MacDock
             get
             {
                 int m = Minutes;
-                if (m == 0) return "Cleans old temporary files and frees memory by itself";
+                if (m == 0) return Lang.T("Cleans old temporary files and frees memory by itself");
                 DateTime last; long freed;
                 Read(out last, out freed);
-                if (last == DateTime.MinValue) return "Starts shortly";
-                string next = "Next about " + last.AddMinutes(m).ToLocalTime().ToString("HH:mm");
-                return freed < 0 ? next : "Last freed " + StorageInfo.Size(freed) + " at " + last.ToLocalTime().ToString("HH:mm") + "  ·  " + next;
+                if (last == DateTime.MinValue) return Lang.T("Starts shortly");
+                string next = string.Format(Lang.T("Next about {0}"), last.AddMinutes(m).ToLocalTime().ToString("HH:mm"));
+                return freed < 0 ? next : string.Format(Lang.T("Last freed {0} at {1}  ·  {2}"), StorageInfo.Size(freed), last.ToLocalTime().ToString("HH:mm"), next);
             }
         }
 
@@ -117,7 +117,7 @@ namespace MacDock
         void SetAuto(int m)
         {
             if (m == PcAuto.Minutes) return;
-            if (m > 0 && !Sure("Boost automatically " + PcAuto.Label(m).ToLowerInvariant() + "?", "Each run permanently deletes temporary files older than a day and frees idle memory, without asking again. Personal files are kept.", "Turn On")) return;
+            if (m > 0 && !Sure(string.Format(Lang.T("Boost automatically {0}?"), PcAuto.Label(m).ToLowerInvariant()), Lang.T("Each run permanently deletes temporary files older than a day and frees idle memory, without asking again. Personal files are kept."), Lang.T("Turn On"))) return;
             PcAuto.Choose(m);
             Invalidate();
         }

@@ -26,7 +26,7 @@ namespace MacDock
             note = "";
             string s = (input ?? "").Trim().TrimEnd('=', ' ', '?');
             if (s.Length == 0 || s.Length > 200) return null;
-            if (TranslateRx.IsMatch(s)) { note = NetCfg.Calc ? "Press Return to translate (sent to MyMemory)" : NetCfg.Blocked; return null; }
+            if (TranslateRx.IsMatch(s)) { note = NetCfg.Calc ? Lang.T("Press Return to translate (sent to MyMemory)") : NetCfg.Blocked; return null; }
             string r = ZoneAnswers.Answer(s, out note) ?? Convert(s, out note);
             if (r != null || note.Length > 0) return r;
             double v;
@@ -224,10 +224,10 @@ namespace MacDock
             string ca = Code(a), cb = Code(b);
             if (ca == null || cb == null) return null;
             Dictionary<string, double> rates = Rates();
-            if (rates == null) { note = !MayFetch ? NetCfg.Blocked : fxError ?? "Getting exchange rates…"; return null; }
+            if (rates == null) { note = !MayFetch ? NetCfg.Blocked : fxError ?? Lang.T("Getting exchange rates…"); return null; }
             double ra, rb;
             if (!rates.TryGetValue(ca, out ra) || !rates.TryGetValue(cb, out rb) || ra <= 0) return null;
-            note = "Rates by ExchangeRate-API, " + fxTime.ToString("d MMM h:mm tt");
+            note = string.Format(Lang.T("Rates by ExchangeRate-API, {0}"), fxTime.ToString("d MMM h:mm tt"));
             return Math.Round(v * rb / ra, 2).ToString("#,##0.00", Inv) + " " + cb;
         }
 
@@ -273,7 +273,7 @@ namespace MacDock
                         fx = r; fxTime = DateTime.Now;
                         File.WriteAllText(FxFile, json);
                     }
-                    catch (Exception e) { fxError = "No exchange rates (offline?)"; Program.Log("Island rates: " + e.Message); }
+                    catch (Exception e) { fxError = Lang.T("No exchange rates (offline?)"); Program.Log("Island rates: " + e.Message); }
                     Raise();
                 });
             }
@@ -322,7 +322,7 @@ namespace MacDock
             string code;
             if (!m.Success) return;
             if (!MayFetch) { done(null, NetCfg.Blocked); return; }
-            if (!langs.TryGetValue(m.Groups["l"].Value, out code)) { if (m.Groups["l"].Value.Length == 2) code = m.Groups["l"].Value.ToLowerInvariant(); else { done(null, "Unknown language"); return; } }
+            if (!langs.TryGetValue(m.Groups["l"].Value, out code)) { if (m.Groups["l"].Value.Length == 2) code = m.Groups["l"].Value.ToLowerInvariant(); else { done(null, Lang.T("Unknown language")); return; } }
             string text = m.Groups["t"].Value.Trim();
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -333,10 +333,10 @@ namespace MacDock
                     var root = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
                     var data = (Dictionary<string, object>)root["responseData"];
                     string answer = WebUtility.HtmlDecode(data["translatedText"] as string ?? "");
-                    if (System.Convert.ToString(root["responseStatus"]) != "200") done(null, answer.Length > 0 ? answer : "Translation failed");
-                    else done(answer, "Translated by MyMemory");
+                    if (System.Convert.ToString(root["responseStatus"]) != "200") done(null, answer.Length > 0 ? answer : Lang.T("Translation failed"));
+                    else done(answer, Lang.T("Translated by MyMemory"));
                 }
-                catch (Exception e) { Program.Log("Island translate: " + e.Message); done(null, "Translation failed (offline?)"); }
+                catch (Exception e) { Program.Log("Island translate: " + e.Message); done(null, Lang.T("Translation failed (offline?)")); }
             });
         }
     }

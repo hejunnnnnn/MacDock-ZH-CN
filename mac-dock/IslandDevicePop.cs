@@ -55,7 +55,7 @@ namespace MacDock
                 {
                     if (d.Percent <= 20)
                     {
-                        if (devLow.Add(d.Name)) DevToast(Typography.Safe(d.Name), "Battery " + d.Percent + "%", "battery.low", Color.FromArgb(255, 69, 58));
+                        if (devLow.Add(d.Name)) DevToast(Typography.Safe(d.Name), string.Format(Lang.T("Battery {0}%"), d.Percent), "battery.low", Color.FromArgb(255, 69, 58));
                     }
                     else if (d.Percent > 25) devLow.Remove(d.Name);
                 }
@@ -68,7 +68,7 @@ namespace MacDock
                 {
                     if (devAudioSeen && devAudioId != null && def != devAudioId)
                         foreach (var kv in outs)
-                            if (kv.Key == def) { DevToast(Typography.Safe(kv.Value), "Audio output", "speakerwave", Color.FromArgb(48, 209, 88)); break; }
+                            if (kv.Key == def) { DevToast(Typography.Safe(kv.Value), Lang.T("Audio output"), "speakerwave", Color.FromArgb(48, 209, 88)); break; }
                     devAudioId = def;
                     devAudioSeen = true;
                 }
@@ -90,14 +90,14 @@ namespace MacDock
     {
         void DevicePopSettings()
         {
-            Head("Device pop-ups");
+            Head(Lang.T("Device pop-ups"));
             SetCard c = NewCard();
-            HubToggle(c, "Bluetooth connect and disconnect", "island-devpop-bt", true);
-            HubToggle(c, "Low battery on devices", "island-devpop-battery", true);
-            HubToggle(c, "Audio output switched", "island-devpop-audio", true);
-            HubToggle(c, "Bluetooth pairing requests", "island-btpair", true);
-            HubToggle(c, "Device battery levels", "island-battery", true);
-            Note("Pops open for new devices, low batteries and audio changes.");
+            HubToggle(c, Lang.T("Bluetooth connect and disconnect"), "island-devpop-bt", true);
+            HubToggle(c, Lang.T("Low battery on devices"), "island-devpop-battery", true);
+            HubToggle(c, Lang.T("Audio output switched"), "island-devpop-audio", true);
+            HubToggle(c, Lang.T("Bluetooth pairing requests"), "island-btpair", true);
+            HubToggle(c, Lang.T("Device battery levels"), "island-battery", true);
+            Note(Lang.T("Pops open for new devices, low batteries and audio changes."));
             MorePopupSettings();
         }
     }

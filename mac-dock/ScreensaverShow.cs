@@ -607,7 +607,7 @@ namespace MacDock
             List<string> files = library.Files.Result;
             if (files.Count == 0 || failed >= Math.Min(files.Count, 20))
             {
-                notice = new SaverNotice("Choose a photo folder in MacDock Settings > Screensaver");
+                notice = new SaverNotice(Lang.T("Choose a photo folder in MacDock Settings > Screensaver"));
                 Root.Children.Add(notice.Root);
                 return;
             }
@@ -671,12 +671,12 @@ namespace MacDock
             player.MediaEnded += (s, e) => { if (files.Count == 1) { player.Position = TimeSpan.Zero; player.Play(); } else Next(); };
             player.MediaFailed += (s, e) => { Program.Log("SAVER video failed: " + e.ErrorException.Message); failed++; Next(); };
             var load = Task.Run(() => SaverPhotos.Find(path, new[] { ".mp4", ".mov", ".m4v", ".wmv", ".mkv", ".avi", ".webm" }));
-            load.ContinueWith(x => Drawing.Dispatcher.BeginInvoke((Action)(() => { files = x.Result; if (files.Count == 0) Problem = "Choose a video in MacDock Settings > Screensaver"; else Next(); })));
+            load.ContinueWith(x => Drawing.Dispatcher.BeginInvoke((Action)(() => { files = x.Result; if (files.Count == 0) Problem = Lang.T("Choose a video in MacDock Settings > Screensaver"); else Next(); })));
         }
 
         void Next()
         {
-            if (failed >= Math.Min(files.Count, 10)) { Problem = "Windows can't play this video (HEVC needs the HEVC Video Extensions)"; return; }
+            if (failed >= Math.Min(files.Count, 10)) { Problem = Lang.T("Windows can't play this video (HEVC needs the HEVC Video Extensions)"); return; }
             player.Open(new Uri(files[index++ % files.Count]));
             player.Play();
         }

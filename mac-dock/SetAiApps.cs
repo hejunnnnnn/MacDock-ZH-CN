@@ -66,12 +66,12 @@ namespace MacDock
                 BeginInvoke((Action)(() => BuildPage(current)));
             };
 
-            Head("AI assistants");
+            Head(Lang.T("AI assistants"));
             SetCard c = NewCard();
-            HubToggle(c, "AI Apps card in the Dynamic Island", "island-aiapps", true);
+            HubToggle(c, Lang.T("AI Apps card in the Dynamic Island"), "island-aiapps", true);
             if (list.Count > 0)
             {
-                var row = new SetRow("Default assistant");
+                var row = new SetRow(Lang.T("Default assistant"));
                 var pick = new SetPicker { Options = list.Select(e => Typography.Safe(e.Name)).ToArray() };
                 AiEntry def = AiApps.Default;
                 pick.Index = list.FindIndex(e => def != null && e.Id == def.Id);
@@ -102,8 +102,8 @@ namespace MacDock
             if (list.Count < AiApps.Max)
             {
                 List<AiEntry> missing = AiApps.BuiltIn.Where(b => !list.Any(e => e.Id == b.Id)).ToList();
-                var row = new SetRow("Add");
-                var pick = new SetPicker { Options = new[] { "Choose…" }.Concat(missing.Select(e => e.Name)).Concat(new[] { "Custom address…" }).ToArray() };
+                var row = new SetRow(Lang.T("Add"));
+                var pick = new SetPicker { Options = new[] { Lang.T("Choose…") }.Concat(missing.Select(e => e.Name)).Concat(new[] { Lang.T("Custom address…") }).ToArray() };
                 pick.Changed += n =>
                 {
                     if (n <= 0) return;
@@ -111,19 +111,19 @@ namespace MacDock
                     if (n <= missing.Count) add = missing[n - 1];
                     else
                     {
-                        string name = RenameBox.Show("", "Assistant name");
+                        string name = RenameBox.Show("", Lang.T("Assistant name"));
                         if (string.IsNullOrWhiteSpace(name)) return;
-                        string url = RenameBox.Show("https://", "Web address (put {q} where the question goes)");
+                        string url = RenameBox.Show("https://", Lang.T("Web address (put {q} where the question goes)"));
                         if (url == null) return;
                         add = AiApps.CustomEntry("custom-" + DateTime.UtcNow.Ticks.ToString("x"), name, url);
-                        if (add == null) { MacBox.Show(this, "Use an address that starts with https:// or http://.", "MacDock"); return; }
+                        if (add == null) { MacBox.Show(this, Lang.T("Use an address that starts with https:// or http://."), "MacDock"); return; }
                     }
                     var l = list.ToList(); l.Add(add); apply(l);
                 };
                 row.SetWidget(pick);
                 c.Add(row);
             }
-            Note("Opens the desktop app if installed, otherwise your browser.");
+            Note(Lang.T("Opens the desktop app if installed, otherwise your browser."));
         }
     }
 }

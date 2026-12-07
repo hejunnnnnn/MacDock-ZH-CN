@@ -43,11 +43,11 @@ namespace MacDock
             float rh = FocusRowH, cy = top + rh / 2f;
             bool on = dnd == 1;
             DateTime? end = FocusTimer.Until;
-            string sub = !on ? "Off" : end == null ? "On" : "On, " + Math.Max(1, (int)Math.Ceiling((end.Value - DateTime.UtcNow).TotalMinutes)) + " min left";
+            string sub = !on ? Lang.T("Off") : end == null ? Lang.T("On") : string.Format(Lang.T("On, {0} min left"), Math.Max(1, (int)Math.Ceiling((end.Value - DateTime.UtcNow).TotalMinutes)));
             float w = 46 * Ds, right = FocusRight(pill);
-            FocusRowText(g, pill, top, "moon", on ? Color.FromArgb(125, 122, 255) : Color.White, "Do Not Disturb", sub, right - 3 * w - 12, white, gray, alpha);
+            FocusRowText(g, pill, top, "moon", on ? Color.FromArgb(125, 122, 255) : Color.White, Lang.T("Do Not Disturb"), sub, right - 3 * w - 12, white, gray, alpha);
 
-            string[] labels = { "1 h", "30 m", on ? "Off" : "On" };
+            string[] labels = { Lang.T("1 h"), Lang.T("30 m"), on ? Lang.T("Off") : Lang.T("On") };
             Action[] actions =
             {
                 () => SetDnd(true, 60),

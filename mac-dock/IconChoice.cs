@@ -121,12 +121,12 @@ namespace MacDock
             string mode = Mode(target, label);
             string tgt = target, lbl = label;
             list.Add(MenuEntry.Sep());
-            list.Add(MenuEntry.Item("Icon", null, null));
-            list.Add(new MenuEntry { Text = "    Default", Action = () => Put(tgt, lbl, null, null), Checked = mode == null });
-            list.Add(new MenuEntry { Text = "    MacDock Icon", Action = () => Put(tgt, lbl, "pack", null), Checked = mode == "pack" });
-            list.Add(new MenuEntry { Text = "    Original Icon", Action = () => Put(tgt, lbl, "orig", null), Checked = mode == "orig" });
-            list.Add(new MenuEntry { Text = "    Choose Custom Icon...", Action = () => host.BeginInvoke((Action)(() => Pick(tgt, lbl))), Checked = mode == "custom" });
-            if (mode != null) list.Add(MenuEntry.Item("    Reset Icon", null, () => Put(tgt, lbl, null, null)));
+            list.Add(MenuEntry.Item(Lang.T("Icon"), null, null));
+            list.Add(new MenuEntry { Text = "    " + Lang.T("Default"), Action = () => Put(tgt, lbl, null, null), Checked = mode == null });
+            list.Add(new MenuEntry { Text = "    " + Lang.T("MacDock Icon"), Action = () => Put(tgt, lbl, "pack", null), Checked = mode == "pack" });
+            list.Add(new MenuEntry { Text = "    " + Lang.T("Original Icon"), Action = () => Put(tgt, lbl, "orig", null), Checked = mode == "orig" });
+            list.Add(new MenuEntry { Text = "    " + Lang.T("Choose Custom Icon..."), Action = () => host.BeginInvoke((Action)(() => Pick(tgt, lbl))), Checked = mode == "custom" });
+            if (mode != null) list.Add(MenuEntry.Item("    " + Lang.T("Reset Icon"), null, () => Put(tgt, lbl, null, null)));
         }
 
         static void Pick(string target, string label)

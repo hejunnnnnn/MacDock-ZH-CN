@@ -52,8 +52,8 @@ namespace MacDock
     sealed class AlarmWidget : RingWidget
     {
         public override string Id { get { return "alarms"; } }
-        public override string Name { get { return "Alarms"; } }
-        public override string Desc { get { return "Alarms with repeat days and a soft chime, saved on this PC. They ring while the widget is in the dock and the PC is awake."; } }
+        public override string Name { get { return Lang.T("Alarms"); } }
+        public override string Desc { get { return Lang.T("Alarms with repeat days and a soft chime, saved on this PC. They ring while the widget is in the dock and the PC is awake."); } }
         public override string Category { get { return "Productivity"; } }
 
         sealed class Alarm { public bool On; public int Minute, Days; public string Text; } // Days: bit 0 = Sunday; 0 = once
@@ -90,7 +90,7 @@ namespace MacDock
         static string Time(int minute) { return DateTime.Today.AddMinutes(minute).ToString("t", CultureInfo.CurrentCulture); }
         static string DaysText(int d)
         {
-            if (d == 0) return "Once"; if (d == 127) return "Daily"; if (d == 62) return "Weekdays"; if (d == 65) return "Weekends";
+            if (d == 0) return Lang.T("Once"); if (d == 127) return Lang.T("Daily"); if (d == 62) return Lang.T("Weekdays"); if (d == 65) return Lang.T("Weekends");
             return string.Join(" ", Enumerable.Range(0, 7).Where(i => (d & (1 << i)) != 0).Select(i => CultureInfo.InvariantCulture.DateTimeFormat.AbbreviatedDayNames[i]).ToArray());
         }
 
@@ -130,45 +130,45 @@ namespace MacDock
             Stroke(g, Rgb(0xE0302A), 3, P(32, 20), P(32, 31), P(39, 35));
             Stroke(g, Color.White, 4, P(14, 17), P(21, 11)); Stroke(g, Color.White, 4, P(50, 17), P(43, 11));
             string n = NextText;
-            Label(g, n.Length > 0 ? n : "Off", 8, Color.White, 55);
+            Label(g, n.Length > 0 ? n : Lang.T("Off"), 8, Color.White, 55);
             Pulse(g);
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Alarms") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Alarms")) };
             if (ringing != null)
             {
                 string what = ringing;
-                l.Add(WidgetRow.Big("Alarm", Cut(Clean(what), 34)));
-                l.Add(WidgetRow.Buttons(B("Stop", () => ringing = null), B("Snooze 9 min", () => { snoozeText = what; snoozeAt = DateTime.Now.AddMinutes(9); ringing = null; })));
+                l.Add(WidgetRow.Big(Lang.T("Alarm"), Cut(Clean(what), 34)));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Stop"), () => ringing = null), B(Lang.T("Snooze 9 min"), () => { snoozeText = what; snoozeAt = DateTime.Now.AddMinutes(9); ringing = null; })));
                 return l;
             }
-            if (All.Count == 0) l.Add(WidgetRow.Line("No alarms", ""));
+            if (All.Count == 0) l.Add(WidgetRow.Line(Lang.T("No alarms"), ""));
             foreach (Alarm each in All.OrderBy(a => a.Minute).Take(8))
             {
                 Alarm a = each;
-                var r = WidgetRow.Entry(null, Time(a.Minute) + "  " + Cut(Clean(a.Text), 12), DaysText(a.Days).Length > 10 ? "Custom" : DaysText(a.Days),
+                var r = WidgetRow.Entry(null, Time(a.Minute) + "  " + Cut(Clean(a.Text), 12), DaysText(a.Days).Length > 10 ? Lang.T("Custom") : DaysText(a.Days),
                     () => { if (deleting) All.Remove(a); else a.On = !a.On; Save(); });
-                r.Side = deleting ? "Delete" : a.On ? "On" : "Off";
+                r.Side = deleting ? Lang.T("Delete") : a.On ? Lang.T("On") : Lang.T("Off");
                 l.Add(r);
             }
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Add", () => Dialog(Add)), B(deleting ? "Done" : "Remove...", () => deleting = !deleting)));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Add"), () => Dialog(Add)), B(deleting ? Lang.T("Done") : Lang.T("Remove..."), () => deleting = !deleting)));
             return l;
         }
 
         // "07:30 weekdays Wake up": time, then optional days (daily, weekdays, weekends, mon,wed), then a label.
         void Add()
         {
-            string t = RenameBox.Show("07:30 daily ", "New alarm: time, days (daily / weekdays / mon,fri), label");
+            string t = RenameBox.Show("07:30 daily ", Lang.T("New alarm: time, days (daily / weekdays / mon,fri), label"));
             if (t == null) return;
             string[] p = t.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             DateTime time; int next = 1, days = 0;
             if (p.Length == 0) return;
             string first = p[0];
             if (p.Length > 1 && (p[1].Equals("am", StringComparison.OrdinalIgnoreCase) || p[1].Equals("pm", StringComparison.OrdinalIgnoreCase))) { first += " " + p[1]; next = 2; }
-            if (!DateTime.TryParse(first, CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out time)) { MacBox.Show("Enter a time such as 07:30 or 7:30 pm.", "MacDock"); return; }
+            if (!DateTime.TryParse(first, CultureInfo.InvariantCulture, DateTimeStyles.NoCurrentDateDefault, out time)) { MacBox.Show(Lang.T("Enter a time such as 07:30 or 7:30 pm."), "MacDock"); return; }
             if (p.Length > next)
             {
                 int d = ParseDays(p[next]);
@@ -198,8 +198,8 @@ namespace MacDock
     sealed class StopwatchWidget : RingWidget
     {
         public override string Id { get { return "stopwatch"; } }
-        public override string Name { get { return "Stopwatch and Timer"; } }
-        public override string Desc { get { return "Stopwatch with laps and quick countdowns that keep running when the panel is closed."; } }
+        public override string Name { get { return Lang.T("Stopwatch and Timer"); } }
+        public override string Desc { get { return Lang.T("Stopwatch with laps and quick countdowns that keep running when the panel is closed."); } }
         public override string Category { get { return "Productivity"; } }
 
         // The same timer and stopwatch as the desktop widgets and the Island.
@@ -217,7 +217,7 @@ namespace MacDock
         {
             DeskArt.TimerCheck();
             IslandForm.CheckExtraTimers();
-            if (mine && !Tm.Active) { mine = false; if (Tm.Done) Ring("Timer finished"); }
+            if (mine && !Tm.Active) { mine = false; if (Tm.Done) Ring(Lang.T("Timer finished")); }
             RingTick();
         }
 
@@ -250,27 +250,27 @@ namespace MacDock
             if (ringing != null)
             {
                 l.Add(WidgetRow.Big("00:00", ringing));
-                l.Add(WidgetRow.Buttons(B("Stop", () => ringing = null)));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Stop"), () => ringing = null)));
                 return l;
             }
-            l.Add(WidgetRow.Title("Stopwatch"));
-            l.Add(WidgetRow.Big(Clock(Run, true), Sw.Running ? "Running" : Sw.Active ? "Paused" : "Ready"));
-            l.Add(WidgetRow.Buttons(B(Sw.Running ? "Pause" : "Start", Sw.Toggle),
-                B(Sw.Running ? "Lap" : "Reset", () => { if (Sw.Running) Sw.Laps.Add(Sw.Elapsed); else Sw.Reset(); })));
-            for (int i = Sw.Laps.Count - 1; i >= Math.Max(0, Sw.Laps.Count - 4); i--) l.Add(WidgetRow.Line("Lap " + (i + 1), Clock(TimeSpan.FromSeconds(Sw.Laps[i]), true)));
-            l.Add(WidgetRow.Title("Timer"));
+            l.Add(WidgetRow.Title(Lang.T("Stopwatch")));
+            l.Add(WidgetRow.Big(Clock(Run, true), Sw.Running ? Lang.T("Running") : Sw.Active ? Lang.T("Paused") : Lang.T("Ready")));
+            l.Add(WidgetRow.Buttons(B(Sw.Running ? Lang.T("Pause") : Lang.T("Start"), Sw.Toggle),
+                B(Sw.Running ? Lang.T("Lap") : Lang.T("Reset"), () => { if (Sw.Running) Sw.Laps.Add(Sw.Elapsed); else Sw.Reset(); })));
+            for (int i = Sw.Laps.Count - 1; i >= Math.Max(0, Sw.Laps.Count - 4); i--) l.Add(WidgetRow.Line(string.Format(Lang.T("Lap {0}"), i + 1), Clock(TimeSpan.FromSeconds(Sw.Laps[i]), true)));
+            l.Add(WidgetRow.Title(Lang.T("Timer")));
             if (Counting)
             {
-                l.Add(WidgetRow.Line("Time left", Clock(Up(Left), false)));
-                l.Add(WidgetRow.Buttons(B(Tm.Running ? "Pause" : "Resume", Tm.Toggle), B("Cancel timer", () => { mine = false; Tm.Reset(); })));
+                l.Add(WidgetRow.Line(Lang.T("Time left"), Clock(Up(Left), false)));
+                l.Add(WidgetRow.Buttons(B(Tm.Running ? Lang.T("Pause") : Lang.T("Resume"), Tm.Toggle), B(Lang.T("Cancel timer"), () => { mine = false; Tm.Reset(); })));
             }
-            else l.Add(WidgetRow.Buttons(B("1 min", () => Countdown(1)), B("5 min", () => Countdown(5)), B("10 min", () => Countdown(10)), B("Other", () => Dialog(Custom))));
+            else l.Add(WidgetRow.Buttons(B(string.Format(Lang.T("{0} min"), 1), () => Countdown(1)), B(string.Format(Lang.T("{0} min"), 5), () => Countdown(5)), B(string.Format(Lang.T("{0} min"), 10), () => Countdown(10)), B(Lang.T("Other"), () => Dialog(Custom))));
             foreach (IslandForm.ExtraTimer each in IslandForm.extraTimers.ToArray())
             {
                 IslandForm.ExtraTimer extra = each;
-                var row = WidgetRow.Entry(null, extra.Minutes + " min timer", Clock(Up(TimeSpan.FromSeconds(Math.Max(0, (extra.End - DateTime.Now).TotalSeconds))), false),
+                var row = WidgetRow.Entry(null, string.Format(Lang.T("{0} min timer"), extra.Minutes), Clock(Up(TimeSpan.FromSeconds(Math.Max(0, (extra.End - DateTime.Now).TotalSeconds))), false),
                     () => IslandForm.extraTimers.Remove(extra));
-                row.Side = "Cancel";
+                row.Side = Lang.T("Cancel");
                 l.Add(row);
             }
             return l;
@@ -278,7 +278,7 @@ namespace MacDock
 
         void Custom()
         {
-            string t = RenameBox.Show("15", "Timer length in minutes");
+            string t = RenameBox.Show("15", Lang.T("Timer length in minutes"));
             int m; if (t != null && int.TryParse(t.Trim(), out m) && m > 0 && m <= 1440) Countdown(m);
         }
     }
@@ -287,8 +287,8 @@ namespace MacDock
     sealed class CountdownWidget : GlyphWidget
     {
         public override string Id { get { return "datecount"; } }
-        public override string Name { get { return "Countdown"; } }
-        public override string Desc { get { return "Days left to a date you pick: a trip, an exam, a launch. Several dates, one shown on the tile."; } }
+        public override string Name { get { return Lang.T("Countdown"); } }
+        public override string Desc { get { return Lang.T("Days left to a date you pick: a trip, an exam, a launch. Several dates, one shown on the tile."); } }
         public override string Category { get { return "Productivity"; } }
 
         sealed class Day { public DateTime Date; public string Text; public bool Pin; }
@@ -328,41 +328,41 @@ namespace MacDock
                 g.Restore(save);
             }
             Day d = Shown;
-            Label(g, d == null ? "DATE" : In(d) < 0 ? "DAYS AGO" : In(d) == 1 ? "DAY LEFT" : "DAYS LEFT", 6.5f, Color.White, 18.5f);
+            Label(g, d == null ? Lang.T("DATE") : In(d) < 0 ? Lang.T("DAYS AGO") : In(d) == 1 ? Lang.T("DAY LEFT") : Lang.T("DAYS LEFT"), 6.5f, Color.White, 18.5f);
             string n = d == null ? "+" : Math.Abs(In(d)).ToString();
             Label(g, n, n.Length > 3 ? 13 : 20, ink, 39);
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Countdown") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Countdown")) };
             Day shown = Shown;
-            if (shown != null) l.Add(WidgetRow.Big(Math.Abs(In(shown)) + (Math.Abs(In(shown)) == 1 ? " day" : " days"), Cut(Clean(shown.Text), 22) + (In(shown) < 0 ? " was " : " on ") + shown.Date.ToString("d MMM yyyy", CultureInfo.CurrentCulture)));
-            else l.Add(WidgetRow.Line("No dates yet", ""));
+            if (shown != null) l.Add(WidgetRow.Big(string.Format(Lang.T(Math.Abs(In(shown)) == 1 ? "{0} day" : "{0} days"), Math.Abs(In(shown))), string.Format(Lang.T(In(shown) < 0 ? "{0} was {1}" : "{0} on {1}"), Cut(Clean(shown.Text), 22), shown.Date.ToString("d MMM yyyy", CultureInfo.CurrentCulture))));
+            else l.Add(WidgetRow.Line(Lang.T("No dates yet"), ""));
             foreach (Day each in All.OrderBy(x => x.Date).Take(8))
             {
                 Day d = each;
-                var r = WidgetRow.Entry(null, Cut(Clean(d.Text), 20), In(d) + " d", () =>
+                var r = WidgetRow.Entry(null, Cut(Clean(d.Text), 20), string.Format(Lang.T("{0} d"), In(d)), () =>
                 {
                     if (deleting) All.Remove(d); else { bool want = !d.Pin; foreach (Day x in All) x.Pin = false; d.Pin = want; }
                     Save();
                 });
-                r.Side = deleting ? "Delete" : d.Pin ? "Pinned" : "Pin";
+                r.Side = deleting ? Lang.T("Delete") : d.Pin ? Lang.T("Pinned") : Lang.T("Pin");
                 l.Add(r);
             }
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Add", () => Dialog(Add)), B(deleting ? "Done" : "Remove...", () => deleting = !deleting)));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Add"), () => Dialog(Add)), B(deleting ? Lang.T("Done") : Lang.T("Remove..."), () => deleting = !deleting)));
             return l;
         }
 
         void Add()
         {
-            string t = RenameBox.Show(DateTime.Today.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " Trip", "New countdown: date (yyyy-mm-dd) and name");
+            string t = RenameBox.Show(DateTime.Today.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " Trip", Lang.T("New countdown: date (yyyy-mm-dd) and name"));
             if (t == null) return;
             string[] p = t.Trim().Split(new[] { ' ' }, 2); DateTime d;
             if (p.Length == 0 || !(DateTime.TryParseExact(p[0], "yyyy-M-d", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) || DateTime.TryParse(p[0], CultureInfo.CurrentCulture, DateTimeStyles.None, out d)))
-            { MacBox.Show("Start with a date such as 2027-01-15, then a name.", "MacDock"); return; }
-            All.Add(new Day { Date = d.Date, Text = p.Length > 1 ? p[1].Trim() : "Event" });
+            { MacBox.Show(Lang.T("Start with a date such as 2027-01-15, then a name."), "MacDock"); return; }
+            All.Add(new Day { Date = d.Date, Text = p.Length > 1 ? p[1].Trim() : Lang.T("Event") });
             Save();
         }
     }
@@ -371,8 +371,8 @@ namespace MacDock
     sealed class SpeedWidget : GlyphWidget
     {
         public override string Id { get { return "speedtest"; } }
-        public override string Name { get { return "Speed Test"; } }
-        public override string Desc { get { return "Download speed and latency, with the last ten results. Connects to speed.cloudflare.com only when you press Start."; } }
+        public override string Name { get { return Lang.T("Speed Test"); } }
+        public override string Desc { get { return Lang.T("Download speed and latency, with the last ten results. Connects to speed.cloudflare.com only when you press Start."); } }
         public override string Category { get { return "Information"; } }
 
         const string Url = "https://speed.cloudflare.com/__down?bytes=";
@@ -403,7 +403,7 @@ namespace MacDock
             if (f > 0.01f) using (var pen = Round(Color.White, 5)) g.DrawArc(pen, 12, 18, 40, 40, 180, 180 * f);
             double a = Math.PI * f;
             Stroke(g, Color.White, 3.5f, P(32, 38), P(32 - (float)Math.Cos(a) * 14, 38 - (float)Math.Sin(a) * 14));
-            Label(g, running ? (int)mbps + " Mbps" : LastMbps.Length > 0 ? LastMbps + " Mbps" : "Speed", 9, Color.White, 51);
+            Label(g, running ? (int)mbps + " Mbps" : LastMbps.Length > 0 ? LastMbps + " Mbps" : Lang.T("Speed"), 9, Color.White, 51);
         }
 
         static HttpWebRequest Request(int bytes)
@@ -450,21 +450,21 @@ namespace MacDock
                     string line = DateTime.Now.ToString("d MMM HH:mm", CultureInfo.InvariantCulture) + "|" + mbps.ToString(mbps < 10 ? "0.0" : "0", CultureInfo.InvariantCulture) + "|" + ms.ToString("0", CultureInfo.InvariantCulture);
                     lock (history) { history.Insert(0, line); if (history.Count > 10) history.RemoveRange(10, history.Count - 10); WriteData("widget-speed.txt", history.ToArray()); }
                 }
-                catch (Exception e) { error = "Test failed. Check the connection."; Program.Log("speed test: " + e.Message); }
+                catch (Exception e) { error = Lang.T("Test failed. Check the connection."); Program.Log("speed test: " + e.Message); }
                 running = false;
             });
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Speed Test") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Speed Test")) };
             string[] last;
             lock (Past) last = Past.Count == 0 ? null : Past[0].Split('|');
-            if (running) l.Add(WidgetRow.Big(mbps.ToString("0.0") + " Mbps", ms > 0 ? "Latency " + ms.ToString("0") + " ms - downloading" : "Measuring latency..."));
-            else if (last != null) l.Add(WidgetRow.Big(last[1] + " Mbps", "Latency " + last[2] + " ms - " + last[0]));
-            else l.Add(WidgetRow.Line("Not tested yet", ""));
+            if (running) l.Add(WidgetRow.Big(mbps.ToString("0.0") + " Mbps", ms > 0 ? string.Format(Lang.T("Latency {0} ms - downloading"), ms.ToString("0")) : Lang.T("Measuring latency...")));
+            else if (last != null) l.Add(WidgetRow.Big(last[1] + " Mbps", string.Format(Lang.T("Latency {0} ms - {1}"), last[2], last[0])));
+            else l.Add(WidgetRow.Line(Lang.T("Not tested yet"), ""));
             if (error != null) l.Add(WidgetRow.Line(error, ""));
-            l.Add(Lit(WidgetRow.Buttons(B(running ? "Testing..." : "Start", Start)), running));
+            l.Add(Lit(WidgetRow.Buttons(B(running ? Lang.T("Testing...") : Lang.T("Start"), Start)), running));
             lock (Past) foreach (string line in Past.Skip(1).Take(running ? 0 : 6)) { string[] p = line.Split('|'); l.Add(WidgetRow.Line(p[0], p[1] + " Mbps, " + p[2] + " ms")); }
             return l;
         }
@@ -489,8 +489,8 @@ namespace MacDock
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int v, int size);
 
         public override string Id { get { return "layouts"; } }
-        public override string Name { get { return "Window Layouts"; } }
-        public override string Desc { get { return "Snap the front window to halves, thirds or quarters, and save the arrangement of your open windows."; } }
+        public override string Name { get { return Lang.T("Window Layouts"); } }
+        public override string Desc { get { return Lang.T("Snap the front window to halves, thirds or quarters, and save the arrangement of your open windows."); } }
         public override string Category { get { return "Utilities"; } }
 
         public override void DrawTile(Graphics g, int s)
@@ -585,7 +585,7 @@ namespace MacDock
             if (parts.Count == 0) return;
             Dialog(() =>
             {
-                string name = RenameBox.Show("My layout", "Save layout (" + parts.Count + " windows)");
+                string name = RenameBox.Show(Lang.T("My layout"), string.Format(Lang.T("Save layout ({0} windows)"), parts.Count));
                 if (name == null || name.Trim().Length == 0) return;
                 name = name.Trim().Replace("|", "");
                 string[] old = ReadData("widget-layouts.txt");
@@ -610,17 +610,17 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Snap the front window"), Snaps(0, 4), Snaps(4, 4), Snaps(8, 4) };
-            l.Add(WidgetRow.Title("Saved layouts"));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Snap the front window")), Snaps(0, 4), Snaps(4, 4), Snaps(8, 4) };
+            l.Add(WidgetRow.Title(Lang.T("Saved layouts")));
             foreach (string each in (ReadData("widget-layouts.txt") ?? new string[0]).Take(6))
             {
                 string line = each;
                 int n = line.Split('|').Length - 1;
-                var r = WidgetRow.Entry(null, Cut(Clean(line.Split('|')[0]), 22), n + " win", () => Apply(line));
-                r.Side = "Apply";
+                var r = WidgetRow.Entry(null, Cut(Clean(line.Split('|')[0]), 22), string.Format(Lang.T("{0} win"), n), () => Apply(line));
+                r.Side = Lang.T("Apply");
                 l.Add(r);
             }
-            l.Add(WidgetRow.Buttons(B("Save current windows", SaveLayout)));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Save current windows"), SaveLayout)));
             return l;
         }
     }
@@ -632,8 +632,8 @@ namespace MacDock
         [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LastInput i);
 
         public override string Id { get { return "eyebreak"; } }
-        public override string Name { get { return "Eye Break"; } }
-        public override string Desc { get { return "20-20-20 reminder: every 20 minutes the tile pulses and counts down 20 seconds. Look at something 20 feet away."; } }
+        public override string Name { get { return Lang.T("Eye Break"); } }
+        public override string Desc { get { return Lang.T("20-20-20 reminder: every 20 minutes the tile pulses and counts down 20 seconds. Look at something 20 feet away."); } }
         public override string Category { get { return "Productivity"; } }
 
         const int Pulsing = 8, Resting = 20;
@@ -684,23 +684,23 @@ namespace MacDock
                 using (var b = new SolidBrush(Color.White)) g.FillPath(b, eye);
             }
             Dot(g, Rgb(0x1FB184), 32, 28, 8); Dot(g, Rgb(0x0B5E45), 32, 28, 3.6f);
-            Label(g, InBreak ? Math.Min(Resting, Countdown) + " s" : paused ? "Paused" : next == DateTime.MinValue ? every + " min" : Minutes + " min", 8.5f, Color.White, 52);
+            Label(g, InBreak ? Math.Min(Resting, Countdown) + Lang.T(" s") : paused ? Lang.T("Paused") : next == DateTime.MinValue ? every + Lang.T(" min") : Minutes + Lang.T(" min"), 8.5f, Color.White, 52);
         }
 
         public override List<WidgetRow> Rows()
         {
             if (next == DateTime.MinValue) Reset();
-            var l = new List<WidgetRow> { WidgetRow.Title("Eye Break") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Eye Break")) };
             if (InBreak)
             {
-                l.Add(WidgetRow.Big(Math.Min(Resting, Countdown) + " s", "Look at something 20 feet away"));
-                l.Add(WidgetRow.Buttons(B("Skip", () => { Reset(); Widgets.Refresh(); })));
+                l.Add(WidgetRow.Big(Math.Min(Resting, Countdown) + Lang.T(" s"), Lang.T("Look at something 20 feet away")));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Skip"), () => { Reset(); Widgets.Refresh(); })));
                 return l;
             }
-            l.Add(WidgetRow.Line("Next break", paused ? "Paused" : "in " + Minutes + " min"));
-            l.Add(WidgetRow.Buttons(B(paused ? "Resume" : "Pause", () => { paused = !paused; if (!paused) Reset(); }),
-                B("Break now", () => { paused = false; breakFrom = DateTime.UtcNow; Widgets.Refresh(); })));
-            var r = WidgetRow.Buttons(new[] { 20, 30, 45 }.Select(m => B("Every " + m, () => { every = m; SetCfg.Set("widget-eyebreak-minutes", m.ToString(), false); Reset(); })).ToArray());
+            l.Add(WidgetRow.Line(Lang.T("Next break"), paused ? Lang.T("Paused") : string.Format(Lang.T("in {0} min"), Minutes)));
+            l.Add(WidgetRow.Buttons(B(paused ? Lang.T("Resume") : Lang.T("Pause"), () => { paused = !paused; if (!paused) Reset(); }),
+                B(Lang.T("Break now"), () => { paused = false; breakFrom = DateTime.UtcNow; Widgets.Refresh(); })));
+            var r = WidgetRow.Buttons(new[] { 20, 30, 45 }.Select(m => B(string.Format(Lang.T("Every {0}"), m), () => { every = m; SetCfg.Set("widget-eyebreak-minutes", m.ToString(), false); Reset(); })).ToArray());
             r.BtnOn = new List<bool> { every == 20, every == 30, every == 45 };
             l.Add(r);
             return l;

@@ -143,7 +143,7 @@ namespace MacDock
                 catch (Exception ex)
                 {
                     if (ex is IOException && attempt < 40) { System.Threading.Thread.Sleep(50); continue; }
-                    MacBox.Show("Could not save settings:\n" + ex.Message, "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MacBox.Show(string.Format(Lang.T("Could not save settings:\n{0}"), ex.Message), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             }
@@ -255,7 +255,7 @@ namespace MacDock
         public static void OpenTarget(string target)
         {
             try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-            catch (Exception ex) { MacBox.Show("Could not open " + target + "\n" + ex.Message, "MacDock"); }
+            catch (Exception ex) { MacBox.Show(string.Format(Lang.T("Could not open {0}\n{1}"), target, ex.Message), "MacDock"); }
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -403,7 +403,7 @@ namespace MacDock
                 Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--wait") { UseShellExecute = false });
                 Application.Exit();
             }
-            catch (Exception ex) { MacBox.Show("Could not restart MacDock:\n" + ex.Message, "MacDock"); }
+            catch (Exception ex) { MacBox.Show(string.Format(Lang.T("Could not restart MacDock:\n{0}"), ex.Message), "MacDock"); }
         }
     }
 
@@ -664,10 +664,10 @@ namespace MacDock
             if (Source != null)
             {
                 Font sf = Typography.Body();
-                int sw = SetText.MeasureText(g, "Source", sf, new Size(int.MaxValue, Height), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + 2;
+                int sw = SetText.MeasureText(g, Lang.T("Source"), sf, new Size(int.MaxValue, Height), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + 2;
                 int end = string.IsNullOrEmpty(Value) ? labelRight : labelRight - 6;
                 sourceAt = new Rectangle(end - sw - 14, 0, sw + 14, Height);
-                SetText.DrawText(g, "Source", sf, new Rectangle(sourceAt.X, 0, sw, Height), Color.FromArgb(10, 132, 255), f | TextFormatFlags.Right);
+                SetText.DrawText(g, Lang.T("Source"), sf, new Rectangle(sourceAt.X, 0, sw, Height), Color.FromArgb(10, 132, 255), f | TextFormatFlags.Right);
                 OutArrow(g, sourceAt.X + sw + 4, Height / 2f - 3.5f);
                 labelRight = sourceAt.X - 12;
             }
@@ -897,7 +897,7 @@ namespace MacDock
             Guid.Empty,                                       // balanced
             new Guid("ded574b5-45a0-4f42-8737-46345c09c238")  // best performance
         };
-        public static readonly string[] OverlayNames = { "Best power efficiency", "Balanced", "Best performance" };
+        public static readonly string[] OverlayNames = { Lang.T("Best power efficiency"), Lang.T("Balanced"), Lang.T("Best performance") };
 
         public static int PowerMode()
         {
@@ -1808,7 +1808,7 @@ namespace MacDock
                 Program.Log("ShowSettings failed: " + ex);
                 try { if (instance != null && !instance.IsDisposed) instance.Dispose(); } catch { }
                 instance = null;
-                try { MacBox.Show("MacDock Settings could not open: " + ex.Message + "\r\nDetails are in dock.log. The dock keeps running.", "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); } catch { }
+                try { MacBox.Show(string.Format(Lang.T("MacDock Settings could not open: {0}\r\nDetails are in dock.log. The dock keeps running."), ex.Message), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); } catch { }
             }
         }
 
@@ -1892,26 +1892,26 @@ namespace MacDock
         static readonly string[][] SystemPages =
         {
             // key, title, glyph, then label|uri pairs
-            new[] { "sys-network", "Network & Bluetooth", "", "Wi-Fi|ms-settings:network-wifi", "Ethernet|ms-settings:network-ethernet", "VPN|ms-settings:network-vpn", "Bluetooth & devices|ms-settings:bluetooth", "Printers & scanners|ms-settings:printers", "Mouse|ms-settings:mousetouchpad", "Touchpad|ms-settings:devices-touchpad", "Typing|ms-settings:typing" },
-            new[] { "sys-devices", "Devices", "", "Bluetooth & devices|ms-settings:bluetooth", "AutoPlay|ms-settings:autoplay" },
-            new[] { "sys-notif", "Notifications & Focus", "", "Notifications|ms-settings:notifications", "Focus|ms-settings:quiethours" },
-            new[] { "sys-display", "Display & Sound", "", "Display|ms-settings:display", "Night light|ms-settings:nightlight", "Sound|ms-settings:sound", "Multitasking|ms-settings:multitasking" },
-            new[] { "sys-personal", "Personalization", "", "Background|ms-settings:personalization-background", "Colors|ms-settings:colors", "Themes|ms-settings:themes", "Lock screen|ms-settings:lockscreen", "Taskbar|ms-settings:taskbar" },
-            new[] { "sys-access", "Accessibility", "", "Accessibility|ms-settings:easeofaccess" },
-            new[] { "sys-privacy", "Privacy & Security", "", "Privacy & security|ms-settings:privacy", "Windows Security|windowsdefender:", "Location|ms-settings:privacy-location", "Camera|ms-settings:privacy-webcam", "Microphone|ms-settings:privacy-microphone" },
-            new[] { "sys-power", "Power & Battery", "", "Battery|ms-settings:batterysaver", "Power & sleep|ms-settings:powersleep", "Storage|ms-settings:storagesense" },
-            new[] { "sys-system", "Storage & System", "", "Storage|ms-settings:storagesense", "Multitasking|ms-settings:multitasking", "About|ms-settings:about" },
-            new[] { "sys-input", "Keyboard, Mouse & Touchpad", "", "Typing|ms-settings:typing", "Mouse|ms-settings:mousetouchpad", "Touchpad|ms-settings:devices-touchpad" },
-            new[] { "sys-apps", "Apps", "", "Installed apps|ms-settings:appsfeatures", "Default apps|ms-settings:defaultapps", "Startup apps|ms-settings:startupapps" },
-            new[] { "sys-accounts", "Accounts", "", "Your info|ms-settings:yourinfo", "Sign-in options|ms-settings:signinoptions", "Email & accounts|ms-settings:emailandaccounts" },
-            new[] { "sys-time", "Time & Language", "", "Date & time|ms-settings:dateandtime", "Language & region|ms-settings:regionlanguage" },
-            new[] { "sys-update", "Windows Update", "", "Windows Update|ms-settings:windowsupdate", "Recovery|ms-settings:recovery" }
+            new[] { "sys-network", Lang.T("Network & Bluetooth"), "", "Wi-Fi|ms-settings:network-wifi", "Ethernet|ms-settings:network-ethernet", "VPN|ms-settings:network-vpn", "Bluetooth & devices|ms-settings:bluetooth", "Printers & scanners|ms-settings:printers", "Mouse|ms-settings:mousetouchpad", "Touchpad|ms-settings:devices-touchpad", "Typing|ms-settings:typing" },
+            new[] { "sys-devices", Lang.T("Devices"), "", "Bluetooth & devices|ms-settings:bluetooth", "AutoPlay|ms-settings:autoplay" },
+            new[] { "sys-notif", Lang.T("Notifications & Focus"), "", "Notifications|ms-settings:notifications", "Focus|ms-settings:quiethours" },
+            new[] { "sys-display", Lang.T("Display & Sound"), "", "Display|ms-settings:display", "Night light|ms-settings:nightlight", "Sound|ms-settings:sound", "Multitasking|ms-settings:multitasking" },
+            new[] { "sys-personal", Lang.T("Personalization"), "", "Background|ms-settings:personalization-background", "Colors|ms-settings:colors", "Themes|ms-settings:themes", "Lock screen|ms-settings:lockscreen", "Taskbar|ms-settings:taskbar" },
+            new[] { "sys-access", Lang.T("Accessibility"), "", "Accessibility|ms-settings:easeofaccess" },
+            new[] { "sys-privacy", Lang.T("Privacy & Security"), "", "Privacy & security|ms-settings:privacy", "Windows Security|windowsdefender:", "Location|ms-settings:privacy-location", "Camera|ms-settings:privacy-webcam", "Microphone|ms-settings:privacy-microphone" },
+            new[] { "sys-power", Lang.T("Power & Battery"), "", "Battery|ms-settings:batterysaver", "Power & sleep|ms-settings:powersleep", "Storage|ms-settings:storagesense" },
+            new[] { "sys-system", Lang.T("Storage & System"), "", "Storage|ms-settings:storagesense", "Multitasking|ms-settings:multitasking", "About|ms-settings:about" },
+            new[] { "sys-input", Lang.T("Keyboard, Mouse & Touchpad"), "", "Typing|ms-settings:typing", "Mouse|ms-settings:mousetouchpad", "Touchpad|ms-settings:devices-touchpad" },
+            new[] { "sys-apps", Lang.T("Apps"), "", "Installed apps|ms-settings:appsfeatures", "Default apps|ms-settings:defaultapps", "Startup apps|ms-settings:startupapps" },
+            new[] { "sys-accounts", Lang.T("Accounts"), "", "Your info|ms-settings:yourinfo", "Sign-in options|ms-settings:signinoptions", "Email & accounts|ms-settings:emailandaccounts" },
+            new[] { "sys-time", Lang.T("Time & Language"), "", "Date & time|ms-settings:dateandtime", "Language & region|ms-settings:regionlanguage" },
+            new[] { "sys-update", Lang.T("Windows Update"), "", "Windows Update|ms-settings:windowsupdate", "Recovery|ms-settings:recovery" }
         };
 
         public SettingsForm()
         {
             Program.Mark = "SET apply-theme"; SetUi.Apply(SetUi.WantDark()); Program.Mark = "SET form-props";
-            Text = "MacDock Settings";
+            Text = Lang.T("MacDock Settings");
             FormBorderStyle = FormBorderStyle.Sizable;
             MaximizeBox = true; MinimizeBox = true;
             try { Icon = DockForm.LogoIcon(); ShowIcon = true; } catch { }
@@ -1970,11 +1970,11 @@ namespace MacDock
             search.BackColor = SetUi.SearchFill;
             search.ForeColor = SetUi.Dim;
             Program.Mark = "SET search-font"; search.Font = Typography.Body(); Program.Mark = "SET search-done";
-            search.Text = "Search";
+            search.Text = Lang.T("Search");
             search.SetBounds(36, 0, searchHost.Width - 66, search.Height);
             search.Top = (searchHost.Height - search.Height) / 2 + 1;
             search.GotFocus += (s, e) => { if (searchPlaceholder) { search.Text = ""; search.ForeColor = SetUi.Text; searchPlaceholder = false; } };
-            search.LostFocus += (s, e) => { if (search.Text.Length == 0) FlushSearch(); if (search.Text.Length == 0) { searchPlaceholder = true; search.Text = "Search"; search.ForeColor = SetUi.Dim; } };
+            search.LostFocus += (s, e) => { if (search.Text.Length == 0) FlushSearch(); if (search.Text.Length == 0) { searchPlaceholder = true; search.Text = Lang.T("Search"); search.ForeColor = SetUi.Dim; } };
             // Results rebuild once typing pauses for a moment (a timer message waits behind queued keystrokes), not per key.
             searchTimer.Tick += (s, e) => FlushSearch();
             search.TextChanged += (s, e) => { if (!searchPlaceholder && !resettingSearch) { searchHost.Invalidate(); searchTimer.Stop(); searchTimer.Start(); } };
@@ -1982,7 +1982,7 @@ namespace MacDock
             searchHost.Controls.Add(search);
             SearchCaret.Attach(search);
             // The placeholder stays while the focused field is empty, as in System Settings.
-            searchHint = new Label { Text = "Search", AutoSize = false, Font = search.Font, ForeColor = SetUi.Dim, BackColor = SetUi.SearchFill, UseMnemonic = false, Visible = false, Cursor = Cursors.IBeam };
+            searchHint = new Label { Text = Lang.T("Search"), AutoSize = false, Font = search.Font, ForeColor = SetUi.Dim, BackColor = SetUi.SearchFill, UseMnemonic = false, Visible = false, Cursor = Cursors.IBeam };
             searchHint.MouseDown += (s, e) => search.Focus();
             searchHint.SetBounds(-2, -1, search.Width + 2, search.Height + 1); // a Label insets its text more than the field does
             search.Controls.Add(searchHint);
@@ -2016,38 +2016,38 @@ namespace MacDock
             side.All.Add(new SetSide.Item { Kind = 2, Name = ProfileName.Current(), Key = "Launcher settings", Glyph = Avatars.Initial() });
             Action<string> section = name => side.All.Add(new SetSide.Item { Kind = 3, Name = name });
             section("MacDock");
-            page("general", "General", "", Color.FromArgb(142, 142, 147));
-            page("appearance", "Appearance", "", Color.FromArgb(99, 99, 106));
-            page("icons", "Icons", "", Color.FromArgb(255, 149, 0));
-            section("Desktop & Dock");
-            page("dock", "Dock", "", Color.FromArgb(90, 90, 96));
-            page("windows", "Windows & Previews", "\uE737", Color.FromArgb(10, 132, 255));
-            page("launchpad", "Launchpad", "", Color.FromArgb(94, 92, 230));
-            page("widgets", "Widgets", "\uE8A1", Color.FromArgb(48, 209, 88));
-            section("Wallpaper & Screensaver");
-            page("wallpaper", "Wallpaper", "\uEB9F", Color.FromArgb(255, 95, 150));
-            page("screensaver", "Screensaver", "\uE7F4", Color.FromArgb(94, 92, 230));
-            section("Menu Bar & Island");
-            page("menubar", "Menu Bar", "", Color.FromArgb(120, 120, 128));
-            page("controlcenter", "Control Center", "\uE9E9", Color.FromArgb(120, 120, 128));
-            page("island", "Dynamic Island", "\uEA8F", Color.FromArgb(90, 90, 96));
-            page("island-nowplaying", "Now Playing", "", Color.FromArgb(255, 45, 85));
+            page("general", Lang.T("General"), "", Color.FromArgb(142, 142, 147));
+            page("appearance", Lang.T("Appearance"), "", Color.FromArgb(99, 99, 106));
+            page("icons", Lang.T("Icons"), "", Color.FromArgb(255, 149, 0));
+            section(Lang.T("Desktop & Dock"));
+            page("dock", Lang.T("Dock"), "", Color.FromArgb(90, 90, 96));
+            page("windows", Lang.T("Windows & Previews"), "\uE737", Color.FromArgb(10, 132, 255));
+            page("launchpad", Lang.T("Launchpad"), "", Color.FromArgb(94, 92, 230));
+            page("widgets", Lang.T("Widgets"), "\uE8A1", Color.FromArgb(48, 209, 88));
+            section(Lang.T("Wallpaper & Screensaver"));
+            page("wallpaper", Lang.T("Wallpaper"), "\uEB9F", Color.FromArgb(255, 95, 150));
+            page("screensaver", Lang.T("Screensaver"), "\uE7F4", Color.FromArgb(94, 92, 230));
+            section(Lang.T("Menu Bar & Island"));
+            page("menubar", Lang.T("Menu Bar"), "", Color.FromArgb(120, 120, 128));
+            page("controlcenter", Lang.T("Control Center"), "\uE9E9", Color.FromArgb(120, 120, 128));
+            page("island", Lang.T("Dynamic Island"), "\uEA8F", Color.FromArgb(90, 90, 96));
+            page("island-nowplaying", Lang.T("Now Playing"), "", Color.FromArgb(255, 45, 85));
             page("island-siri", "Siri","", Color.FromArgb(94, 92, 230));
-            page("phone", "Phone notifications", "E8EA", Color.FromArgb(48, 209, 88));
-            section("Tools");
-            page("capture", "Screenshots & Recording", "\uE722", Color.FromArgb(10, 132, 255));
-            page("dictation", "Dictation", "\uE720", Color.FromArgb(10, 132, 255));
-            page("shortcuts", "Shortcuts & Gestures", "\uE765", Color.FromArgb(99, 99, 106));
-            section("MacDock App");
-            page("advanced", "Advanced", "\uE90F", Color.FromArgb(142, 142, 147));
-            page("about", "About MacDock", "\uE946", Color.FromArgb(10, 132, 255));
+            page("phone", Lang.T("Phone notifications"), "E8EA", Color.FromArgb(48, 209, 88));
+            section(Lang.T("Tools"));
+            page("capture", Lang.T("Screenshots & Recording"), "\uE722", Color.FromArgb(10, 132, 255));
+            page("dictation", Lang.T("Dictation"), "\uE720", Color.FromArgb(10, 132, 255));
+            page("shortcuts", Lang.T("Shortcuts & Gestures"), "\uE765", Color.FromArgb(99, 99, 106));
+            section(Lang.T("MacDock App"));
+            page("advanced", Lang.T("Advanced"), "\uE90F", Color.FromArgb(142, 142, 147));
+            page("about", Lang.T("About MacDock"), "\uE946", Color.FromArgb(10, 132, 255));
             side.All.Add(new SetSide.Item { Kind = 1 });
-            side.All.Add(new SetSide.Item { Kind = 3, Name = "System" });
+            side.All.Add(new SetSide.Item { Kind = 3, Name = Lang.T("System") });
             Color[] colors = { Color.FromArgb(10, 132, 255), Color.FromArgb(10, 132, 255), Color.FromArgb(48, 209, 88), Color.FromArgb(0, 122, 255), Color.FromArgb(255, 69, 58), Color.FromArgb(142, 142, 147), Color.FromArgb(10, 132, 255), Color.FromArgb(142, 142, 147), Color.FromArgb(255, 159, 10), Color.FromArgb(142, 142, 147) };
             for (int i = 0; i < SystemPages.Length; i++)
-                page(SystemPages[i][0], SystemPages[i][1], SystemPages[i][2], colors[i % colors.Length]);
-            page("sys-files", "File Explorer", "", Color.FromArgb(10, 132, 255));
-            page("sys-about", "About This PC", "", Color.FromArgb(142, 142, 147));
+                page(SystemPages[i][0], Lang.T(SystemPages[i][1]), SystemPages[i][2], colors[i % colors.Length]);
+            page("sys-files", Lang.T("File Explorer"), "", Color.FromArgb(10, 132, 255));
+            page("sys-about", Lang.T("About This PC"), "", Color.FromArgb(142, 142, 147));
             side.Filter(null);
         }
 
@@ -2111,7 +2111,7 @@ namespace MacDock
         const double FadeMs = 100, PushMs = 200; // short, as in System Settings
         const float PushOld = 24; // how far the leaving page travels
 
-        string ShownTitle() { return current == "search" ? "Search results" : TitleOf(current); }
+        string ShownTitle() { return current == "search" ? Lang.T("Search results") : TitleOf(current); }
 
         bool Cover(Bitmap from)
         {
@@ -2174,25 +2174,25 @@ namespace MacDock
         static readonly string[][] SubPages =
         {
             // key, parent, title, row symbol
-            new[] { "island-widgets", "island", "Widgets", "\uE8A9" },
-            new[] { "island-alerts", "island", "Alerts", "\uE7E7" }, new[] { "island-popups", "island", "Pop-ups", "\uE8BD" },
-            new[] { "island-gestures", "island", "Gestures", "\uE7C9" },
-            new[] { "island-internet", "island", "Internet", "\uE774" }, new[] { "island-advanced", "island", "Advanced", "\uE72E" },
-            new[] { "menubar-clock", "menubar", "Clock and Account" }, new[] { "menubar-controls", "menubar", "Controls" }, new[] { "menubar-status", "menubar", "System Status" }, new[] { "menubar-tools", "menubar", "Tools" }, new[] { "menubar-apps", "menubar", "Apps" },
-            new[] { "menubar-readouts", "menubar", "System Readouts" }, new[] { "menubar-order", "menubar", "Item Order" },
-            new[] { "dictation-engine", "dictation", "Speech Engine", "\uE720" }, new[] { "dictation-advanced", "dictation", "Advanced", "\uE713" },
-            new[] { "tray", "menubar", "Tray Icons" }, new[] { "touchpad", "shortcuts", "Touchpad Gestures", "\uE962" },
-            new[] { "windows-apps", "windows", "MacDock Apps" }, new[] { "windows-quicklook", "windows", "Quick Look" }, new[] { "windows-stage", "windows", "Stage Manager" },
-            new[] { "windows-minimize", "windows", "Minimizing" }, new[] { "windows-previews", "windows", "Window Previews" },
-            new[] { "widgets-gallery", "widgets", "Choose Widgets" }, new[] { "widgets-data", "widgets", "Region and Internet Data" },
-            new[] { "capture-recording", "capture", "Screen Recording" },
-            new[] { "screensaver-standby", "screensaver", "StandBy" }, new[] { "screensaver-media", "screensaver", "Photos and Video" },
-            new[] { "sys-display-sound", "sys-display", "Sound Devices" },
-            new[] { "sys-network-wifi", "sys-network", "Wi-Fi Networks" }, new[] { "sys-network-bluetooth", "sys-network", "Bluetooth Devices" }, new[] { "sys-network-advanced", "sys-network", "Hotspot, VPN and IP" },
-            new[] { "sys-notif-apps", "sys-notif", "App Notifications" }, new[] { "sys-privacy-permissions", "sys-privacy", "App Permissions" },
-            new[] { "sys-apps-startup", "sys-apps", "Start with Windows" }, new[] { "sys-apps-installed", "sys-apps", "Installed Apps" },
-            new[] { "wallpaper-online", "wallpaper", "Online Gallery" }, new[] { "wallpaper-aerial", "wallpaper", "Aerial Videos" },
-            new[] { "wallpaper-credits", "wallpaper", "Credits" }, new[] { "wallpaper-auto", "wallpaper", "Auto Change" }, new[] { "wallpaper-location", "wallpaper", "Download Location" }
+            new[] { "island-widgets", "island", Lang.T("Widgets"), "\uE8A9" },
+            new[] { "island-alerts", "island", Lang.T("Alerts"), "\uE7E7" }, new[] { "island-popups", "island", Lang.T("Pop-ups"), "\uE8BD" },
+            new[] { "island-gestures", "island", Lang.T("Gestures"), "\uE7C9" },
+            new[] { "island-internet", "island", Lang.T("Internet"), "\uE774" }, new[] { "island-advanced", "island", Lang.T("Advanced"), "\uE72E" },
+            new[] { "menubar-clock", "menubar", Lang.T("Clock and Account") }, new[] { "menubar-controls", "menubar", Lang.T("Controls") }, new[] { "menubar-status", "menubar", Lang.T("System Status") }, new[] { "menubar-tools", "menubar", Lang.T("Tools") }, new[] { "menubar-apps", "menubar", Lang.T("Apps") },
+            new[] { "menubar-readouts", "menubar", Lang.T("System Readouts") }, new[] { "menubar-order", "menubar", Lang.T("Item Order") },
+            new[] { "dictation-engine", "dictation", Lang.T("Speech Engine"), "\uE720" }, new[] { "dictation-advanced", "dictation", Lang.T("Advanced"), "\uE713" },
+            new[] { "tray", "menubar", Lang.T("Tray Icons") }, new[] { "touchpad", "shortcuts", Lang.T("Touchpad Gestures"), "\uE962" },
+            new[] { "windows-apps", "windows", Lang.T("MacDock Apps") }, new[] { "windows-quicklook", "windows", Lang.T("Quick Look") }, new[] { "windows-stage", "windows", Lang.T("Stage Manager") },
+            new[] { "windows-minimize", "windows", Lang.T("Minimizing") }, new[] { "windows-previews", "windows", Lang.T("Window Previews") },
+            new[] { "widgets-gallery", "widgets", Lang.T("Choose Widgets") }, new[] { "widgets-data", "widgets", Lang.T("Region and Internet Data") },
+            new[] { "capture-recording", "capture", Lang.T("Screen Recording") },
+            new[] { "screensaver-standby", "screensaver", Lang.T("StandBy") }, new[] { "screensaver-media", "screensaver", Lang.T("Photos and Video") },
+            new[] { "sys-display-sound", "sys-display", Lang.T("Sound Devices") },
+            new[] { "sys-network-wifi", "sys-network", Lang.T("Wi-Fi Networks") }, new[] { "sys-network-bluetooth", "sys-network", Lang.T("Bluetooth Devices") }, new[] { "sys-network-advanced", "sys-network", Lang.T("Hotspot, VPN and IP") },
+            new[] { "sys-notif-apps", "sys-notif", Lang.T("App Notifications") }, new[] { "sys-privacy-permissions", "sys-privacy", Lang.T("App Permissions") },
+            new[] { "sys-apps-startup", "sys-apps", Lang.T("Start with Windows") }, new[] { "sys-apps-installed", "sys-apps", Lang.T("Installed Apps") },
+            new[] { "wallpaper-online", "wallpaper", Lang.T("Online Gallery") }, new[] { "wallpaper-aerial", "wallpaper", Lang.T("Aerial Videos") },
+            new[] { "wallpaper-credits", "wallpaper", Lang.T("Credits") }, new[] { "wallpaper-auto", "wallpaper", Lang.T("Auto Change") }, new[] { "wallpaper-location", "wallpaper", Lang.T("Download Location") }
         };
 
         static string ParentOf(string key)
@@ -2218,8 +2218,8 @@ namespace MacDock
 
         string TitleOf(string key)
         {
-            if (key == "profile") return "Profile";
-            foreach (string[] p in SubPages) if (p[0] == key) return p[2];
+            if (key == "profile") return Lang.T("Profile");
+            foreach (string[] p in SubPages) if (p[0] == key) return Lang.T(p[2]);
             foreach (var i in side.All) if (i.Kind == 0 && i.Key == key) return i.Name;
             return "";
         }
@@ -2812,7 +2812,7 @@ namespace MacDock
         void PadRow(SetCard card, string label, string key, int lo, int hi)
         {
             int cur; int.TryParse(SetCfg.Get(key), out cur); cur = Math.Max(lo, Math.Min(hi, cur));
-            Func<int, string> text = v => label + "  " + (v == 0 ? "Default" : (v > 0 ? "+" : "") + v + " px");
+            Func<int, string> text = v => label + "  " + (v == 0 ? Lang.T("Default") : (v > 0 ? "+" : "") + v + " px");
             SetRow row = null;
             row = SliderRow(card, text(cur), (cur - lo) / (double)(hi - lo), true, f =>
             {
@@ -2853,71 +2853,71 @@ namespace MacDock
                 Disposed += (s, e) => Displays.Changed -= rebuild;
             }
             List<DisplayInfo> screens = Displays.Shown();
-            if (screens.Count == 0) SliderRow(c, "Brightness", br < 0 ? 0.5 : br / 100.0, br >= 0, v => Brightness.SetLatest((int)Math.Round(v * 100)));
+            if (screens.Count == 0) SliderRow(c, Lang.T("Brightness"), br < 0 ? 0.5 : br / 100.0, br >= 0, v => Brightness.SetLatest((int)Math.Round(v * 100)));
             foreach (DisplayInfo d in screens)
             {
                 string id = d.Id;
                 int pct = d.Internal && br >= 0 ? br : d.Percent;
-                string label = (!Displays.PerDisplay && d.Supported) || (screens.Count == 1 && d.Internal) ? "Brightness" : Typography.Safe(d.Name) + (d.Supported ? "" : " (no DDC/CI)");
+                string label = (!Displays.PerDisplay && d.Supported) || (screens.Count == 1 && d.Internal) ? Lang.T("Brightness") : Typography.Safe(d.Name) + (d.Supported ? "" : Lang.T(" (no DDC/CI)"));
                 SliderRow(c, label, pct < 0 ? 0.5 : pct / 100.0, d.Supported, v => Displays.Set(id, (int)Math.Round(v * 100)));
             }
         }
 
         void DisplayControls()
         {
-            Head("Display");
+            Head(Lang.T("Display"));
             SetCard c = NewCard();
             int br = sBr;
             DisplaySliders(c, br);
             bool? night = sNight;
-            if (night.HasValue) ToggleAsync(c, "Night light", night, on => NightLight.Set(on), "Windows refused the Night light change.", null);
-            else Open(c, "Night light", "ms-settings:nightlight");
+            if (night.HasValue) ToggleAsync(c, Lang.T("Night light"), night, on => NightLight.Set(on), Lang.T("Windows refused the Night light change."), null);
+            else Open(c, Lang.T("Night light"), "ms-settings:nightlight");
             SetRow perRow = null, linkRow = null;
-            Toggle(c, "External monitor brightness", Displays.Enabled, v => { SetCfg.SetBool(Displays.EnabledKey, v); perRow.Greyed = linkRow.Greyed = !v; Displays.Refresh(); });
-            perRow = Toggle(c, "Show a slider per display", Displays.PerDisplay, v => { SetCfg.SetBool(Displays.PerDisplayKey, v); BeginInvoke((Action)(() => { if (current == "sys-display") BuildPage(current); })); });
-            linkRow = Toggle(c, "Link all displays", Displays.Linked, v => SetCfg.SetBool(Displays.LinkKey, v));
+            Toggle(c, Lang.T("External monitor brightness"), Displays.Enabled, v => { SetCfg.SetBool(Displays.EnabledKey, v); perRow.Greyed = linkRow.Greyed = !v; Displays.Refresh(); });
+            perRow = Toggle(c, Lang.T("Show a slider per display"), Displays.PerDisplay, v => { SetCfg.SetBool(Displays.PerDisplayKey, v); BeginInvoke((Action)(() => { if (current == "sys-display") BuildPage(current); })); });
+            linkRow = Toggle(c, Lang.T("Link all displays"), Displays.Linked, v => SetCfg.SetBool(Displays.LinkKey, v));
             perRow.Greyed = linkRow.Greyed = !Displays.Enabled;
-            Toggle(c, "Brightness pop-up", IslandCfg.BrightOn, v => SetCfg.SetBool("island-brightness", v));
-            Toggle(c, "Scroll to adjust brightness and volume", WheelLevels.On, v => SetCfg.SetBool("wheel-levels", v));
-            Toggle(c, "Reverse scroll direction on sliders", SetCfg.GetBool("wheel-levels-reverse", false), v => SetCfg.SetBool("wheel-levels-reverse", v));
-            if (br < 0 && !Displays.List().Exists(d => d.Supported)) Note("No adjustable display found; check DDC/CI on the monitor.");
+            Toggle(c, Lang.T("Brightness pop-up"), IslandCfg.BrightOn, v => SetCfg.SetBool("island-brightness", v));
+            Toggle(c, Lang.T("Scroll to adjust brightness and volume"), WheelLevels.On, v => SetCfg.SetBool("wheel-levels", v));
+            Toggle(c, Lang.T("Reverse scroll direction on sliders"), SetCfg.GetBool("wheel-levels-reverse", false), v => SetCfg.SetBool("wheel-levels-reverse", v));
+            if (br < 0 && !Displays.List().Exists(d => d.Supported)) Note(Lang.T("No adjustable display found; check DDC/CI on the monitor."));
 
-            Head("Sound");
+            Head(Lang.T("Sound"));
             c = NewCard();
             float vol = sVol;
             bool hasAudio = vol >= 0;
             SetToggle muteT = null;
-            SliderRow(c, "Output volume", hasAudio ? vol : 0, hasAudio, v =>
+            SliderRow(c, Lang.T("Output volume"), hasAudio ? vol : 0, hasAudio, v =>
             {
                 Audio.Volume = (float)v;
                 if (muteT != null && muteT.On) { Audio.Muted = false; muteT.On = false; }
             });
-            SetRow muteRow = Toggle(c, "Mute", hasAudio && sMuted, v => Audio.Muted = v);
+            SetRow muteRow = Toggle(c, Lang.T("Mute"), hasAudio && sMuted, v => Audio.Muted = v);
             muteT = (SetToggle)muteRow.Widget;
             muteT.Enabled = hasAudio;
-            if (!hasAudio) Note("No audio output device found.");
+            if (!hasAudio) Note(Lang.T("No audio output device found."));
         }
 
         void NetworkControls()
         {
-            Head("Wireless");
+            Head(Lang.T("Wireless"));
             SetCard c = NewCard();
             bool? wifi = sWifi, bt = sBt;
             Action refresh = () => { if (current == "sys-network") BuildPage("sys-network"); };
-            const string refused = " Windows refused the change. It may need administrator rights, or a policy or hardware switch is blocking it.";
-            ToggleAsync(c, "Wi-Fi", wifi, on => DeviceFeed.SetRadio("WiFi", on), "Couldn't change Wi-Fi." + refused, refresh);
-            ToggleAsync(c, "Bluetooth", bt, on => DeviceFeed.SetRadio("Bluetooth", on), "Couldn't change Bluetooth." + refused, refresh);
+            string refused = Lang.T(" Windows refused the change. It may need administrator rights, or a policy or hardware switch is blocking it.");
+            ToggleAsync(c, Lang.T("Wi-Fi"), wifi, on => DeviceFeed.SetRadio("WiFi", on), Lang.T("Couldn't change Wi-Fi.") + refused, refresh);
+            ToggleAsync(c, Lang.T("Bluetooth"), bt, on => DeviceFeed.SetRadio("Bluetooth", on), Lang.T("Couldn't change Bluetooth.") + refused, refresh);
             bool? air = wifi.HasValue || bt.HasValue ? (bool?)(wifi != true && bt != true) : null;
-            ToggleAsync(c, "Airplane mode", air, on =>
+            ToggleAsync(c, Lang.T("Airplane mode"), air, on =>
             {
                 bool ok = true;
                 if (wifi.HasValue) ok &= DeviceFeed.SetRadio("WiFi", !on);
                 if (bt.HasValue) ok &= DeviceFeed.SetRadio("Bluetooth", !on);
                 return ok;
-            }, "Couldn't change Airplane mode." + refused, refresh);
-            string missing = (wifi == null ? "No Wi-Fi radio found on this PC. " : "") + (bt == null ? "No Bluetooth radio found on this PC." : "");
+            }, Lang.T("Couldn't change Airplane mode.") + refused, refresh);
+            string missing = (wifi == null ? Lang.T("No Wi-Fi radio found on this PC. ") : "") + (bt == null ? Lang.T("No Bluetooth radio found on this PC.") : "");
             statusNote = Note(missing.Trim());
-            if (missing.Length == 0) Note("Turns Wi-Fi and Bluetooth off together.");
+            if (missing.Length == 0) Note(Lang.T("Turns Wi-Fi and Bluetooth off together."));
         }
 
         // Picker row; apply runs off the UI thread and returns false if Windows refused (the picker then reverts).
@@ -2955,9 +2955,9 @@ namespace MacDock
 
         static string TimeoutText(int m)
         {
-            if (m == 0) return "Never";
-            if (m < 60) return m == 1 ? "1 minute" : m + " minutes";
-            return m % 60 == 0 ? (m / 60 == 1 ? "1 hour" : m / 60 + " hours") : (m / 60) + " h " + (m % 60) + " min";
+            if (m == 0) return Lang.T("Never");
+            if (m < 60) return m == 1 ? Lang.T("1 minute") : string.Format(Lang.T("{0} minutes"), m);
+            return m % 60 == 0 ? (m / 60 == 1 ? Lang.T("1 hour") : string.Format(Lang.T("{0} hours"), m / 60)) : string.Format(Lang.T("{0} h {1} min"), m / 60, m % 60);
         }
 
         // Option list for a timeout picker; a value set elsewhere (say 7 minutes) is slotted in so it shows as selected.
@@ -2972,46 +2972,46 @@ namespace MacDock
         {
             List<int> values;
             string[] opts = TimeoutOptions(current, out values);
-            PickerRow(card, label, opts, current < 0 ? -1 : values.IndexOf(current), i => set(values[i]), "Windows refused the change to \"" + label + "\".");
+            PickerRow(card, label, opts, current < 0 ? -1 : values.IndexOf(current), i => set(values[i]), string.Format(Lang.T("Windows refused the change to \"{0}\"."), label));
         }
 
         void PowerControls()
         {
             SystemInfo.UpdateFast();
-            const string refused = " Windows refused the change, which may need administrator rights or be blocked by policy.";
-            Head("Battery");
+            string refused = Lang.T(" Windows refused the change, which may need administrator rights or be blocked by policy.");
+            Head(Lang.T("Battery"));
             SetCard c = NewCard();
             bool battery = SystemInfo.HasBattery;
             Action refresh = () => { if (current == "sys-power") BuildPage("sys-power"); };
-            if (!battery) Info(c, "Battery", "None detected (desktop PC)");
+            if (!battery) Info(c, Lang.T("Battery"), Lang.T("None detected (desktop PC)"));
             else
             {
-                string state = SystemInfo.Charging ? "Charging" : (SystemInfo.OnAc ? "Plugged in" : "On battery");
-                Info(c, "Battery level", SystemInfo.BatteryPercent + "%  -  " + state);
+                string state = SystemInfo.Charging ? Lang.T("Charging") : (SystemInfo.OnAc ? Lang.T("Plugged in") : Lang.T("On battery"));
+                Info(c, Lang.T("Battery level"), SystemInfo.BatteryPercent + "%  -  " + state);
                 if (!SystemInfo.OnAc && SystemInfo.BatterySecondsLeft > 0)
-                    Info(c, "Time remaining", (SystemInfo.BatterySecondsLeft / 3600) + " h " + (SystemInfo.BatterySecondsLeft % 3600 / 60) + " min");
-                Info(c, "Battery Saver now", SetSys.BatterySaverOn() ? "On" : "Off");
+                    Info(c, Lang.T("Time remaining"), string.Format(Lang.T("{0} h {1} min"), SystemInfo.BatterySecondsLeft / 3600, SystemInfo.BatterySecondsLeft % 3600 / 60));
+                Info(c, Lang.T("Battery Saver now"), SetSys.BatterySaverOn() ? Lang.T("On") : Lang.T("Off"));
                 int lvl = SetSys.BatterySaverLevel();
-                ToggleAsync(c, "Turn on Battery Saver automatically", lvl < 0 ? (bool?)null : lvl > 0, on => SetSys.SetBatterySaverLevel(on ? 20 : 0), "Couldn't change Battery Saver." + refused, refresh);
+                ToggleAsync(c, Lang.T("Turn on Battery Saver automatically"), lvl < 0 ? (bool?)null : lvl > 0, on => SetSys.SetBatterySaverLevel(on ? 20 : 0), Lang.T("Couldn't change Battery Saver.") + refused, refresh);
                 int[] levels = { 0, 10, 20, 30, 40, 50 };
                 int li = Array.IndexOf(levels, lvl);
-                string[] lo = levels.Select(l => l == 0 ? "Never" : l + "%").ToArray();
+                string[] lo = levels.Select(l => l == 0 ? Lang.T("Never") : l + "%").ToArray();
                 if (lvl >= 0 && li < 0) { lo = lo.Concat(new[] { lvl + "%" }).ToArray(); li = lo.Length - 1; }
-                PickerRow(c, "Turn on Battery Saver at", lo, lvl < 0 ? -1 : li, i => SetSys.SetBatterySaverLevel(i < levels.Length ? levels[i] : lvl), "Couldn't change the Battery Saver level." + refused);
-                if (lvl < 0) Note("Read-only: this PC hides the Battery Saver level.");
+                PickerRow(c, Lang.T("Turn on Battery Saver at"), lo, lvl < 0 ? -1 : li, i => SetSys.SetBatterySaverLevel(i < levels.Length ? levels[i] : lvl), Lang.T("Couldn't change the Battery Saver level.") + refused);
+                if (lvl < 0) Note(Lang.T("Read-only: this PC hides the Battery Saver level."));
             }
 
-            Head("Power mode");
+            Head(Lang.T("Power mode"));
             c = NewCard();
             int mode = SetSys.PowerMode();
-            PickerRow(c, "Power mode", SetSys.OverlayNames, mode, i => SetSys.SetPowerMode(i), "Couldn't change the power mode." + refused);
+            PickerRow(c, Lang.T("Power mode"), SetSys.OverlayNames.Select(o => Lang.T(o)).ToArray(), mode, i => SetSys.SetPowerMode(i), Lang.T("Couldn't change the power mode.") + refused);
 
-            Head("Screen and sleep");
+            Head(Lang.T("Screen and sleep"));
             c = NewCard();
-            TimeoutRow(c, battery ? "Turn screen off - on battery" : "Turn screen off", SetSys.ScreenOffMinutes(false), m => SetSys.SetScreenOff(false, m));
-            TimeoutRow(c, "Turn screen off - plugged in", SetSys.ScreenOffMinutes(true), m => SetSys.SetScreenOff(true, m));
-            TimeoutRow(c, battery ? "Sleep - on battery" : "Sleep", SetSys.SleepMinutes(false), m => SetSys.SetSleep(false, m));
-            TimeoutRow(c, "Sleep - plugged in", SetSys.SleepMinutes(true), m => SetSys.SetSleep(true, m));
+            TimeoutRow(c, battery ? Lang.T("Turn screen off - on battery") : Lang.T("Turn screen off"), SetSys.ScreenOffMinutes(false), m => SetSys.SetScreenOff(false, m));
+            TimeoutRow(c, Lang.T("Turn screen off - plugged in"), SetSys.ScreenOffMinutes(true), m => SetSys.SetScreenOff(true, m));
+            TimeoutRow(c, battery ? Lang.T("Sleep - on battery") : Lang.T("Sleep"), SetSys.SleepMinutes(false), m => SetSys.SetSleep(false, m));
+            TimeoutRow(c, Lang.T("Sleep - plugged in"), SetSys.SleepMinutes(true), m => SetSys.SetSleep(true, m));
             statusNote = Note("");
         }
 
@@ -3072,7 +3072,7 @@ namespace MacDock
 
         void RestartRow(SetCard card)
         {
-            Link(card, "Restart MacDock now", null, SetUi.RestartApp);
+            Link(card, Lang.T("Restart MacDock now"), null, SetUi.RestartApp);
         }
 
         // A row that records a key combo: click it, press the shortcut (Esc cancels). Saved as "@<cfgKey> = Win+Tab".
@@ -3090,20 +3090,20 @@ namespace MacDock
 
         static readonly string[][] HotkeySlots =
         {
-            new[] { "hotkey-spotlight", HotkeyHook.DefaultSpotlight, "Search (Spotlight)" },
-            new[] { "hotkey-launchpad", HotkeyHook.DefaultLaunchpad, "Launchpad" },
-            new[] { "hotkey-island-note", IslandForm.DefaultNoteKey, "Quick note" },
-            new[] { "hotkey-island-calc", IslandForm.DefaultCalcKey, "Calculator" },
+            new[] { "hotkey-spotlight", HotkeyHook.DefaultSpotlight, Lang.T("Search (Spotlight)") },
+            new[] { "hotkey-launchpad", HotkeyHook.DefaultLaunchpad, Lang.T("Launchpad") },
+            new[] { "hotkey-island-note", IslandForm.DefaultNoteKey, Lang.T("Quick note") },
+            new[] { "hotkey-island-calc", IslandForm.DefaultCalcKey, Lang.T("Calculator") },
             new[] { "hotkey-island-siri", IslandForm.DefaultSiriKey, "Siri" },
-            new[] { "hotkey-mission", HotkeyHook.DefaultMission, "Mission Control" },
-            new[] { "hotkey-shot-full", "None", "Capture full screen" },
-            new[] { "hotkey-shot-region", "None", "Capture selection" },
-            new[] { "hotkey-shot-window", "None", "Capture window" },
-            new[] { "hotkey-record", "None", "Start/stop recording" },
-            new[] { "hotkey-record-window", "None", "Record window" },
-            new[] { EmojiKeys.CfgKey, EmojiKeys.Default, "Emoji & Symbols" },
-            new[] { "hotkey-dictation", Dictation.ToggleKey, "Start/stop dictation" },
-            new[] { "hotkey-dictation-hold", "None", "Hold to talk" }
+            new[] { "hotkey-mission", HotkeyHook.DefaultMission, Lang.T("Mission Control") },
+            new[] { "hotkey-shot-full", "None", Lang.T("Capture full screen") },
+            new[] { "hotkey-shot-region", "None", Lang.T("Capture selection") },
+            new[] { "hotkey-shot-window", "None", Lang.T("Capture window") },
+            new[] { "hotkey-record", "None", Lang.T("Start/stop recording") },
+            new[] { "hotkey-record-window", "None", Lang.T("Record window") },
+            new[] { EmojiKeys.CfgKey, EmojiKeys.Default, Lang.T("Emoji & Symbols") },
+            new[] { "hotkey-dictation", Dictation.ToggleKey, Lang.T("Start/stop dictation") },
+            new[] { "hotkey-dictation-hold", "None", Lang.T("Hold to talk") }
         };
 
         // Combinations Windows itself uses; a capture shortcut on one is kept, with a warning.
@@ -3115,8 +3115,8 @@ namespace MacDock
             bool windows = WindowsKeys.Any(w => { int m, k; return HotkeyHook.TryParse(w, out m, out k) && m == mods && k == vk; });
             bool taken = CaptureKeys.Taken(cfgKey);
             if (!windows && !taken) return;
-            string why = taken ? text + " is already taken by Windows or another app, so it won't work here. Pick a different combination."
-                               : text + " is a Windows shortcut. MacDock may override it or never receive it.";
+            string why = taken ? string.Format(Lang.T("{0} is already taken by Windows or another app, so it won't work here. Pick a different combination."), text)
+                               : string.Format(Lang.T("{0} is a Windows shortcut. MacDock may override it or never receive it."), text);
             BeginInvoke((Action)(() => MacBox.Show(this, why, "MacDock")));
         }
 
@@ -3148,7 +3148,7 @@ namespace MacDock
             row.Click = () =>
             {
                 CancelCapture();
-                row.Value = "Press shortcut... (Esc cancels)";
+                row.Value = Lang.T("Press shortcut... (Esc cancels)");
                 row.Invalidate();
                 cancelCapture = () => { row.Value = show(); row.Invalidate(); };
                 captureTimer.Interval = 8000;
@@ -3161,14 +3161,14 @@ namespace MacDock
                     if (vk == 0x1B && mods == 0) { row.Value = show(); row.Invalidate(); return; }
                     string text = HotkeyHook.Format(mods, vk);
                     int m, k;
-                    if (!HotkeyHook.TryParse(text, out m, out k, inline)) { row.Value = show(); row.Invalidate(); MacBox.Show("Use at least one modifier key (Win, Ctrl, Alt or Shift) with the shortcut.", "MacDock"); return; }
+                    if (!HotkeyHook.TryParse(text, out m, out k, inline)) { row.Value = show(); row.Invalidate(); MacBox.Show(Lang.T("Use at least one modifier key (Win, Ctrl, Alt or Shift) with the shortcut."), "MacDock"); return; }
                     // Refuse a combo another shortcut already uses.
                     int dm, dk;
                     foreach (string fixedKey in new[] { "Ctrl+Alt+Shift+D", RecCfg.Hotkey && !record ? RecDefaultKey : "" })
                         if (HotkeyHook.TryParse(fixedKey, out dm, out dk) && dm == m && dk == k)
                         {
                             row.Value = show(); row.Invalidate();
-                            MacBox.Show(text + " is already used by " + (dk == 'D' ? "Dock keyboard focus" : "the recording shortcut") + ". Pick a different combination.", "MacDock");
+                            MacBox.Show(string.Format(Lang.T("{0} is already used by {1}. Pick a different combination."), text, dk == 'D' ? Lang.T("Dock keyboard focus") : Lang.T("the recording shortcut")), "MacDock");
                             return;
                         }
                     foreach (string[] other in HotkeySlots)
@@ -3178,7 +3178,7 @@ namespace MacDock
                         if (HotkeyHook.TryParse(SetCfg.Get(other[0]) ?? other[1], out om, out ok, true) && om == m && ok == k)
                         {
                             row.Value = show(); row.Invalidate();
-                            MacBox.Show(text + " is already used by " + other[2] + ". Pick a different combination.", "MacDock");
+                            MacBox.Show(string.Format(Lang.T("{0} is already used by {1}. Pick a different combination."), text, Lang.T(other[2])), "MacDock");
                             return;
                         }
                     }
@@ -3195,7 +3195,7 @@ namespace MacDock
                     CaptureWarning(cfgKey, text, m, k);
                 };
             };
-            if (!inline) Link(card, "Reset " + label + " shortcut", def, () => { CancelCapture(); SetCfg.Set(cfgKey, null, true); HotkeyHook.Reload(); CaptureKeys.Apply(); EmojiKeys.Apply(); BuildPage(current); });
+            if (!inline) Link(card, string.Format(Lang.T("Reset {0} shortcut"), label), def, () => { CancelCapture(); SetCfg.Set(cfgKey, null, true); HotkeyHook.Reload(); CaptureKeys.Apply(); EmojiKeys.Apply(); BuildPage(current); });
         }
 
         // ----- backup & restore -----
@@ -3217,16 +3217,16 @@ namespace MacDock
         {
             using (var d = new MacSaveDialog())
             {
-                d.Title = "Back up MacDock settings";
-                d.Filter = "Zip archive (*.zip)|*.zip";
+                d.Title = Lang.T("Back up MacDock settings");
+                d.Filter = Lang.T("Zip archive (*.zip)|*.zip");
                 d.FileName = "MacDock-backup-" + DateTime.Now.ToString("yyyyMMdd") + ".zip";
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     WriteBackup(d.FileName);
-                    MacBox.Show("Backup saved to\n" + d.FileName, "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MacBox.Show(string.Format(Lang.T("Backup saved to\n{0}"), d.FileName), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch (Exception ex) { MacBox.Show("Backup failed:\n" + ex.Message, "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { MacBox.Show(string.Format(Lang.T("Backup failed:\n{0}"), ex.Message), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
         }
 
@@ -3248,15 +3248,15 @@ namespace MacDock
             if (n < 0) { MacBox.Show(err, "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             IconChoice.Changed();
             BuildPage("icons");
-            MacBox.Show("Installed " + n + " icon(s). They show for apps whose name matches a file name.", "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MacBox.Show(string.Format(Lang.T("Installed {0} icon(s). They show for apps whose name matches a file name."), n), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         void DoRestore()
         {
             using (var d = new MacOpenDialog())
             {
-                d.Title = "Restore MacDock settings";
-                d.Filter = "Zip archive (*.zip)|*.zip";
+                d.Title = Lang.T("Restore MacDock settings");
+                d.Filter = Lang.T("Zip archive (*.zip)|*.zip");
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
@@ -3268,7 +3268,7 @@ namespace MacDock
                             string dest = SafeDestination(en.FullName);
                             if (dest != null) plan.Add(new KeyValuePair<ZipArchiveEntry, string>(en, dest));
                         }
-                        if (plan.Count == 0) { MacBox.Show("That zip has no MacDock settings (dock.txt, iconmap.txt or icons/).", "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                        if (plan.Count == 0) { MacBox.Show(Lang.T("That zip has no MacDock settings (dock.txt, iconmap.txt or icons/)."), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
 
                         string safety = Path.Combine(AppPaths.DataDir, "backups", "before-restore-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
                         Directory.CreateDirectory(Path.GetDirectoryName(safety));
@@ -3280,12 +3280,12 @@ namespace MacDock
                             item.Key.ExtractToFile(item.Value, true);
                         }
                         HotkeyHook.Reload();
-                        if (MacBox.Show("Restored " + plan.Count + " file(s). Your previous files were saved to\n" + safety + "\n\nRestart MacDock now to apply everything?", "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                        if (MacBox.Show(string.Format(Lang.T("Restored {0} file(s). Your previous files were saved to\n{1}\n\nRestart MacDock now to apply everything?"), plan.Count, safety), "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                             SetUi.RestartApp();
                         else ApplyTheme(SetUi.WantDark());
                     }
                 }
-                catch (Exception ex) { MacBox.Show("Restore failed:\n" + ex.Message, "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { MacBox.Show(string.Format(Lang.T("Restore failed:\n{0}"), ex.Message), "MacDock", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
         }
 
@@ -3323,7 +3323,7 @@ namespace MacDock
                         try { BeginInvoke((Action)(() => { if (current == key) BuildPage(key); })); } catch { }
                     });
                 }
-                if (flow.Count == 0) { Note("Loading…"); Relayout(); } // never an empty page while waiting
+                if (flow.Count == 0) { Note(Lang.T("Loading…")); Relayout(); } // never an empty page while waiting
                 AttachBody();
                 return;
             }
@@ -3349,39 +3349,43 @@ namespace MacDock
             switch (key)
             {
                 case "general":
-                    Head("Startup");
+                    Head(Lang.T("Startup"));
                     c = NewCard();
-                    Toggle(c, "Open MacDock at login", SetUi.GetAutostart(), SetUi.SetAutostart);
-                    Head("Performance");
+                    Toggle(c, Lang.T("Open MacDock at login"), SetUi.GetAutostart(), SetUi.SetAutostart);
+                    Head(Lang.T("Performance"));
                     c = NewCard();
-                    Toggle(c, "Use GPU rendering", SetCfg.GetBool("gpu-render", true), v => SetCfg.SetBool("gpu-render", v));
-                    PickerRow(c, "Graphics processor", GpuChoice.Options, GpuChoice.Index, GpuChoice.Set, "Could not save the graphics choice.");
-                    Note("Turn off if you see flicker; restart to change processor.");
-                    Head("Backup & Restore");
+                    Toggle(c, Lang.T("Use GPU rendering"), SetCfg.GetBool("gpu-render", true), v => SetCfg.SetBool("gpu-render", v));
+                    PickerRow(c, Lang.T("Graphics processor"), GpuChoice.Options.Select(o => Lang.T(o)).ToArray(), GpuChoice.Index, GpuChoice.Set, Lang.T("Could not save the graphics choice."));
+                    Note(Lang.T("Turn off if you see flicker; restart to change processor."));
+                    Head(Lang.T("Language"));
                     c = NewCard();
-                    Link(c, "Back up settings...", null, DoBackup);
-                    Link(c, "Restore from backup...", null, DoRestore);
-                    Note("A backup is a .zip of your Dock settings and icons.");
+                    PickerRow(c, Lang.T("Language"), new[] { Lang.T("System default"), "English", "简体中文" }, Lang.Index, Lang.Set, Lang.T("Could not save the language choice."));
+                    Note(Lang.T("Restart MacDock for a language change to take effect."));
+                    Head(Lang.T("Backup & Restore"));
+                    c = NewCard();
+                    Link(c, Lang.T("Back up settings..."), null, DoBackup);
+                    Link(c, Lang.T("Restore from backup..."), null, DoRestore);
+                    Note(Lang.T("A backup is a .zip of your Dock settings and icons."));
                     break;
 
                 case "advanced":
-                    Head("Files");
+                    Head(Lang.T("Files"));
                     c = NewCard();
-                    Link(c, "Configuration file", "dock.txt", () => Process.Start("notepad.exe", "\"" + AppPaths.Config + "\""));
-                    Link(c, "Open data folder", null, () => SetUi.OpenTarget(AppPaths.DataDir));
-                    Note("Settings, pins and icons are saved in MacDock's data folder.");
-                    Head("Stop or restart");
+                    Link(c, Lang.T("Configuration file"), "dock.txt", () => Process.Start("notepad.exe", "\"" + AppPaths.Config + "\""));
+                    Link(c, Lang.T("Open data folder"), null, () => SetUi.OpenTarget(AppPaths.DataDir));
+                    Note(Lang.T("Settings, pins and icons are saved in MacDock's data folder."));
+                    Head(Lang.T("Stop or restart"));
                     c = NewCard();
                     RestartRow(c);
-                    Link(c, "Force stop MacDock", null, () =>
+                    Link(c, Lang.T("Force stop MacDock"), null, () =>
                     {
-                        if (MacBox.Show("Stop MacDock completely?\n\nThe dock will close and will not come back on its own until you start MacDock yourself.", "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                        if (MacBox.Show(Lang.T("Stop MacDock completely?\n\nThe dock will close and will not come back on its own until you start MacDock yourself."), "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
                             SetUi.ForceStop();
                     });
                     break;
 
                 case "tray":
-                    Head("Tray icons shown in the menu bar");
+                    Head(Lang.T("Tray icons shown in the menu bar"));
                     c = NewCard();
                     {
                         var traySel = TrayIcons.Selected();
@@ -3389,78 +3393,78 @@ namespace MacDock
                         foreach (TrayItem ti in trayItems)
                         {
                             TrayItem t2 = ti;
-                            Toggle(c, t2.Title + (t2.Hidden ? "  (hidden)" : ""), traySel.Contains(t2.Key), v => { TrayIcons.SetSelected(t2.Key, v); });
+                            Toggle(c, t2.Title + (t2.Hidden ? Lang.T("  (hidden)") : ""), traySel.Contains(t2.Key), v => { TrayIcons.SetSelected(t2.Key, v); });
                         }
-                        if (trayItems.Count == 0) Note("No tray icons yet. Press Scan tray icons.");
-                        Link(c, "Scan tray icons (briefly opens the hidden-icons flyout)", null, () => TrayIcons.Scan(() => OnUi(() => BuildPage(current))));
+                        if (trayItems.Count == 0) Note(Lang.T("No tray icons yet. Press Scan tray icons."));
+                        Link(c, Lang.T("Scan tray icons (briefly opens the hidden-icons flyout)"), null, () => TrayIcons.Scan(() => OnUi(() => BuildPage(current))));
                     }
                     break;
 
                 case "profile":
                     Add(new SetAvatarHero { Tag = "grid" });
-                    Head("Name");
+                    Head(Lang.T("Name"));
                     c = NewCard();
                     bool resettingName = false; // a half-typed name must not come back when the page is rebuilt
-                    Field(c, "Display name", ProfileName.Current(), null, false, v => { if (!resettingName) { ProfileName.Set(v); BeginInvoke(new Action(() => { if (current == "profile") BuildPage(current); })); } });
-                    Link(c, "Reset to Windows name", Environment.UserName, () => { resettingName = true; ProfileName.Set(null); BuildPage(current); });
-                    Note("Shown by MacDock only; your Windows name is unchanged.");
-                    Head("Picture");
+                    Field(c, Lang.T("Display name"), ProfileName.Current(), null, false, v => { if (!resettingName) { ProfileName.Set(v); BeginInvoke(new Action(() => { if (current == "profile") BuildPage(current); })); } });
+                    Link(c, Lang.T("Reset to Windows name"), Environment.UserName, () => { resettingName = true; ProfileName.Set(null); BuildPage(current); });
+                    Note(Lang.T("Shown by MacDock only; your Windows name is unchanged."));
+                    Head(Lang.T("Picture"));
                     c = NewCard();
-                    Toggle(c, "Avatar pictures", Avatars.Enabled, v => { Avatars.SetEnabled(v); BeginInvoke(new Action(() => { if (current == "profile") BuildPage(current); })); });
-                    if (!Avatars.Enabled) { Note("Off: MacDock shows your Windows account picture."); break; }
-                    Head("Photo");
+                    Toggle(c, Lang.T("Avatar pictures"), Avatars.Enabled, v => { Avatars.SetEnabled(v); BeginInvoke(new Action(() => { if (current == "profile") BuildPage(current); })); });
+                    if (!Avatars.Enabled) { Note(Lang.T("Off: MacDock shows your Windows account picture.")); break; }
+                    Head(Lang.T("Photo"));
                     Add(new SetAvatarGrid(Avatars.PictureIds()) { Tag = "grid" });
                     c = NewCard();
-                    Link(c, "Choose photo...", null, () => { AvatarCrop.Choose(this); if (current == "profile") BuildPage(current); });
-                    Note("The first choice is your Windows account picture.");
-                    Head("Monogram");
+                    Link(c, Lang.T("Choose photo..."), null, () => { AvatarCrop.Choose(this); if (current == "profile") BuildPage(current); });
+                    Note(Lang.T("The first choice is your Windows account picture."));
+                    Head(Lang.T("Monogram"));
                     Add(new SetAvatarGrid(Avatars.MonogramIds()) { Tag = "grid" });
-                    Head("Illustrations");
+                    Head(Lang.T("Illustrations"));
                     Add(new SetAvatarGrid(Avatars.IllustrationIds()) { Tag = "grid" });
-                    Head("Memoji");
+                    Head(Lang.T("Memoji"));
                     c = NewCard();
-                    Link(c, "Create Memoji...", null, () => { MemojiMaker.Choose(this); if (current == "profile") BuildPage(current); });
+                    Link(c, Lang.T("Create Memoji..."), null, () => { MemojiMaker.Choose(this); if (current == "profile") BuildPage(current); });
                     Add(new SetAvatarGrid(Avatars.MemojiIds()) { Tag = "grid" });
-                    Note("Tapback Memojis, MIT License, © 2024 Wes Wimell.");
-                    Head("Faces");
+                    Note(Lang.T("Tapback Memojis, MIT License, © 2024 Wes Wimell."));
+                    Head(Lang.T("Faces"));
                     Add(new SetAvatarGrid(Avatars.FaceIds()) { Tag = "grid" });
-                    Head("Emoji");
+                    Head(Lang.T("Emoji"));
                     c = NewCard();
-                    Link(c, "Create Emoji...", null, () => { MemojiMaker.Choose(this, true); if (current == "profile") BuildPage(current); });
+                    Link(c, Lang.T("Create Emoji..."), null, () => { MemojiMaker.Choose(this, true); if (current == "profile") BuildPage(current); });
                     Add(new SetAvatarGrid(Avatars.EmojiIds()) { Tag = "grid" });
                     break;
 
                 case "appearance":
-                    Head("Theme");
+                    Head(Lang.T("Theme"));
                     c = NewCard();
                     string theme = SetUi.ThemeSetting();
-                    Toggle(c, "Match Windows appearance", theme == "system", v => { SetCfg.Set("theme", v ? "system" : (SetUi.Dark ? "dark" : "light"), false); ReapplyTheme(); });
-                    Toggle(c, "Dark mode", SetUi.Dark, v => { SetCfg.Set("theme", v ? "dark" : "light", false); DarkMode.Set(v); ReapplyTheme(); });
-                    Note("Dark mode also switches Windows apps.");
-                    Head("Icon and widget style");
+                    Toggle(c, Lang.T("Match Windows appearance"), theme == "system", v => { SetCfg.Set("theme", v ? "system" : (SetUi.Dark ? "dark" : "light"), false); ReapplyTheme(); });
+                    Toggle(c, Lang.T("Dark mode"), SetUi.Dark, v => { SetCfg.Set("theme", v ? "dark" : "light", false); DarkMode.Set(v); ReapplyTheme(); });
+                    Note(Lang.T("Dark mode also switches Windows apps."));
+                    Head(Lang.T("Icon and widget style"));
                     c = NewCard();
-                    PickerRow(c, "Widget style", Styles.WidgetNames, Styles.ClearWidgets ? 1 : 0, Styles.SetWidgetStyle, "Could not change the widget style.");
-                    PickerRow(c, "App icon style", Styles.IconNames, Styles.IconStyle, i => { bool ok = Styles.SetIconStyle(i); OnUi(() => BuildPage("appearance")); return ok; }, "Could not change the icon style.");
+                    PickerRow(c, Lang.T("Widget style"), Styles.WidgetNames.Select(o => o == "Clear" ? Lang.TC("glass:Clear", o) : Lang.T(o)).ToArray(), Styles.ClearWidgets ? 1 : 0, Styles.SetWidgetStyle, Lang.T("Could not change the widget style."));
+                    PickerRow(c, Lang.T("App icon style"), Styles.IconNames.Select(o => o == "Clear" ? Lang.TC("glass:Clear", o) : Lang.T(o)).ToArray(), Styles.IconStyle, i => { bool ok = Styles.SetIconStyle(i); OnUi(() => BuildPage("appearance")); return ok; }, Lang.T("Could not change the icon style."));
                     if (Styles.IconStyle == IconGlass.Tinted)
                     {
-                        PickerRow(c, "Tint colour", Styles.TintNames.Concat(new[] { "Custom" }).ToArray(), Styles.TintIndex < 0 ? Styles.TintNames.Length : Styles.TintIndex, i => i >= Styles.TintNames.Length || Styles.SetTint(i), "Could not change the tint.");
-                        Link(c, "Choose a custom colour...", null, () =>
+                        PickerRow(c, Lang.T("Tint colour"), Styles.TintNames.Select(o => Lang.T(o)).Concat(new[] { Lang.T("Custom") }).ToArray(), Styles.TintIndex < 0 ? Styles.TintNames.Length : Styles.TintIndex, i => i >= Styles.TintNames.Length || Styles.SetTint(i), Lang.T("Could not change the tint."));
+                        Link(c, Lang.T("Choose a custom colour..."), null, () =>
                         {
                             Color? picked = MacColorPicker.Pick(this, Styles.Tint);
                             if (picked != null) { Styles.SetTint(picked.Value); BuildPage("appearance"); }
                         });
                     }
-                    Note("Clear widgets need the Live blur style.");
+                    Note(Lang.T("Clear widgets need the Live blur style."));
                     FontControls();
-                    Head("Glass");
+                    Head(Lang.T("Glass"));
                     c = NewCard();
-                    PickerRow(c, "Blur style", BlurStyle.Options, BlurStyle.Index, BlurStyle.Set, "Could not save the blur style.");
-                    Toggle(c, "Glass rim", GlassRim.On, v => SetCfg.SetBool("glass-rim", v));
-                    Note("Live blur moves with what is behind; Custom glass is still.");
-                    Head("Motion");
+                    PickerRow(c, Lang.T("Blur style"), BlurStyle.Options.Select(o => Lang.T(o)).ToArray(), BlurStyle.Index, BlurStyle.Set, Lang.T("Could not save the blur style."));
+                    Toggle(c, Lang.T("Glass rim"), GlassRim.On, v => SetCfg.SetBool("glass-rim", v));
+                    Note(Lang.T("Live blur moves with what is behind; Custom glass is still."));
+                    Head(Lang.T("Motion"));
                     c = NewCard();
-                    Toggle(c, "Animate menus and panels", SetCfg.GetBool("cc-animation", true), v => SetCfg.SetBool("cc-animation", v));
-                    Note("Off: menus and panels use a plain fade.");
+                    Toggle(c, Lang.T("Animate menus and panels"), SetCfg.GetBool("cc-animation", true), v => SetCfg.SetBool("cc-animation", v));
+                    Note(Lang.T("Off: menus and panels use a plain fade."));
                     break;
 
                 case "wallpaper": WallpaperPage(); break;
@@ -3471,7 +3475,7 @@ namespace MacDock
                 case "wallpaper-location": WallpaperLocationPage(); break;
 
                 case "dock":
-                    Head("Size and magnification");
+                    Head(Lang.T("Size and magnification"));
                     {
                         var prev = new SetDockPreview();
                         prev.Tag = "card";
@@ -3482,171 +3486,171 @@ namespace MacDock
                         SetCard dc = NewCard();
                         SetSlider magSlider = null;
                         Action<int, double> push = (sz, mg) => { prev.DockSize = sz; prev.Magnify = mg; prev.Invalidate(); DockForm.Instance.ApplyDockSize(sz, mg); };
-                        SliderRow(dc, "Size", (DockForm.CurrentSize - DockForm.MinSize) / sizeSpan, true,
+                        SliderRow(dc, Lang.T("Size"), (DockForm.CurrentSize - DockForm.MinSize) / sizeSpan, true,
                             v => push((int)Math.Round(DockForm.MinSize + v * sizeSpan), DockForm.CurrentMagnify));
                         bool magOn = DockForm.CurrentMagnify > 1.0 + 0.001;
                         SetRow mt = null;
-                        mt = Toggle(dc, "Magnification", magOn, on =>
+                        mt = Toggle(dc, Lang.T("Magnification"), magOn, on =>
                         {
                             if (magSlider != null) magSlider.Enabled = on;
                             push(DockForm.CurrentSize, on ? lastMag : 1.0);
                         });
-                        SetRow mr = SliderRow(dc, "Magnification amount", Math.Max(0, (lastMag - magLo) / magSpan), magOn, v =>
+                        SetRow mr = SliderRow(dc, Lang.T("Magnification amount"), Math.Max(0, (lastMag - magLo) / magSpan), magOn, v =>
                         {
                             lastMag = magLo + v * magSpan;
                             push(DockForm.CurrentSize, lastMag);
                         });
                         magSlider = (SetSlider)mr.Widget;
-                        Note("The preview follows your pointer.");
+                        Note(Lang.T("The preview follows your pointer."));
                     }
-                    Head("Visibility");
+                    Head(Lang.T("Visibility"));
                     c = NewCard();
-                    Toggle(c, "Show Dock", SetCfg.GetBool("show-dock", true), v => { SetCfg.SetBool("show-dock", v); DockForm.Instance.ApplyDockMode(); });
-                    Toggle(c, "Auto-hide Dock", SetCfg.GetBool("auto-hide-dock", false), v => { SetCfg.SetBool("auto-hide-dock", v); DockForm.Instance.ApplyDockMode(); });
-                    Note("Auto-hide slides the dock away while an app is in front.");
-                    Head("Buttons and folders");
+                    Toggle(c, Lang.T("Show Dock"), SetCfg.GetBool("show-dock", true), v => { SetCfg.SetBool("show-dock", v); DockForm.Instance.ApplyDockMode(); });
+                    Toggle(c, Lang.T("Auto-hide Dock"), SetCfg.GetBool("auto-hide-dock", false), v => { SetCfg.SetBool("auto-hide-dock", v); DockForm.Instance.ApplyDockMode(); });
+                    Note(Lang.T("Auto-hide slides the dock away while an app is in front."));
+                    Head(Lang.T("Buttons and folders"));
                     c = NewCard();
-                    Toggle(c, "Show Launchpad button in Dock", DockForm.Instance.LaunchpadPinned, v => DockForm.Instance.SetLaunchpadButton(v));
-                    Toggle(c, "Show Start icon in Dock", SetCfg.GetBool("show-start-icon", true), v => DockForm.Instance.SetStartIcon(v));
-                    Toggle(c, "Open folder fans on click instead of hover", SetCfg.GetBool("fan-click", false), v => SetCfg.SetBool("fan-click", v));
-                    Toggle(c, "App folders (drag one app onto another)", SetCfg.GetBool("dock-folders", true), v => SetCfg.SetBool("dock-folders", v));
-                    Toggle(c, "Lock Dock Positions (icons can't be dragged)", DockForm.LockAll, v => SetCfg.SetBool("dock-lock-all", v));
-                    Head("Windows taskbar");
+                    Toggle(c, Lang.T("Show Launchpad button in Dock"), DockForm.Instance.LaunchpadPinned, v => DockForm.Instance.SetLaunchpadButton(v));
+                    Toggle(c, Lang.T("Show Start icon in Dock"), SetCfg.GetBool("show-start-icon", true), v => DockForm.Instance.SetStartIcon(v));
+                    Toggle(c, Lang.T("Open folder fans on click instead of hover"), SetCfg.GetBool("fan-click", false), v => SetCfg.SetBool("fan-click", v));
+                    Toggle(c, Lang.T("App folders (drag one app onto another)"), SetCfg.GetBool("dock-folders", true), v => SetCfg.SetBool("dock-folders", v));
+                    Toggle(c, Lang.T("Lock Dock Positions (icons can't be dragged)"), DockForm.LockAll, v => SetCfg.SetBool("dock-lock-all", v));
+                    Head(Lang.T("Windows taskbar"));
                     c = NewCard();
-                    Toggle(c, "Hide the Windows taskbar while MacDock runs", SetCfg.GetBool("hide-taskbar", true), v => SetCfg.SetBool("hide-taskbar", v));
-                    Note("The taskbar is restored when MacDock quits.");
-                    Head("Pinned items");
+                    Toggle(c, Lang.T("Hide the Windows taskbar while MacDock runs"), SetCfg.GetBool("hide-taskbar", true), v => SetCfg.SetBool("hide-taskbar", v));
+                    Note(Lang.T("The taskbar is restored when MacDock quits."));
+                    Head(Lang.T("Pinned items"));
                     c = NewCard();
-                    Link(c, "Add folder to Dock...", null, () => DockForm.Instance.PromptAddFolder());
-                    Link(c, "Add app or file to Dock...", null, () => DockForm.Instance.PromptAddApp());
-                    Link(c, "Add website to Dock...", null, () => DockForm.Instance.PromptAddWebsite());
-                    Link(c, "Edit Dock items...", "dock.txt", () => Process.Start("notepad.exe", "\"" + AppPaths.Config + "\""));
-                    Note("Drag an app onto the dock to pin it.");
+                    Link(c, Lang.T("Add folder to Dock..."), null, () => DockForm.Instance.PromptAddFolder());
+                    Link(c, Lang.T("Add app or file to Dock..."), null, () => DockForm.Instance.PromptAddApp());
+                    Link(c, Lang.T("Add website to Dock..."), null, () => DockForm.Instance.PromptAddWebsite());
+                    Link(c, Lang.T("Edit Dock items..."), "dock.txt", () => Process.Start("notepad.exe", "\"" + AppPaths.Config + "\""));
+                    Note(Lang.T("Drag an app onto the dock to pin it."));
                     break;
 
                 case "windows":
-                    Head("Apps and files");
+                    Head(Lang.T("Apps and files"));
                     SubPageCard("windows-apps", "windows-quicklook");
                     Head("Windows");
                     SubPageCard("windows-stage", "windows-minimize", "windows-previews");
                     break;
 
                 case "windows-apps":
-                    Head("MacDock apps");
+                    Head(Lang.T("MacDock apps"));
                     c = NewCard();
-                    Toggle(c, "Notes", NotesApp.Enabled, v => { SetCfg.SetBool("notes-app", v); AppDirectory.Forget(NotesApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
-                    Note("Open from Launchpad or search. Shared with widgets and the Island.");
+                    Toggle(c, Lang.T("Notes"), NotesApp.Enabled, v => { SetCfg.SetBool("notes-app", v); AppDirectory.Forget(NotesApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
+                    Note(Lang.T("Open from Launchpad or search. Shared with widgets and the Island."));
                     c = NewCard();
-                    Toggle(c, "Calculator", CalculatorApp.Enabled, v => { SetCfg.SetBool("calculator-app", v); AppDirectory.Forget(CalculatorApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
-                    Note("MacDock's own Calculator. It shares sums and history with the Calculator widget.");
+                    Toggle(c, Lang.T("Calculator"), CalculatorApp.Enabled, v => { SetCfg.SetBool("calculator-app", v); AppDirectory.Forget(CalculatorApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
+                    Note(Lang.T("MacDock's own Calculator. It shares sums and history with the Calculator widget."));
                     c = NewCard();
-                    Toggle(c, "Reminders", RemindersApp.Enabled, v => { SetCfg.SetBool("reminders-app", v); AppDirectory.Forget(RemindersApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
-                    Note("The same reminders and alerts as the Island and the Reminders widget.");
+                    Toggle(c, Lang.T("Reminders"), RemindersApp.Enabled, v => { SetCfg.SetBool("reminders-app", v); AppDirectory.Forget(RemindersApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
+                    Note(Lang.T("The same reminders and alerts as the Island and the Reminders widget."));
                     c = NewCard();
-                    Toggle(c, "Calendar", CalendarApp.Enabled, v => { SetCfg.SetBool("calendar-app", v); AppDirectory.Forget(CalendarApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
-                    Note("The same events as the Calendar widgets and the Island.");
+                    Toggle(c, Lang.T("Calendar"), CalendarApp.Enabled, v => { SetCfg.SetBool("calendar-app", v); AppDirectory.Forget(CalendarApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
+                    Note(Lang.T("The same events as the Calendar widgets and the Island."));
                     c = NewCard();
                     Toggle(c, "PC Manager", PCManagerApp.Enabled, v => { SetCfg.SetBool("pcmanager-app", v); AppDirectory.Forget(PCManagerApp.Target.Substring(ShellIcons.AppsFolderPrefix.Length)); });
-                    Note("Boost, cleanup, startup apps and security. It asks before deleting anything.");
+                    Note(Lang.T("Boost, cleanup, startup apps and security. It asks before deleting anything."));
                     c = NewCard();
-                    Toggle(c, "Quiet MacDock during Game Boost", SetCfg.GetBool("pcmanager-game-quiet", false), v => { SetCfg.SetBool("pcmanager-game-quiet", v); PcGame.Apply(); });
-                    Toggle(c, "Do Not Disturb during Game Boost", SetCfg.GetBool("pcmanager-game-dnd", false), v => SetCfg.SetBool("pcmanager-game-dnd", v));
-                    Note("Pauses animations, widgets and banners. All come back when the boost stops.");
+                    Toggle(c, Lang.T("Quiet MacDock during Game Boost"), SetCfg.GetBool("pcmanager-game-quiet", false), v => { SetCfg.SetBool("pcmanager-game-quiet", v); PcGame.Apply(); });
+                    Toggle(c, Lang.T("Do Not Disturb during Game Boost"), SetCfg.GetBool("pcmanager-game-dnd", false), v => SetCfg.SetBool("pcmanager-game-dnd", v));
+                    Note(Lang.T("Pauses animations, widgets and banners. All come back when the boost stops."));
                     break;
 
                 case "windows-quicklook":
-                    Head("Quick Look");
+                    Head(Lang.T("Quick Look"));
                     c = NewCard();
-                    Toggle(c, "Preview files with Space", QuickLook.Enabled, v => SetCfg.SetBool("quicklook", v));
-                    Toggle(c, "Share, markup and info tools", QuickLookWindow.Tools, v => SetCfg.SetBool("quicklook-tools", v));
-                    Note("Select a file in Explorer or on the desktop and press Space. Space or Esc closes it.");
+                    Toggle(c, Lang.T("Preview files with Space"), QuickLook.Enabled, v => SetCfg.SetBool("quicklook", v));
+                    Toggle(c, Lang.T("Share, markup and info tools"), QuickLookWindow.Tools, v => SetCfg.SetBool("quicklook-tools", v));
+                    Note(Lang.T("Select a file in Explorer or on the desktop and press Space. Space or Esc closes it."));
                     break;
 
                 case "windows-stage":
-                    Head("Stage Manager");
+                    Head(Lang.T("Stage Manager"));
                     c = NewCard();
-                    Toggle(c, "Stage Manager", StageManager.On, v => StageManager.Set(v));
-                    Toggle(c, "Show recent apps on the left", StageManager.ShowRecents, v => SetCfg.SetBool("stage-recents", v));
-                    Toggle(c, "Show desktop items", StageManager.DesktopItems, v => { SetCfg.SetBool("stage-desktop-items", v); StageManager.Reapply(); });
-                    PickerRow(c, "Show windows from an application", new[] { "All at once", "One at a time" }, StageManager.OneAtATime ? 1 : 0, i => { SetCfg.Set("stage-windows", i == 1 ? "one" : "all", false); StageManager.Reapply(); return true; }, "Couldn't change how windows are shown.");
-                    Note("Other apps wait as cards on the left; click to switch.");
+                    Toggle(c, Lang.T("Stage Manager"), StageManager.On, v => StageManager.Set(v));
+                    Toggle(c, Lang.T("Show recent apps on the left"), StageManager.ShowRecents, v => SetCfg.SetBool("stage-recents", v));
+                    Toggle(c, Lang.T("Show desktop items"), StageManager.DesktopItems, v => { SetCfg.SetBool("stage-desktop-items", v); StageManager.Reapply(); });
+                    PickerRow(c, Lang.T("Show windows from an application"), new[] { Lang.T("All at once"), Lang.T("One at a time") }, StageManager.OneAtATime ? 1 : 0, i => { SetCfg.Set("stage-windows", i == 1 ? "one" : "all", false); StageManager.Reapply(); return true; }, Lang.T("Couldn't change how windows are shown."));
+                    Note(Lang.T("Other apps wait as cards on the left; click to switch."));
                     break;
 
                 case "windows-minimize":
-                    Head("Minimizing");
+                    Head(Lang.T("Minimizing"));
                     c = NewCard();
-                    Toggle(c, "Genie effect", SetCfg.GetBool("genie", true), v => SetCfg.SetBool("genie", v));
-                    { string[] gfx = { "genie", "scale", "fade" }; int gi = Array.IndexOf(gfx, SetCfg.Get("genie-style") ?? "genie"); PickerRow(c, "Minimize effect", new[] { "Genie", "Scale", "Fade" }, gi < 0 ? 0 : gi, i => { SetCfg.Set("genie-style", gfx[i], false); Program.Log("SET minimize effect " + gfx[i]); if (!SetCfg.GetBool("genie", true)) { SetCfg.SetBool("genie", true); OnUi(() => BuildPage(current)); } return SetCfg.Get("genie-style") == gfx[i]; }, "Couldn't change the minimize effect."); } // choosing an effect switches effects on
-                    { string[] gsp = { "slow", "normal", "fast", "veryfast" }; int si = Array.IndexOf(gsp, SetCfg.Get("genie-speed") ?? "normal"); PickerRow(c, "Effect speed", new[] { "Slow", "Normal", "Fast", "Very fast" }, si < 0 ? 1 : si, i => { SetCfg.Set("genie-speed", gsp[i], false); Program.Log("SET minimize speed " + gsp[i]); return (SetCfg.Get("genie-speed") ?? "") == gsp[i]; }, "Couldn't change the effect speed."); } // read again at every effect
-                    Link(c, "Preview effect", null, () =>
+                    Toggle(c, Lang.T("Genie effect"), SetCfg.GetBool("genie", true), v => SetCfg.SetBool("genie", v));
+                    { string[] gfx = { "genie", "scale", "fade" }; int gi = Array.IndexOf(gfx, SetCfg.Get("genie-style") ?? "genie"); PickerRow(c, Lang.T("Minimize effect"), new[] { Lang.T("Genie"), Lang.T("Scale"), Lang.T("Fade") }, gi < 0 ? 0 : gi, i => { SetCfg.Set("genie-style", gfx[i], false); Program.Log("SET minimize effect " + gfx[i]); if (!SetCfg.GetBool("genie", true)) { SetCfg.SetBool("genie", true); OnUi(() => BuildPage(current)); } return SetCfg.Get("genie-style") == gfx[i]; }, Lang.T("Couldn't change the minimize effect.")); } // choosing an effect switches effects on
+                    { string[] gsp = { "slow", "normal", "fast", "veryfast" }; int si = Array.IndexOf(gsp, SetCfg.Get("genie-speed") ?? "normal"); PickerRow(c, Lang.T("Effect speed"), new[] { Lang.T("Slow"), Lang.T("Normal"), Lang.T("Fast"), Lang.T("Very fast") }, si < 0 ? 1 : si, i => { SetCfg.Set("genie-speed", gsp[i], false); Program.Log("SET minimize speed " + gsp[i]); return (SetCfg.Get("genie-speed") ?? "") == gsp[i]; }, Lang.T("Couldn't change the effect speed.")); } // read again at every effect
+                    Link(c, Lang.T("Preview effect"), null, () =>
                     {
-                        if (!SetCfg.GetBool("genie", true)) { SetStatus("Turn on Genie effect to preview it."); return; }
+                        if (!SetCfg.GetBool("genie", true)) { SetStatus(Lang.T("Turn on Genie effect to preview it.")); return; }
                         DockForm.Instance.BeginInvoke(new Action(() => { try { Genie.Preview(); } catch (Exception ex) { Program.Log(ex); } }));
                     });
-                    Toggle(c, "Minimize windows into the Dock (as thumbnails)", MinimizedDock.On, v => { SetCfg.SetBool("minimize-to-dock", v); DockForm.Instance.RebuildSoon(); });
+                    Toggle(c, Lang.T("Minimize windows into the Dock (as thumbnails)"), MinimizedDock.On, v => { SetCfg.SetBool("minimize-to-dock", v); DockForm.Instance.RebuildSoon(); });
                     break;
 
                 case "windows-previews":
-                    Head("Window previews");
+                    Head(Lang.T("Window previews"));
                     c = NewCard();
                     {
                         SetRow when = null, multi = null;
-                        Toggle(c, "Show window previews", SetCfg.GetBool("window-previews", true), v => { SetCfg.SetBool("window-previews", v); if (when != null) when.Widget.Enabled = v; if (multi != null) multi.Widget.Enabled = v; });
+                        Toggle(c, Lang.T("Show window previews"), SetCfg.GetBool("window-previews", true), v => { SetCfg.SetBool("window-previews", v); if (when != null) when.Widget.Enabled = v; if (multi != null) multi.Widget.Enabled = v; });
                         string[] wtv = { "hover", "click" };
-                        when = PickerRow(c, "Show previews", new[] { "On hover", "On click" }, SetCfg.Get("window-preview-trigger") == "click" ? 1 : 0, i => { SetCfg.Set("window-preview-trigger", wtv[i], false); return true; }, "Couldn't change when previews appear.");
+                        when = PickerRow(c, Lang.T("Show previews"), new[] { Lang.T("On hover"), Lang.T("On click") }, SetCfg.Get("window-preview-trigger") == "click" ? 1 : 0, i => { SetCfg.Set("window-preview-trigger", wtv[i], false); return true; }, Lang.T("Couldn't change when previews appear."));
                         when.Widget.Enabled = SetCfg.GetBool("window-previews", true);
-                        multi = Toggle(c, "Only show previews for apps with multiple windows", SetCfg.GetBool("preview-multi-only", true), v => SetCfg.SetBool("preview-multi-only", v));
+                        multi = Toggle(c, Lang.T("Only show previews for apps with multiple windows"), SetCfg.GetBool("preview-multi-only", true), v => SetCfg.SetBool("preview-multi-only", v));
                         multi.Widget.Enabled = SetCfg.GetBool("window-previews", true);
                     }
-                    Note("Previews show an app's open windows from its Dock icon.");
+                    Note(Lang.T("Previews show an app's open windows from its Dock icon."));
                     break;
 
                 case "menubar":
-                    Head("Status bar");
+                    Head(Lang.T("Status bar"));
                     c = NewCard();
                     {
                         SetRow auto = null;
-                        Toggle(c, "Show status bar", SetCfg.GetBool("bar-show", true), v => { SetCfg.SetBool("bar-show", v); auto.Widget.Enabled = v; TopBar.VisibilityNow(); });
-                        auto = Toggle(c, "Automatically hide the status bar", SetCfg.GetBool("bar-autohide", false), v => { SetCfg.SetBool("bar-autohide", v); TopBar.VisibilityNow(); });
+                        Toggle(c, Lang.T("Show status bar"), SetCfg.GetBool("bar-show", true), v => { SetCfg.SetBool("bar-show", v); auto.Widget.Enabled = v; TopBar.VisibilityNow(); });
+                        auto = Toggle(c, Lang.T("Automatically hide the status bar"), SetCfg.GetBool("bar-autohide", false), v => { SetCfg.SetBool("bar-autohide", v); TopBar.VisibilityNow(); });
                         auto.Widget.Enabled = SetCfg.GetBool("bar-show", true);
                     }
-                    Note("With auto-hide, point at the top edge to show the bar.");
+                    Note(Lang.T("With auto-hide, point at the top edge to show the bar."));
                     StatusIconsCard();
-                    Head("Date and time");
+                    Head(Lang.T("Date and time"));
                     c = NewCard();
-                    PickerRow(c, "Clicking the date opens", new[] { "MacDock calendar", "Windows calendar" }, TopBar.ClockOpensWindows ? 1 : 0, i => { SetCfg.SetBool("bar-clock-windows", i == 1); return true; }, "Couldn't change what the date and time opens.");
+                    PickerRow(c, Lang.T("Clicking the date opens"), new[] { Lang.T("MacDock calendar"), Lang.T("Windows calendar") }, TopBar.ClockOpensWindows ? 1 : 0, i => { SetCfg.SetBool("bar-clock-windows", i == 1); return true; }, Lang.T("Couldn't change what the date and time opens."));
                     string[] timeKeys = { "clock", "calendar", "both" };
-                    PickerRow(c, "Clicking the time opens", new[] { "Clock", "Same as the date", "Clock and calendar" }, Math.Max(0, Array.IndexOf(timeKeys, ClockCities.TimeOpens)), i => { SetCfg.Set("bar-time-opens", timeKeys[i], false); return true; }, "Couldn't change what the time opens.");
-                    Head("Readouts and order");
+                    PickerRow(c, Lang.T("Clicking the time opens"), new[] { Lang.T("Clock"), Lang.T("Same as the date"), Lang.T("Clock and calendar") }, Math.Max(0, Array.IndexOf(timeKeys, ClockCities.TimeOpens)), i => { SetCfg.Set("bar-time-opens", timeKeys[i], false); return true; }, Lang.T("Couldn't change what the time opens."));
+                    Head(Lang.T("Readouts and order"));
                     SubPageCard("menubar-readouts", "menubar-order");
 
-                    Head("Display and spacing");
+                    Head(Lang.T("Display and spacing"));
                     c = NewCard();
                         { int[] tr = { 0, 2, 4, 6, 8, 10 }; int tc; int.TryParse(SetCfg.Get("bar-reserve-trim"), out tc); int ti = Array.IndexOf(tr, tc); if (ti < 0) ti = 0;
-                          PickerRow(c, "Space reserved under the menu bar", tr.Select(v => v == 0 ? "Full bar height" : "Bar height minus " + v + " px").ToArray(), ti, i => { SetCfg.Set("bar-reserve-trim", tr[i].ToString(), false); TopBar.ReserveNow(); return true; }, "Couldn't change the reserved space."); }
+                          PickerRow(c, Lang.T("Space reserved under the menu bar"), tr.Select(v => v == 0 ? Lang.T("Full bar height") : string.Format(Lang.T("Bar height minus {0} px"), v)).ToArray(), ti, i => { SetCfg.Set("bar-reserve-trim", tr[i].ToString(), false); TopBar.ReserveNow(); return true; }, Lang.T("Couldn't change the reserved space.")); }
                         { var scr = Screen.AllScreens; string cm = SetCfg.Get("bar-monitor"); int mi = 0;
                           for (int k = 0; k < scr.Length; k++) if (string.Equals(scr[k].DeviceName, cm, StringComparison.OrdinalIgnoreCase)) mi = k + 1;
-                          var mo = new List<string> { "Main display" };
-                          for (int k = 0; k < scr.Length; k++) mo.Add("Display " + (k + 1) + " (" + scr[k].Bounds.Width + "x" + scr[k].Bounds.Height + ")" + (scr[k].Primary ? " - main" : ""));
-                          PickerRow(c, "Menu bar and island display", mo.ToArray(), mi, i => { SetCfg.Set("bar-monitor", i == 0 ? "" : scr[i - 1].DeviceName, false); return true; }, "Couldn't change the display."); }
+                          var mo = new List<string> { Lang.T("Main display") };
+                          for (int k = 0; k < scr.Length; k++) mo.Add(string.Format(Lang.T("Display {0} ({1}x{2}){3}"), k + 1, scr[k].Bounds.Width, scr[k].Bounds.Height, scr[k].Primary ? Lang.T(" - main") : ""));
+                          PickerRow(c, Lang.T("Menu bar and island display"), mo.ToArray(), mi, i => { SetCfg.Set("bar-monitor", i == 0 ? "" : scr[i - 1].DeviceName, false); return true; }, Lang.T("Couldn't change the display.")); }
                         { int[] sp = { 0, 2, 4, 6, 8, 10, 14, 18, 24 }; int cur; int.TryParse(SetCfg.Get("bar-spacing"), out cur); int si = Array.IndexOf(sp, cur); if (si < 0) si = 0;
-                          PickerRow(c, "Extra spacing between items", sp.Select(v => v == 0 ? "None" : v + " px").ToArray(), si, i => { SetCfg.Set("bar-spacing", sp[i].ToString(), false); return true; }, "Couldn't change the spacing."); }
-                    Note("Extra spacing adds room after every item.");
+                          PickerRow(c, Lang.T("Extra spacing between items"), sp.Select(v => v == 0 ? Lang.T("None") : v + " px").ToArray(), si, i => { SetCfg.Set("bar-spacing", sp[i].ToString(), false); return true; }, Lang.T("Couldn't change the spacing.")); }
+                    Note(Lang.T("Extra spacing adds room after every item."));
 
-                    Head("Padding");
+                    Head(Lang.T("Padding"));
                     c = NewCard();
-                    PadRow(c, "Horizontal padding", "bar-pad-x", TopBar.MinPadX, TopBar.MaxPadX);
-                    PadRow(c, "Vertical padding", "bar-pad-y", TopBar.MinPadY, TopBar.MaxPadY);
-                    Link(c, "Reset padding", null, () => { SetCfg.Set("bar-pad-x", "0", false); SetCfg.Set("bar-pad-y", "0", false); TopBar.PadNow(); BuildPage(current); });
+                    PadRow(c, Lang.T("Horizontal padding"), "bar-pad-x", TopBar.MinPadX, TopBar.MaxPadX);
+                    PadRow(c, Lang.T("Vertical padding"), "bar-pad-y", TopBar.MinPadY, TopBar.MaxPadY);
+                    Link(c, Lang.T("Reset padding"), null, () => { SetCfg.Set("bar-pad-x", "0", false); SetCfg.Set("bar-pad-y", "0", false); TopBar.PadNow(); BuildPage(current); });
 
-                    Head("Windows tray icons");
+                    Head(Lang.T("Windows tray icons"));
                     c = NewCard();
-                    Toggle(c, "Show tray icons in the menu bar", TrayIcons.BarOn, v => { TrayIcons.BarOn = v; });
-                    Toggle(c, "Show the tray arrow", TrayIcons.Arrow, v => { TrayIcons.Arrow = v; });
-                    Toggle(c, "Fold tray icons into a small handle", TrayIcons.Collapsible, v => { TrayIcons.Collapsible = v; });
-                    Toggle(c, "Keep them folded", TrayIcons.Collapsed, v => { TrayIcons.Collapsed = v; });
-                    Link(c, "Choose tray icons", TrayIcons.Selected().Count + " shown", () => GoTo("tray", true));
-                    Note("Click an icon to use it; scanning briefly opens the tray.");
+                    Toggle(c, Lang.T("Show tray icons in the menu bar"), TrayIcons.BarOn, v => { TrayIcons.BarOn = v; });
+                    Toggle(c, Lang.T("Show the tray arrow"), TrayIcons.Arrow, v => { TrayIcons.Arrow = v; });
+                    Toggle(c, Lang.T("Fold tray icons into a small handle"), TrayIcons.Collapsible, v => { TrayIcons.Collapsible = v; });
+                    Toggle(c, Lang.T("Keep them folded"), TrayIcons.Collapsed, v => { TrayIcons.Collapsed = v; });
+                    Link(c, Lang.T("Choose tray icons"), string.Format(Lang.T("{0} shown"), TrayIcons.Selected().Count), () => GoTo("tray", true));
+                    Note(Lang.T("Click an icon to use it; scanning briefly opens the tray."));
                     break;
 
                 case "menubar-clock": case "menubar-controls": case "menubar-status": case "menubar-tools": case "menubar-apps":
@@ -3654,70 +3658,70 @@ namespace MacDock
                     break;
 
                 case "menubar-readouts":
-                    Head("Show in the menu bar");
+                    Head(Lang.T("Show in the menu bar"));
                     c = NewCard();
-                    Toggle(c, "CPU usage", SetCfg.GetBool("stats-cpu", true), v => SetCfg.SetBool("stats-cpu", v));
-                    Toggle(c, "Memory (RAM) usage", SetCfg.GetBool("stats-ram", true), v => SetCfg.SetBool("stats-ram", v));
-                    Toggle(c, "Disk usage", SetCfg.GetBool("stats-disk", false), v => SetCfg.SetBool("stats-disk", v));
-                    Toggle(c, "Network speed", SetCfg.GetBool("stats-net", false), v => SetCfg.SetBool("stats-net", v));
-                    { string[] nmv = { "both", "down", "up" }; int ni = Array.IndexOf(nmv, SetCfg.Get("stats-net-mode") ?? "both"); PickerRow(c, "Network speed shows", new[] { "Download and upload", "Download only", "Upload only" }, ni < 0 ? 0 : ni, i => { SetCfg.Set("stats-net-mode", nmv[i], false); return true; }, "Couldn't change the network display."); }
-                    Toggle(c, "Arrows next to network speed", SetCfg.GetBool("stats-net-arrows", true), v => SetCfg.SetBool("stats-net-arrows", v));
-                    Toggle(c, "Temperature", SetCfg.GetBool("stats-temp", false), v => SetCfg.SetBool("stats-temp", v));
-                    Toggle(c, "Weather as text with the readouts", SetCfg.GetBool("stats-weather", false), v => SetCfg.SetBool("stats-weather", v));
-                    Toggle(c, "Use Activity Monitor", SetCfg.GetBool("taskmgr-own", true), v => SetCfg.SetBool("taskmgr-own", v));
-                    Note("Click a readout to open Activity Monitor (Windows' Task Manager when the switch is off).");
+                    Toggle(c, Lang.T("CPU usage"), SetCfg.GetBool("stats-cpu", true), v => SetCfg.SetBool("stats-cpu", v));
+                    Toggle(c, Lang.T("Memory (RAM) usage"), SetCfg.GetBool("stats-ram", true), v => SetCfg.SetBool("stats-ram", v));
+                    Toggle(c, Lang.T("Disk usage"), SetCfg.GetBool("stats-disk", false), v => SetCfg.SetBool("stats-disk", v));
+                    Toggle(c, Lang.T("Network speed"), SetCfg.GetBool("stats-net", false), v => SetCfg.SetBool("stats-net", v));
+                    { string[] nmv = { "both", "down", "up" }; int ni = Array.IndexOf(nmv, SetCfg.Get("stats-net-mode") ?? "both"); PickerRow(c, Lang.T("Network speed shows"), new[] { Lang.T("Download and upload"), Lang.T("Download only"), Lang.T("Upload only") }, ni < 0 ? 0 : ni, i => { SetCfg.Set("stats-net-mode", nmv[i], false); return true; }, Lang.T("Couldn't change the network display.")); }
+                    Toggle(c, Lang.T("Arrows next to network speed"), SetCfg.GetBool("stats-net-arrows", true), v => SetCfg.SetBool("stats-net-arrows", v));
+                    Toggle(c, Lang.T("Temperature"), SetCfg.GetBool("stats-temp", false), v => SetCfg.SetBool("stats-temp", v));
+                    Toggle(c, Lang.T("Weather as text with the readouts"), SetCfg.GetBool("stats-weather", false), v => SetCfg.SetBool("stats-weather", v));
+                    Toggle(c, Lang.T("Use Activity Monitor"), SetCfg.GetBool("taskmgr-own", true), v => SetCfg.SetBool("taskmgr-own", v));
+                    Note(Lang.T("Click a readout to open Activity Monitor (Windows' Task Manager when the switch is off)."));
                     break;
 
                 case "menubar-order":
-                    Head("Order of items on the right");
+                    Head(Lang.T("Order of items on the right"));
                     c = NewCard();
                     {
                         var names = BarLayout.Names;
                         var order = BarLayout.Order();
-                        var posOpts = Enumerable.Range(1, order.Count).Select(n => n == 1 ? "1 (far right)" : n == order.Count ? n + " (leftmost)" : n.ToString()).ToArray();
+                        var posOpts = Enumerable.Range(1, order.Count).Select(n => n == 1 ? Lang.T("1 (far right)") : n == order.Count ? n + Lang.T(" (leftmost)") : n.ToString()).ToArray();
                         for (int oi = 0; oi < order.Count; oi++)
                         {
                             string oid = order[oi];
-                            PickerRow(c, names[oid], posOpts, oi, pos => { BarLayout.Move(oid, pos); BeginInvoke((Action)(() => BuildPage(current))); return true; }, "Couldn't move that item.");
+                            PickerRow(c, Lang.T(names[oid]), posOpts, oi, pos => { BarLayout.Move(oid, pos); BeginInvoke((Action)(() => BuildPage(current))); return true; }, Lang.T("Couldn't move that item."));
                         }
-                        Link(c, "Reset order", null, () => { SetCfg.Set("bar-order", string.Join(",", BarLayout.BarDefaultOrder), false); SetCfg.Set("bar-spacing", "0", false); BuildPage(current); });
+                        Link(c, Lang.T("Reset order"), null, () => { SetCfg.Set("bar-order", string.Join(",", BarLayout.BarDefaultOrder), false); SetCfg.Set("bar-spacing", "0", false); BuildPage(current); });
                     }
-                    Note("Drag icons on the menu bar, or set positions here.");
+                    Note(Lang.T("Drag icons on the menu bar, or set positions here."));
                     break;
 
                 case "controlcenter":
-                    Head("Layout");
+                    Head(Lang.T("Layout"));
                     c = NewCard();
-                    Toggle(c, "Show camera, microphone and location use", CcPrivacy.On, v => SetCfg.SetBool("cc-privacy", v));
-                    Link(c, "Reset Control Center to default", null, () => { CcLayout.Reset(); if (TopBar.CcHost != null) TopBar.CcHost.CcRefresh(); BeginInvoke((Action)(() => BuildPage("controlcenter"))); });
-                    Note("Use \"Edit Controls\" in Control Center to arrange it.");
+                    Toggle(c, Lang.T("Show camera, microphone and location use"), CcPrivacy.On, v => SetCfg.SetBool("cc-privacy", v));
+                    Link(c, Lang.T("Reset Control Center to default"), null, () => { CcLayout.Reset(); if (TopBar.CcHost != null) TopBar.CcHost.CcRefresh(); BeginInvoke((Action)(() => BuildPage("controlcenter"))); });
+                    Note(Lang.T("Use \"Edit Controls\" in Control Center to arrange it."));
 
-                    Head("Motion");
+                    Head(Lang.T("Motion"));
                     c = NewCard();
-                    Toggle(c, "Animate Control Center icons", SetCfg.GetBool("cc-icon-animation", true), v => SetCfg.SetBool("cc-icon-animation", v));
+                    Toggle(c, Lang.T("Animate Control Center icons"), SetCfg.GetBool("cc-icon-animation", true), v => SetCfg.SetBool("cc-icon-animation", v));
 
-                    Head("Capture tiles");
+                    Head(Lang.T("Capture tiles"));
                     c = NewCard();
-                    Toggle(c, "Screenshot tile", ScreenCapture.TileShot, v => Panels.CcSetMember("shot", v));
-                    Toggle(c, "Screen record tile", ScreenCapture.TileRec, v => Panels.CcSetMember("rec", v));
-                    Note("Choose which capture tiles appear in Control Center.");
+                    Toggle(c, Lang.T("Screenshot tile"), ScreenCapture.TileShot, v => Panels.CcSetMember("shot", v));
+                    Toggle(c, Lang.T("Screen record tile"), ScreenCapture.TileRec, v => Panels.CcSetMember("rec", v));
+                    Note(Lang.T("Choose which capture tiles appear in Control Center."));
 
-                    Head("File Share");
+                    Head(Lang.T("File Share"));
                     c = NewCard();
-                    Toggle(c, "Send and receive with phones and computers", PhoneShareServer.Enabled, v => { PhoneShareServer.Enabled = v; Panels.CcSetMember("iphone", v); });
-                    Link(c, "Open File Share", null, () => ShareCard.Open(null));
-                    Note("Shares over the same Wi-Fi by code or address; not AirDrop.");
+                    Toggle(c, Lang.T("Send and receive with phones and computers"), PhoneShareServer.Enabled, v => { PhoneShareServer.Enabled = v; Panels.CcSetMember("iphone", v); });
+                    Link(c, Lang.T("Open File Share"), null, () => ShareCard.Open(null));
+                    Note(Lang.T("Shares over the same Wi-Fi by code or address; not AirDrop."));
                     c = NewCard();
-                    FolderRows(c, "received files", PhoneShareServer.ChosenDir, PhoneShareServer.DefaultDir, PhoneShareServer.ChooseDir, PhoneShareServer.ResetDir, () =>
+                    FolderRows(c, Lang.T("received files"), PhoneShareServer.ChosenDir, PhoneShareServer.DefaultDir, PhoneShareServer.ChooseDir, PhoneShareServer.ResetDir, () =>
                     {
                         try { string d = PhoneShareServer.ChosenDir; System.IO.Directory.CreateDirectory(d); System.Diagnostics.Process.Start("explorer.exe", "\"" + d + "\""); }
                         catch (Exception ex) { Program.Log(ex); }
                     });
 
-                    Head("Screen Mirroring");
+                    Head(Lang.T("Screen Mirroring"));
                     c = NewCard();
-                    Toggle(c, "Screen Mirroring tile", Panels.CcHas("cast"), v => Panels.CcSetMember("cast", v));
-                    Note("Adds a tile to connect wireless (Miracast) displays.");
+                    Toggle(c, Lang.T("Screen Mirroring tile"), Panels.CcHas("cast"), v => Panels.CcSetMember("cast", v));
+                    Note(Lang.T("Adds a tile to connect wireless (Miracast) displays."));
                     break;
 
                 case "island":
@@ -3752,89 +3756,89 @@ namespace MacDock
                     break;
 
                 case "shortcuts":
-                    Head("Apps and system");
+                    Head(Lang.T("Apps and system"));
                     c = NewCard();
-                    HotkeyRow(c, "Search (Spotlight)", "hotkey-spotlight", HotkeyHook.DefaultSpotlight);
-                    HotkeyRow(c, "Launchpad", "hotkey-launchpad", HotkeyHook.DefaultLaunchpad);
-                    Info(c, "Lock screen", "Win + L");
-                    Toggle(c, "Calculator key opens Calculator", CalculatorKey.On, v => { SetCfg.SetBool("calculator-key", v); CalculatorKey.Apply(); });
-                    Note("Click a shortcut, then press keys with Win, Ctrl, Alt or Shift.");
-                    Head("Emoji");
+                    HotkeyRow(c, Lang.T("Search (Spotlight)"), "hotkey-spotlight", HotkeyHook.DefaultSpotlight);
+                    HotkeyRow(c, Lang.T("Launchpad"), "hotkey-launchpad", HotkeyHook.DefaultLaunchpad);
+                    Info(c, Lang.T("Lock screen"), "Win + L");
+                    Toggle(c, Lang.T("Calculator key opens Calculator"), CalculatorKey.On, v => { SetCfg.SetBool("calculator-key", v); CalculatorKey.Apply(); });
+                    Note(Lang.T("Click a shortcut, then press keys with Win, Ctrl, Alt or Shift."));
+                    Head(Lang.T("Emoji"));
                     c = NewCard();
-                    HotkeyRow(c, "Emoji & Symbols", EmojiKeys.CfgKey, EmojiKeys.Default);
-                    Toggle(c, "Apple-style emoji in MacDock", EmojiFont.InText, v => EmojiFont.InText = v);
-                    Toggle(c, "Suggest emoji while typing", EmojiSuggest.On, v => EmojiSuggest.On = v);
-                    Note("Type : and two letters. Apps that share no text can't show it; passwords are skipped.");
+                    HotkeyRow(c, Lang.T("Emoji & Symbols"), EmojiKeys.CfgKey, EmojiKeys.Default);
+                    Toggle(c, Lang.T("Apple-style emoji in MacDock"), EmojiFont.InText, v => EmojiFont.InText = v);
+                    Toggle(c, Lang.T("Suggest emoji while typing"), EmojiSuggest.On, v => EmojiSuggest.On = v);
+                    Note(Lang.T("Type : and two letters. Apps that share no text can't show it; passwords are skipped."));
                     c = NewCard();
-                    Toggle(c, "Online GIFs", GifCfg.On, v => { if (v) MacBox.Show(this, GifCfg.Notice, "Online GIFs"); GifCfg.On = v; });
-                    Note("From Wikimedia Commons, no key needed. They load only while the GIF tab is open.");
-                    Note("Emoji are Google's Noto Color Emoji (SIL OFL); Apple's font can't be bundled.");
-                    Head("Trackpad gestures");
+                    Toggle(c, Lang.T("Online GIFs"), GifCfg.On, v => { if (v) MacBox.Show(this, GifCfg.Notice, Lang.T("Online GIFs")); GifCfg.On = v; });
+                    Note(Lang.T("From Wikimedia Commons, no key needed. They load only while the GIF tab is open."));
+                    Note(Lang.T("Emoji are Google's Noto Color Emoji (SIL OFL); Apple's font can't be bundled."));
+                    Head(Lang.T("Trackpad gestures"));
                     SubPageCard("touchpad");
                     break;
 
                 case "touchpad": TouchpadGesturesPage(); break;
 
                 case "launchpad":
-                    Head("Appearance");
+                    Head(Lang.T("Appearance"));
                     c = NewCard();
-                    PickerRow(c, "Launchpad style", new[] { "Applications panel", "Classic", "Full screen" }, Array.IndexOf(new[] { "panel", "classic", "fullscreen" }, MissionControl.StyleName), i => { string s = new[] { "panel", "classic", "fullscreen" }[i]; SetCfg.Set("launchpad-style", s, false); return MissionControl.StyleName == s; }, "Couldn't change the Launchpad style.");
-                    Note("Applications panel: a glass panel over the desktop with categories and a Grid or List view (the \"...\" button). Right-click an app to change its category. Classic: the earlier centred panel. Full screen: pages of large icons, as in older macOS; hold an icon to rearrange or remove.");
+                    PickerRow(c, Lang.T("Launchpad style"), new[] { Lang.T("Applications panel"), Lang.T("Classic"), Lang.T("Full screen") }, Array.IndexOf(new[] { "panel", "classic", "fullscreen" }, MissionControl.StyleName), i => { string s = new[] { "panel", "classic", "fullscreen" }[i]; SetCfg.Set("launchpad-style", s, false); return MissionControl.StyleName == s; }, Lang.T("Couldn't change the Launchpad style."));
+                    Note(Lang.T("Applications panel: a glass panel over the desktop with categories and a Grid or List view (the \"...\" button). Right-click an app to change its category. Classic: the earlier centred panel. Full screen: pages of large icons, as in older macOS; hold an icon to rearrange or remove."));
                     c = NewCard();
-                    Toggle(c, "Hover animation", MissionControl.HoverSetting, v => SetCfg.SetBool("launchpad-hover", v));
-                    Note("Icons lift under the pointer. Off: a plain highlight.");
-                    Head("Folders");
+                    Toggle(c, Lang.T("Hover animation"), MissionControl.HoverSetting, v => SetCfg.SetBool("launchpad-hover", v));
+                    Note(Lang.T("Icons lift under the pointer. Off: a plain highlight."));
+                    Head(Lang.T("Folders"));
                     c = NewCard();
-                    Toggle(c, "Show folders in Launchpad", LaunchpadFolders.Shown, v => { SetCfg.SetBool("launchpad-folders", v); MissionControl.FoldersChanged(); });
-                    Note("Right-click a folder or app in Launchpad to hide it.");
+                    Toggle(c, Lang.T("Show folders in Launchpad"), LaunchpadFolders.Shown, v => { SetCfg.SetBool("launchpad-folders", v); MissionControl.FoldersChanged(); });
+                    Note(Lang.T("Right-click a folder or app in Launchpad to hide it."));
                     List<string> hiddenFolders = LaunchpadFolders.Names().Where(LaunchpadFolders.IsHidden).ToList();
                     if (hiddenFolders.Count > 0)
                     {
-                        Head("Hidden folders");
+                        Head(Lang.T("Hidden folders"));
                         c = NewCard();
                         foreach (string name in hiddenFolders)
                         {
                             string folder = name;
-                            Link(c, folder, "Unhide", () => { LaunchpadFolders.SetHidden(folder, false); MissionControl.FoldersChanged(); BeginInvoke((Action)(() => { if (current == "launchpad") BuildPage(current); })); });
+                            Link(c, folder, Lang.T("Unhide"), () => { LaunchpadFolders.SetHidden(folder, false); MissionControl.FoldersChanged(); BeginInvoke((Action)(() => { if (current == "launchpad") BuildPage(current); })); });
                         }
                     }
-                    Head("Open now");
+                    Head(Lang.T("Open now"));
                     c = NewCard();
-                    Link(c, "Launchpad (all apps)", null, () => MissionControl.Toggle(true));
-                    Head("Related settings");
+                    Link(c, Lang.T("Launchpad (all apps)"), null, () => MissionControl.Toggle(true));
+                    Head(Lang.T("Related settings"));
                     c = NewCard();
-                    Link(c, "Launchpad shortcut", null, () => GoTo("shortcuts", true));
-                    Link(c, "Launchpad button in the Dock", null, () => GoTo("dock", true));
+                    Link(c, Lang.T("Launchpad shortcut"), null, () => GoTo("shortcuts", true));
+                    Link(c, Lang.T("Launchpad button in the Dock"), null, () => GoTo("dock", true));
                     break;
 
                 case "icons":
-                    Head("Icon style");
+                    Head(Lang.T("Icon style"));
                     c = NewCard();
-                    Toggle(c, "Use original app icons", SetCfg.GetBool("original-icons", false), v => { SetCfg.SetBool("original-icons", v); IconChoice.Changed(); });
-                    Toggle(c, "Use macOS-style icons", SetCfg.GetBool("icons", true), v => SetCfg.SetBool("icons", v));
+                    Toggle(c, Lang.T("Use original app icons"), SetCfg.GetBool("original-icons", false), v => { SetCfg.SetBool("original-icons", v); IconChoice.Changed(); });
+                    Toggle(c, Lang.T("Use macOS-style icons"), SetCfg.GetBool("icons", true), v => SetCfg.SetBool("icons", v));
                     RestartRow(c);
-                    Note("On: apps show their own icons instead of MacDock's.");
-                    Head("Custom icon pack");
+                    Note(Lang.T("On: apps show their own icons instead of MacDock's."));
+                    Head(Lang.T("Custom icon pack"));
                     c = NewCard();
-                    Info(c, "Installed icons", IconPack.CustomPackCount() + " in custom-pack");
-                    Link(c, "Install icon pack from folder...", null, () =>
+                    Info(c, Lang.T("Installed icons"), string.Format(Lang.T("{0} in custom-pack"), IconPack.CustomPackCount()));
+                    Link(c, Lang.T("Install icon pack from folder..."), null, () =>
                     {
-                        using (var fd = new MacFolderDialog { Description = "Choose a folder of icons (PNG, ICO or ICNS named after each app)" })
+                        using (var fd = new MacFolderDialog { Description = Lang.T("Choose a folder of icons (PNG, ICO or ICNS named after each app)") })
                             if (fd.ShowDialog(this) == DialogResult.OK) InstallIconPack(fd.SelectedPath);
                     });
-                    Link(c, "Install icon pack from .zip...", null, () =>
+                    Link(c, Lang.T("Install icon pack from .zip..."), null, () =>
                     {
-                        using (var od = new MacOpenDialog { Title = "Choose an icon pack", Filter = "Zip archive (*.zip)|*.zip" })
+                        using (var od = new MacOpenDialog { Title = Lang.T("Choose an icon pack"), Filter = Lang.T("Zip archive (*.zip)|*.zip") })
                             if (od.ShowDialog(this) == DialogResult.OK) InstallIconPack(od.FileName);
                     });
-                    Link(c, "Open custom pack folder", null, () => { try { Directory.CreateDirectory(IconPack.CustomDir); } catch { } SetUi.OpenTarget(IconPack.CustomDir); });
-                    Link(c, "Remove custom pack", null, () => { IconPack.RemovePack(); IconChoice.Changed(); BuildPage("icons"); });
-                    Note("One image per app, named like the app (Chrome.png).");
-                    Head("macOS icon downloads");
+                    Link(c, Lang.T("Open custom pack folder"), null, () => { try { Directory.CreateDirectory(IconPack.CustomDir); } catch { } SetUi.OpenTarget(IconPack.CustomDir); });
+                    Link(c, Lang.T("Remove custom pack"), null, () => { IconPack.RemovePack(); IconChoice.Changed(); BuildPage("icons"); });
+                    Note(Lang.T("One image per app, named like the app (Chrome.png)."));
+                    Head(Lang.T("macOS icon downloads"));
                     c = NewCard();
-                    Field(c, "macosicons.com API key", SetCfg.Get("macosicons-key"), null, true, v => SetCfg.Set("macosicons-key", v.Length == 0 ? null : v, true));
-                    Link(c, "Find macOS icons for Dock apps...", null, () => IconFetcher.FindIcons(DockForm.Instance.AppsWithoutMacIcon()));
-                    Link(c, "Open icons folder", null, () => { try { Directory.CreateDirectory(AppPaths.IconsDir); } catch { } SetUi.OpenTarget(AppPaths.IconsDir); });
+                    Field(c, Lang.T("macosicons.com API key"), SetCfg.Get("macosicons-key"), null, true, v => SetCfg.Set("macosicons-key", v.Length == 0 ? null : v, true));
+                    Link(c, Lang.T("Find macOS icons for Dock apps..."), null, () => IconFetcher.FindIcons(DockForm.Instance.AppsWithoutMacIcon()));
+                    Link(c, Lang.T("Open icons folder"), null, () => { try { Directory.CreateDirectory(AppPaths.IconsDir); } catch { } SetUi.OpenTarget(AppPaths.IconsDir); });
                     break;
 
                 case "sys-personal":
@@ -3842,38 +3846,38 @@ namespace MacDock
                     break;
 
                 case "sys-files":
-                    Head("File Explorer");
+                    Head(Lang.T("File Explorer"));
                     c = NewCard();
-                    Toggle(c, "Show file name extensions", SetUi.RegInt(Advanced, "HideFileExt", 1) == 0, v => { SetUi.RegSet(Advanced, "HideFileExt", v ? 0 : 1); SetUi.BroadcastSettingChange("ShellState"); });
-                    Toggle(c, "Show hidden files and folders", SetUi.RegInt(Advanced, "Hidden", 2) == 1, v => { SetUi.RegSet(Advanced, "Hidden", v ? 1 : 2); SetUi.BroadcastSettingChange("ShellState"); });
-                    Note("Press F5 in open Explorer windows to update them.");
-                    Head("More");
+                    Toggle(c, Lang.T("Show file name extensions"), SetUi.RegInt(Advanced, "HideFileExt", 1) == 0, v => { SetUi.RegSet(Advanced, "HideFileExt", v ? 0 : 1); SetUi.BroadcastSettingChange("ShellState"); });
+                    Toggle(c, Lang.T("Show hidden files and folders"), SetUi.RegInt(Advanced, "Hidden", 2) == 1, v => { SetUi.RegSet(Advanced, "Hidden", v ? 1 : 2); SetUi.BroadcastSettingChange("ShellState"); });
+                    Note(Lang.T("Press F5 in open Explorer windows to update them."));
+                    Head(Lang.T("More"));
                     c = NewCard();
-                    Link(c, "Folder options", null, () => Process.Start("control.exe", "folders"));
-                    Open(c, "Open This PC", "shell:MyComputerFolder");
+                    Link(c, Lang.T("Folder options"), null, () => Process.Start("control.exe", "folders"));
+                    Open(c, Lang.T("Open This PC"), "shell:MyComputerFolder");
                     break;
 
                 case "sys-about":
-                    Head("This PC");
+                    Head(Lang.T("This PC"));
                     c = NewCard();
-                    Info(c, "Device name", Environment.MachineName);
-                    Info(c, "User", Environment.UserName);
+                    Info(c, Lang.T("Device name"), Environment.MachineName);
+                    Info(c, Lang.T("User"), Environment.UserName);
                     Info(c, "Windows", Environment.OSVersion.VersionString);
-                    Info(c, "System type", Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit");
-                    Info(c, "Processors", Environment.ProcessorCount.ToString());
-                    Head("More");
+                    Info(c, Lang.T("System type"), Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit");
+                    Info(c, Lang.T("Processors"), Environment.ProcessorCount.ToString());
+                    Head(Lang.T("More"));
                     c = NewCard();
-                    Open(c, "About (Windows Settings)", "ms-settings:about");
-                    Link(c, "Task Manager", "Ctrl + Shift + Esc", () => Process.Start("taskmgr.exe"));
+                    Open(c, Lang.T("About (Windows Settings)"), "ms-settings:about");
+                    Link(c, Lang.T("Task Manager"), "Ctrl + Shift + Esc", () => Process.Start("taskmgr.exe"));
                     break;
 
                 case "about":
-                    Head("About MacDock");
+                    Head(Lang.T("About MacDock"));
                     c = NewCard();
-                    Info(c, "Credits", null).Sub = Credits.Line; // under the title, wrapped, so it is never cut off
-                    Link(c, "What's New...", null, () => WhatsNewForm.Open());
-                    Link(c, "Welcome tour...", null, () => OnboardingForm.Open());
-                    Head("Follow us");
+                    Info(c, Lang.T("Credits"), null).Sub = Credits.Line; // under the title, wrapped, so it is never cut off
+                    Link(c, Lang.T("What's New..."), null, () => WhatsNewForm.Open());
+                    Link(c, Lang.T("Welcome tour..."), null, () => OnboardingForm.Open());
+                    Head(Lang.T("Follow us"));
                     c = NewCard();
                     foreach (string[] l in Credits.Links) { string u = l[1]; Link(c, l[0], null, () => SetUi.OpenTarget(u)); }
                     break;
@@ -3966,13 +3970,13 @@ namespace MacDock
             foreach (string row in LiveRows)
             {
                 string[] p = row.Split('|');
-                indexing.Add(new Hit { Page = p[0], PageName = TitleOf(p[0]), Section = p[1], Label = p[2] });
+                indexing.Add(new Hit { Page = p[0], PageName = TitleOf(p[0]), Section = Lang.T(p[1]), Label = Lang.T(p[2]) });
             }
             foreach (string[] p in SystemPages)
             {
                 bool live = p[0] == "sys-display" || p[0] == "sys-network" || p[0] == "sys-power" || p[0] == "sys-personal";
                 for (int i = 3; i < p.Length; i++)
-                    indexing.Add(new Hit { Page = p[0], PageName = p[1], Section = live ? "More..." : p[1], Label = p[i].Substring(0, p[i].IndexOf('|')) });
+                    indexing.Add(new Hit { Page = p[0], PageName = Lang.T(p[1]), Section = live ? Lang.T("More...") : Lang.T(p[1]), Label = Lang.T(p[i].Substring(0, p[i].IndexOf('|'))) });
             }
             index = indexing; indexing = null;
             Program.Log("SET search index " + index.Count + " entries in " + indexClock.ElapsedMilliseconds + " ms, one page per tick");
@@ -4033,15 +4037,15 @@ namespace MacDock
         void BuildSearch()
         {
             const int Max = 60;
-            if (index == null) { firstHit = null; side.Filter(null); Note("Searching…"); Relayout(); StartIndex(); return; }
+            if (index == null) { firstHit = null; side.Filter(null); Note(Lang.T("Searching…")); Relayout(); StartIndex(); return; }
             string q = Query;
             List<Hit> hits = FindHits(q);
             side.Filter(new HashSet<string>(hits.Select(h => ParentOf(h.Page))));
             firstHit = hits.Count > 0 ? hits[0] : null;
             if (hits.Count == 0)
             {
-                Head("No results");
-                Note("No settings match your search. Press Esc to clear.");
+                Head(Lang.T("No results"));
+                Note(Lang.T("No settings match your search. Press Esc to clear."));
             }
             else
                 foreach (var group in hits.Take(Max).GroupBy(h => h.Page))
@@ -4054,7 +4058,7 @@ namespace MacDock
                         Link(c, h.Label, h.Section == h.Label || h.Section == h.PageName ? null : h.Section, () => BeginInvoke((Action)(() => OpenHit(hit))));
                     }
                 }
-            if (hits.Count > Max) Note((hits.Count - Max) + " more results. Type more to narrow them down.");
+            if (hits.Count > Max) Note(string.Format(Lang.T("{0} more results. Type more to narrow them down."), hits.Count - Max));
             Relayout();
         }
 
@@ -4069,7 +4073,7 @@ namespace MacDock
             if (Query.Length == 0) return;
             resettingSearch = true;
             searchPlaceholder = !search.Focused;
-            search.Text = searchPlaceholder ? "Search" : "";
+            search.Text = searchPlaceholder ? Lang.T("Search") : "";
             search.ForeColor = searchPlaceholder ? SetUi.Dim : SetUi.Text;
             resettingSearch = false;
             side.Filter(null);
@@ -4117,16 +4121,16 @@ namespace MacDock
                 if (p[0] != key) continue;
                 if (key == "sys-personal")
                 {
-                    Head("Appearance");
+                    Head(Lang.T("Appearance"));
                     c = NewCard();
-                    Toggle(c, "Dark mode", SetUi.RegInt(Personalize, "AppsUseLightTheme", 1) == 0, v =>
+                    Toggle(c, Lang.T("Dark mode"), SetUi.RegInt(Personalize, "AppsUseLightTheme", 1) == 0, v =>
                     {
                         SetUi.RegSet(Personalize, "AppsUseLightTheme", v ? 0 : 1);
                         SetUi.RegSet(Personalize, "SystemUsesLightTheme", v ? 0 : 1);
                         SetUi.BroadcastSettingChange("ImmersiveColorSet");
                         if (SetUi.ThemeSetting() == "system") ReapplyTheme();
                     });
-                    Toggle(c, "Transparency effects", SetUi.RegInt(Personalize, "EnableTransparency", 1) == 1, v =>
+                    Toggle(c, Lang.T("Transparency effects"), SetUi.RegInt(Personalize, "EnableTransparency", 1) == 1, v =>
                     {
                         SetUi.RegSet(Personalize, "EnableTransparency", v ? 1 : 0);
                         SetUi.BroadcastSettingChange("ImmersiveColorSet");
@@ -4139,26 +4143,26 @@ namespace MacDock
                 else if (key == "sys-power") PowerControls();
                 else if (key == "sys-personal")
                 {
-                    Head("Wallpaper");
+                    Head(Lang.T("Wallpaper"));
                     c = NewCard();
-                    Link(c, "Choose a wallpaper...", null, () => GoTo("wallpaper", true));
+                    Link(c, Lang.T("Choose a wallpaper..."), null, () => GoTo("wallpaper", true));
                 }
                 SysPanel(key);
-                Head(live ? "More..." : p[1]);
+                Head(live ? Lang.T("More...") : Lang.T(p[1]));
                 c = NewCard();
                 for (int i = 3; i < p.Length; i++)
                 {
                     int bar = p[i].IndexOf('|');
-                    Open(c, p[i].Substring(0, bar), p[i].Substring(bar + 1));
+                    Open(c, Lang.T(p[i].Substring(0, bar)), p[i].Substring(bar + 1));
                 }
                 if (key == "sys-power")
                 {
-                    Head("Power");
+                    Head(Lang.T("Power"));
                     c = NewCard();
-                    Link(c, "Sleep", null, () => Application.SetSuspendState(PowerState.Suspend, false, false));
-                    Link(c, "Lock screen", "Win + L", Saver.Lock);
-                    Link(c, "Restart...", null, Confirm("Restart this PC now?", () => Process.Start("shutdown", "/r /t 0")));
-                    Link(c, "Shut down...", null, Confirm("Shut down this PC now?", () => Process.Start("shutdown", "/s /t 0")));
+                    Link(c, Lang.T("Sleep"), null, () => Application.SetSuspendState(PowerState.Suspend, false, false));
+                    Link(c, Lang.T("Lock screen"), "Win + L", Saver.Lock);
+                    Link(c, Lang.T("Restart..."), null, Confirm(Lang.T("Restart this PC now?"), () => Process.Start("shutdown", "/r /t 0")));
+                    Link(c, Lang.T("Shut down..."), null, Confirm(Lang.T("Shut down this PC now?"), () => Process.Start("shutdown", "/s /t 0")));
                 }
                 return;
             }

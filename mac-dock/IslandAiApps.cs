@@ -19,8 +19,8 @@ namespace MacDock
         void DrawAiCard(IslandCardContext c, RectangleF r)
         {
             float s = c.Scale;
-            CardHeader(c, r, "sparkles", "AI Apps", SysIndigo);
-            CardText(c, "Tap to ask", nameFont, Secondary, r.Right - 18 - 120 * s, r.Top + 6 * s, 120 * s, 18 * s, StringAlignment.Far);
+            CardHeader(c, r, "sparkles", Lang.T("AI Apps"), SysIndigo);
+            CardText(c, Lang.T("Tap to ask"), nameFont, Secondary, r.Right - 18 - 120 * s, r.Top + 6 * s, 120 * s, 18 * s, StringAlignment.Far);
             List<AiEntry> l = AiApps.List();
             int n = Math.Min(6, l.Count);
             float slot = (r.Width - 20) / 6f, d = Math.Min(40 * s, slot - 6 * s), first = r.Left + r.Width / 2f - n * slot / 2f, top = r.Top + 29 * s;
@@ -48,7 +48,7 @@ namespace MacDock
         static string prompt { get { return input.Text; } }
         string chosen;
 
-        public override string Title { get { return "AI Apps"; } }
+        public override string Title { get { return Lang.T("AI Apps"); } }
         public override string Symbol { get { return "sparkles"; } }
         public override Color Tint { get { return Color.FromArgb(125, 122, 255); } }
         public override int RefreshMs { get { return 530; } } // caret
@@ -90,7 +90,7 @@ namespace MacDock
             var field = new RectangleF(area.Left + 18, area.Top + 8 * s, area.Width - 36, 64 * s);
             S.Round(g, field, 16 * s, S.Fill(a));
             var inner = new RectangleF(field.Left + 12 * s, field.Top + 6 * s, field.Width - 60 * s, field.Height - 12 * s);
-            input.Draw(g, new RectangleF(inner.Left + 6 * s, inner.Top, inner.Width - 6 * s, inner.Height), S.Row, S.White(a), S.White(a), S.Gray(a), now == null ? "No assistants" : "Ask " + now.Name, true);
+            input.Draw(g, new RectangleF(inner.Left + 6 * s, inner.Top, inner.Width - 6 * s, inner.Height), S.Row, S.White(a), S.White(a), S.Gray(a), now == null ? Lang.T("No assistants") : string.Format(Lang.T("Ask {0}"), now.Name), true);
             S.AddHit(Rectangle.Round(inner), () => { input.Click(S.Pointer.X); S.Changed(); });
             var send = new RectangleF(field.Right - 40 * s, field.Top + field.Height / 2 - 15 * s, 30 * s, 30 * s);
             S.Dot(g, prompt.Trim().Length > 0 ? IslandSheet.A(Tint, a) : S.Fill(a), send.Left + send.Width / 2, send.Top + send.Height / 2, send.Width);

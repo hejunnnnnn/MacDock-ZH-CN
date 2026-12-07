@@ -344,14 +344,14 @@ namespace MacDock
         {
             if (!IslandCfg.PomodoroOn) return;
             PomoBegin(PomoState.Focus);
-            ShowToast("Focus", IslandCfg.FocusMin + " min", Color.FromArgb(125, 122, 255), 7, -1, 2.5, null, null);
+            ShowToast("Focus", string.Format(Lang.T("{0} min"), IslandCfg.FocusMin), Color.FromArgb(125, 122, 255), 7, -1, 2.5, null, null);
         }
 
         void PomoTogglePause() { if (PomoActive) FocusClock.TogglePause(); }
 
         void PomoSkip()
         {
-            if (pomo == PomoState.Focus) { PomoBegin(PomoState.Break); ShowToast("Break", IslandCfg.BreakMin + " min", Color.FromArgb(48, 209, 88), 5, -1, 2.5, null, null); }
+            if (pomo == PomoState.Focus) { PomoBegin(PomoState.Break); ShowToast("Break", string.Format(Lang.T("{0} min"), IslandCfg.BreakMin), Color.FromArgb(48, 209, 88), 5, -1, 2.5, null, null); }
             else FocusClock.Stop();
         }
 
@@ -409,7 +409,7 @@ namespace MacDock
             FocusClock.Check();
             PomoState ended = FocusClock.Ended;
             FocusClock.Ended = PomoState.Off;
-            if (IslandCfg.PomodoroOn && ended == PomoState.Focus) ShowToast("Focus done", "Break " + IslandCfg.BreakMin + " min", Color.FromArgb(48, 209, 88), 5, -1, 4, null, null);
+            if (IslandCfg.PomodoroOn && ended == PomoState.Focus) ShowToast("Focus done", string.Format(Lang.T("Break {0} min"), IslandCfg.BreakMin), Color.FromArgb(48, 209, 88), 5, -1, 4, null, null);
             else if (IslandCfg.PomodoroOn && ended == PomoState.Break) ShowToast("Break over", "Ready to focus?", Color.FromArgb(255, 69, 58), 5, -1, 4, null, PomoStart);
 
             if (nextWater == DateTime.MinValue) nextWater = now.AddMinutes(IslandCfg.WaterEvery);
@@ -478,7 +478,7 @@ namespace MacDock
             using (var fb = new SolidBrush(A(ButtonFill(text, hot), alpha)))
                 g.FillPath(fb, path);
             using (var wb = new SolidBrush(A(ButtonInk(text), alpha)))
-                ButtonLabel(g, text, nameFont, wb, r);
+                ButtonLabel(g, Lang.T(text), nameFont, wb, r);
         }
 
         // iOS tinted buttons: green to start, red to stop, neutral otherwise.
@@ -502,8 +502,8 @@ namespace MacDock
             float top = pill.Top + y - (IslandCfg.PomodoroOn ? 0 : rh), cy = top + rh / 2f; // row hidden: water moves up
             if (IslandCfg.PomodoroOn)
             {
-            string t1 = !PomoActive ? "Pomodoro" : (pomo == PomoState.Focus ? "Focus  " : "Break  ") + Clock(PomoRemain);
-            string t2 = !PomoActive ? IslandCfg.FocusMin + " min focus, " + IslandCfg.BreakMin + " min break" : (pomoPaused ? "Paused" : "Running");
+            string t1 = !PomoActive ? Lang.T("Pomodoro") : (pomo == PomoState.Focus ? Lang.T("Focus  ") : Lang.T("Break  ")) + Clock(PomoRemain);
+            string t2 = !PomoActive ? string.Format(Lang.T("{0} min focus, {1} min break"), IslandCfg.FocusMin, IslandCfg.BreakMin) : (pomoPaused ? Lang.T("Paused") : Lang.T("Running"));
             FocusRowText(g, pill, top, "target", Color.FromArgb(255, 55, 95), t1, t2, !PomoActive ? rt - bw : rt - 3 * bw - 2 * gap, white, gray, alpha);
             if (!PomoActive) DrawBtn(g, pill, rt, cy, bw, "Start", alpha, PomoStart);
             else
@@ -517,15 +517,15 @@ namespace MacDock
             // Water
             top += rh; cy = top + rh / 2f;
             int n = IslandCfg.WaterCount(), goal = IslandCfg.WaterGoal;
-            FocusRowText(g, pill, top, "drop", Color.FromArgb(10, 132, 255), "Water  " + n + " / " + goal, IslandCfg.WaterOn ? "Reminds every " + IslandCfg.WaterEvery + " min" : "Reminders off", rt - bw - gap - 30 * Ds, white, gray, alpha);
+            FocusRowText(g, pill, top, "drop", Color.FromArgb(10, 132, 255), string.Format(Lang.T("Water  {0} / {1}"), n, goal), IslandCfg.WaterOn ? string.Format(Lang.T("Reminds every {0} min"), IslandCfg.WaterEvery) : Lang.T("Reminders off"), rt - bw - gap - 30 * Ds, white, gray, alpha);
             DrawBtn(g, pill, rt, cy, bw, "+ Glass", alpha, delegate { IslandCfg.SetWaterCount(IslandCfg.WaterCount() + 1); nextWater = DateTime.Now.AddMinutes(IslandCfg.WaterEvery); });
             DrawBtn(g, pill, rt - bw - gap, cy, 30 * Ds, "-", alpha, delegate { IslandCfg.SetWaterCount(IslandCfg.WaterCount() - 1); });
 
             // Stand-up
             top += rh; cy = top + rh / 2f;
             double mins = Math.Max(0, (nextStand - DateTime.Now).TotalMinutes);
-            string s2 = !IslandCfg.StandOn ? "Reminders off" : (pomo == PomoState.Focus ? "After this focus session" : "Next in " + (int)Math.Ceiling(mins) + " min");
-            FocusRowText(g, pill, top, "stand", Color.FromArgb(255, 159, 10), "Stand up", s2, rt - bw, white, gray, alpha);
+            string s2 = !IslandCfg.StandOn ? Lang.T("Reminders off") : (pomo == PomoState.Focus ? Lang.T("After this focus session") : string.Format(Lang.T("Next in {0} min"), (int)Math.Ceiling(mins)));
+            FocusRowText(g, pill, top, "stand", Color.FromArgb(255, 159, 10), Lang.T("Stand up"), s2, rt - bw, white, gray, alpha);
             DrawBtn(g, pill, rt, cy, bw, "Done", alpha, delegate { nextStand = DateTime.Now.AddMinutes(IslandCfg.StandEvery); });
             DrawDndRow(g, pill, top + rh, white, gray, alpha);
         }

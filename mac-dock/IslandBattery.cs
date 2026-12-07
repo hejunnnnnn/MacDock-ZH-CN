@@ -111,7 +111,7 @@ namespace MacDock
             float h = (int)(30 * Ds), w = (pill.Width - 28) / 2f;
             if (list.Length == 0)
             {
-                g.DrawStringAA("No device is reporting a battery level", nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, h), fmt);
+                g.DrawStringAA(Lang.T("No device is reporting a battery level"), nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, h), fmt);
                 return;
             }
             for (int i = 0; i < list.Length && i < 4; i++)

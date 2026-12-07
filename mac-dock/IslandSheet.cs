@@ -278,7 +278,7 @@ namespace MacDock
         public void Button(Graphics g, RectangleF r, string label, Color tint, int a, Action click)
         {
             Round(g, r, r.Height / 2, A(Color.FromArgb(!PressFx.On && r.Contains(Pointer) ? 90 : 52, tint), a));
-            var fit = IslandForm.FitText(g, label, Row, RectangleF.Inflate(r, -6, 0));
+            var fit = IslandForm.FitText(g, Lang.T(label), Row, RectangleF.Inflate(r, -6, 0));
             Say(g, label, Row, A(tint, a), RectangleF.Inflate(r, r.Width, 0), StringAlignment.Center);
             g.Restore(fit);
             AddRoundHit(Rectangle.Round(r), click);
@@ -725,7 +725,7 @@ namespace MacDock
 
         public void Say(Graphics g, string text, Font font, Color color, RectangleF r, StringAlignment align = StringAlignment.Near)
         {
-            string t = Typography.Safe(text);
+            string t = Lang.T(Typography.Safe(text));
             r.Y += Ds; // optical centre, the same for every alignment so labels, values and buttons share a baseline
             using (var b = new SolidBrush(color))
             using (var sf = new StringFormat { Alignment = align, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })

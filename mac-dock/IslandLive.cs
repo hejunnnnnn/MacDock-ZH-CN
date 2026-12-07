@@ -81,7 +81,7 @@ namespace MacDock
         {
             if (!MultiTimerOn) { extraTimers.Clear(); return; }
             CheckExtraTimers();
-            while (extraDone.Count > 0) ShowToast("Timer done", extraDone.Dequeue() + " min", SysOrange, 5, -1, 8, null, null);
+            while (extraDone.Count > 0) ShowToast("Timer done", string.Format(Lang.T("{0} min"), extraDone.Dequeue()), SysOrange, 5, -1, 8, null, null);
         }
 
         void DrawLiveCard(IslandCardContext c, RectangleF r)
@@ -116,7 +116,7 @@ namespace MacDock
             {
                 int n = laps.Count;
                 double last = laps[n - 1] - (n > 1 ? laps[n - 2] : 0);
-                CardText(c, "Lap " + n + "  " + last.ToString("0.0") + " s", nameFont, Secondary, r.Left + 82 * s, r.Top + 28 * s, r.Width - 240 * s, 22 * s);
+                CardText(c, string.Format(Lang.T("Lap {0}  {1} s"), n, last.ToString("0.0")), nameFont, Secondary, r.Left + 82 * s, r.Top + 28 * s, r.Width - 240 * s, 22 * s);
             }
             CardButton(c, right, r.Top + 39 * s, w, 22 * s, swRunning ? "Stop" : "Start", () => { if (!swOn) laps.Clear(); SwToggle(); });
             if (swRunning) CardButton(c, right - w - 6, r.Top + 39 * s, w, 22 * s, "Lap", () => { laps.Add(SwElapsed); if (laps.Count > 99) laps.RemoveAt(0); });
@@ -201,7 +201,7 @@ namespace MacDock
                     S.AddHit(Rectangle.Round(box), () => { field = n; inputs[n].Click(S.Pointer.X); S.Changed(); });
                     y += 46 * s;
                 }
-                S.Say(g, "PROGRESS  " + LiveActivity.Percent + "%", S.Small, S.Gray(a), new RectangleF(left + 4, y, w, 18 * s)); y += 28 * s;
+                S.Say(g, string.Format(Lang.T("PROGRESS  {0}%"), LiveActivity.Percent), S.Small, S.Gray(a), new RectangleF(left + 4, y, w, 18 * s)); y += 28 * s;
                 S.Slider(g, new RectangleF(left + 6, y, w - 12, 8 * s), LiveActivity.Percent / 100f, IslandSheet.A(SysGreen, a), a,
                     v => { if (!LiveActivity.Active) LiveActivity.Start("Task"); LiveActivity.Percent = (int)Math.Round(v * 100); LiveActivity.Save(); });
                 y += 34 * s;

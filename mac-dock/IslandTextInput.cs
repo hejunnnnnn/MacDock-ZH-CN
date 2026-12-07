@@ -135,7 +135,7 @@ namespace MacDock
                 }
                 if (text.Length == 0 && hint != null)
                     using (var b = new SolidBrush(hintInk))
-                        g.DrawStringAA(hint, font, b, new RectangleF(box.Left + (focused ? 4 : 0), top, box.Width, line), sf);
+                        g.DrawStringAA(Lang.T(hint), font, b, new RectangleF(box.Left + (focused ? 4 : 0), top, box.Width, line), sf);
                 else
                 {
                     string safe = Typography.Safe(text);

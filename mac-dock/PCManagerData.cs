@@ -36,20 +36,20 @@ namespace MacDock
             string windows = Path.GetPathRoot(win);
             var kinds = new List<PcJunk>
             {
-                new PcJunk { Name = "Temporary files", Note = "Your temp folder, files older than a day", Folders = new[] { Path.GetTempPath() }, MinAgeHours = 24, Picked = true },
-                new PcJunk { Name = "Windows temporary files", Note = "Only those Windows lets you remove", Folders = new[] { Path.Combine(win, "Temp") }, MinAgeHours = 24, Picked = true },
-                new PcJunk { Name = "Browser caches", Note = "Chrome, Edge and Brave. Sign-ins and history stay", Folders = caches.ToArray(), Picked = true },
-                new PcJunk { Name = "Thumbnail cache", Note = "Windows rebuilds it when needed", Folders = new[] { Path.Combine(local, @"Microsoft\Windows\Explorer") }, Pattern = "thumbcache_*.db" },
-                new PcJunk { Name = "Error reports and crash dumps", Note = "Old reports from apps that stopped", Folders = new[] { Path.Combine(local, @"Microsoft\Windows\WER"), Path.Combine(local, "CrashDumps") }, Picked = true },
-                new PcJunk { Name = "Graphics shader cache", Note = "Games rebuild it on next start", Folders = new[] { Path.Combine(local, "D3DSCache") } },
-                new PcJunk { Name = "Recycle Bin", Note = "Everything in it is deleted for good", Folders = new string[0], Bin = true },
-                new PcJunk { Name = "Downloads", Note = "Older than 30 days. Moved to the Recycle Bin", Folders = new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads") }, MinAgeHours = 720, ToBin = true },
-                new PcJunk { Name = "Windows Update cache", Folders = new[] { Path.Combine(win, @"SoftwareDistribution\Download") }, Admin = true },
-                new PcJunk { Name = "Delivery Optimization files", Folders = new[] { Path.Combine(win, @"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache") }, Admin = true },
-                new PcJunk { Name = "Previous Windows installation", Folders = new[] { Path.Combine(windows, "Windows.old") }, Admin = true },
-                new PcJunk { Name = "System log files", Folders = new[] { Path.Combine(win, "Logs") }, Admin = true }
+                new PcJunk { Name = Lang.T("Temporary files"), Note = Lang.T("Your temp folder, files older than a day"), Folders = new[] { Path.GetTempPath() }, MinAgeHours = 24, Picked = true },
+                new PcJunk { Name = Lang.T("Windows temporary files"), Note = Lang.T("Only those Windows lets you remove"), Folders = new[] { Path.Combine(win, "Temp") }, MinAgeHours = 24, Picked = true },
+                new PcJunk { Name = Lang.T("Browser caches"), Note = Lang.T("Chrome, Edge and Brave. Sign-ins and history stay"), Folders = caches.ToArray(), Picked = true },
+                new PcJunk { Name = Lang.T("Thumbnail cache"), Note = Lang.T("Windows rebuilds it when needed"), Folders = new[] { Path.Combine(local, @"Microsoft\Windows\Explorer") }, Pattern = "thumbcache_*.db" },
+                new PcJunk { Name = Lang.T("Error reports and crash dumps"), Note = Lang.T("Old reports from apps that stopped"), Folders = new[] { Path.Combine(local, @"Microsoft\Windows\WER"), Path.Combine(local, "CrashDumps") }, Picked = true },
+                new PcJunk { Name = Lang.T("Graphics shader cache"), Note = Lang.T("Games rebuild it on next start"), Folders = new[] { Path.Combine(local, "D3DSCache") } },
+                new PcJunk { Name = Lang.T("Recycle Bin"), Note = Lang.T("Everything in it is deleted for good"), Folders = new string[0], Bin = true },
+                new PcJunk { Name = Lang.T("Downloads"), Note = Lang.T("Older than 30 days. Moved to the Recycle Bin"), Folders = new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads") }, MinAgeHours = 720, ToBin = true },
+                new PcJunk { Name = Lang.T("Windows Update cache"), Folders = new[] { Path.Combine(win, @"SoftwareDistribution\Download") }, Admin = true },
+                new PcJunk { Name = Lang.T("Delivery Optimization files"), Folders = new[] { Path.Combine(win, @"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache") }, Admin = true },
+                new PcJunk { Name = Lang.T("Previous Windows installation"), Folders = new[] { Path.Combine(windows, "Windows.old") }, Admin = true },
+                new PcJunk { Name = Lang.T("System log files"), Folders = new[] { Path.Combine(win, "Logs") }, Admin = true }
             };
-            foreach (PcJunk j in kinds) { j.Recommended = j.Picked; if (j.Admin) j.Note = "Needs administrator. Not cleaned here"; }
+            foreach (PcJunk j in kinds) { j.Recommended = j.Picked; if (j.Admin) j.Note = Lang.T("Needs administrator. Not cleaned here"); }
             AddAiKinds(kinds); // after the loop above: never recommended
             AddCacheKinds(kinds);
             AddYourCall(kinds);
@@ -226,7 +226,7 @@ namespace MacDock
             using (RegistryKey k = hive.OpenSubKey(key))
                 if (k != null)
                     foreach (string n in k.GetValueNames())
-                        if (n.Length > 0) list.Add(new PcStartup { Name = n, Command = Convert.ToString(k.GetValue(n)), Where = machine ? "All users" : "Your account", Approved = approved, Machine = machine, Enabled = IsOn(machine, approved, n) });
+                        if (n.Length > 0) list.Add(new PcStartup { Name = n, Command = Convert.ToString(k.GetValue(n)), Where = machine ? Lang.T("All users") : Lang.T("Your account"), Approved = approved, Machine = machine, Enabled = IsOn(machine, approved, n) });
         }
 
         static void AddFolder(List<PcStartup> list, string dir, bool machine)
@@ -235,7 +235,7 @@ namespace MacDock
             foreach (string f in Directory.GetFiles(dir))
             {
                 string n = Path.GetFileName(f);
-                if (!n.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) list.Add(new PcStartup { Name = n, Command = f, Where = machine ? "Startup folder, all users" : "Startup folder", Approved = "StartupFolder", Machine = machine, Enabled = IsOn(machine, "StartupFolder", n) });
+                if (!n.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) list.Add(new PcStartup { Name = n, Command = f, Where = machine ? Lang.T("Startup folder, all users") : Lang.T("Startup folder"), Approved = "StartupFolder", Machine = machine, Enabled = IsOn(machine, "StartupFolder", n) });
             }
         }
 
@@ -278,7 +278,7 @@ namespace MacDock
         static string Handler(string key)
         {
             string id = Text(Registry.CurrentUser, key + @"\UserChoice", "ProgId");
-            if (id == null) return "Not set";
+            if (id == null) return Lang.T("Not set");
             string[,] known = { { "ChromeHTML", "Google Chrome" }, { "MSEdge", "Microsoft Edge" }, { "Firefox", "Firefox" }, { "Brave", "Brave" }, { "Opera", "Opera" }, { "Vivaldi", "Vivaldi" }, { "Acro", "Adobe Acrobat" } };
             for (int i = 0; i < known.GetLength(0); i++) if (id.StartsWith(known[i, 0], StringComparison.OrdinalIgnoreCase)) return known[i, 1];
             string name = Text(Registry.ClassesRoot, id + @"\Application", "ApplicationName");
@@ -292,24 +292,24 @@ namespace MacDock
             bool proxy = Dword(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Internet Settings", "ProxyEnable", 0) == 1;
             return new List<PcFact>
             {
-                new PcFact { Name = "Default browser (https)", Value = Handler(url + "https") },
-                new PcFact { Name = "Web links (http)", Value = Handler(url + "http") },
-                new PcFact { Name = "HTML files", Value = Handler(ext + ".html") },
-                new PcFact { Name = "PDF files", Value = Handler(ext + ".pdf") },
-                new PcFact { Name = "SmartScreen for apps and files", Value = smart == "Off" ? "Off" : "On", Good = smart != "Off" },
-                new PcFact { Name = "Proxy server", Value = proxy ? "In use. Check that you set it up" : "None", Good = !proxy }
+                new PcFact { Name = Lang.T("Default browser (https)"), Value = Handler(url + "https") },
+                new PcFact { Name = Lang.T("Web links (http)"), Value = Handler(url + "http") },
+                new PcFact { Name = Lang.T("HTML files"), Value = Handler(ext + ".html") },
+                new PcFact { Name = Lang.T("PDF files"), Value = Handler(ext + ".pdf") },
+                new PcFact { Name = Lang.T("SmartScreen for apps and files"), Value = smart == "Off" ? Lang.T("Off") : Lang.T("On"), Good = smart != "Off" },
+                new PcFact { Name = Lang.T("Proxy server"), Value = proxy ? Lang.T("In use. Check that you set it up") : Lang.T("None"), Good = !proxy }
             };
         }
 
         // ---------- pop-ups ----------
         public static readonly string[][] Tips =
         {
-            new[] { "Tips and suggestions", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled" },
-            new[] { "Suggested content in Settings", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled" },
-            new[] { "Suggestions in Start", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled" },
-            new[] { "Welcome screens after updates", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled" },
-            new[] { "Offers in File Explorer", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications" },
-            new[] { "Ads that use your advertising ID", @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled" }
+            new[] { Lang.T("Tips and suggestions"), @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled" },
+            new[] { Lang.T("Suggested content in Settings"), @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled" },
+            new[] { Lang.T("Suggestions in Start"), @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled" },
+            new[] { Lang.T("Welcome screens after updates"), @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled" },
+            new[] { Lang.T("Offers in File Explorer"), @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications" },
+            new[] { Lang.T("Ads that use your advertising ID"), @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled" }
         };
         const string Toasts = @"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
 
@@ -349,16 +349,16 @@ namespace MacDock
                         {
                             int state = Convert.ToInt32(o["productState"]);
                             bool on = (state & 0x1000) != 0, current = (state & 0x10) == 0;
-                            list.Add(new PcFact { Name = kind[1] + ": " + o["displayName"], Value = !on ? "Off" : current ? "On" : "On, out of date", Good = on && current });
+                            list.Add(new PcFact { Name = string.Format(Lang.T("{0}: {1}"), Lang.T(kind[1]), o["displayName"]), Value = !on ? Lang.T("Off") : current ? Lang.T("On") : Lang.T("On, out of date"), Good = on && current });
                         }
                 }
                 catch (Exception ex) { Program.Log("PC Manager security: " + ex.Message); }
             }
             const string fw = @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\";
             bool wall = new[] { "DomainProfile", "StandardProfile", "PublicProfile" }.All(p => Dword(Registry.LocalMachine, fw + p, "EnableFirewall", 1) == 1);
-            list.Add(new PcFact { Name = "Windows Firewall", Value = wall ? "On" : "Off for some networks", Good = wall || list.Any(f => f.Name.StartsWith("Third-party") && f.Good) });
+            list.Add(new PcFact { Name = Lang.T("Windows Firewall"), Value = wall ? Lang.T("On") : Lang.T("Off for some networks"), Good = wall || list.Any(f => f.Name.StartsWith(Lang.T("Third-party firewall")) && f.Good) });
             bool uac = Dword(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", 1) == 1;
-            list.Add(new PcFact { Name = "User Account Control", Value = uac ? "On" : "Off", Good = uac });
+            list.Add(new PcFact { Name = Lang.T("User Account Control"), Value = uac ? Lang.T("On") : Lang.T("Off"), Good = uac });
             return list;
         }
 
@@ -373,7 +373,7 @@ namespace MacDock
         // Windows Update's local records only: nothing is searched for online or installed.
         public static List<PcFact> Updates()
         {
-            var list = new List<PcFact> { new PcFact { Name = "Restart needed", Value = RestartPending ? "Yes" : "No", Good = !RestartPending } };
+            var list = new List<PcFact> { new PcFact { Name = Lang.T("Restart needed"), Value = RestartPending ? Lang.T("Yes") : Lang.T("No"), Good = !RestartPending } };
             try
             {
                 object au = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.AutoUpdate"));
@@ -381,7 +381,7 @@ namespace MacDock
                 foreach (string[] n in new[] { new[] { "LastSearchSuccessDate", "Last checked" }, new[] { "LastInstallationSuccessDate", "Last installed" } })
                 {
                     object v = Get(results, n[0]);
-                    if (v is DateTime && ((DateTime)v).Year > 2000) list.Add(new PcFact { Name = n[1], Value = DateTime.SpecifyKind((DateTime)v, DateTimeKind.Utc).ToLocalTime().ToString("d MMM yyyy, HH:mm") });
+                    if (v is DateTime && ((DateTime)v).Year > 2000) list.Add(new PcFact { Name = Lang.T(n[1]), Value = DateTime.SpecifyKind((DateTime)v, DateTimeKind.Utc).ToLocalTime().ToString("d MMM yyyy, HH:mm") });
                 }
             }
             catch (Exception ex) { Program.Log("PC Manager updates: " + ex.Message); }

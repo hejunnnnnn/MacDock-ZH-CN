@@ -28,7 +28,7 @@ namespace MacDock
             });
         }
 
-        static string PrivacyLine(CapUse u) { return (u.Kind == 0 ? "Microphone: " : "Camera: ") + u.App; }
+        static string PrivacyLine(CapUse u) { return (u.Kind == 0 ? Lang.T("Microphone: ") : Lang.T("Camera: ")) + u.App; }
 
         string PrivacyText() { return string.Join("\n", privacyUses.Select(PrivacyLine).ToArray()); }
 

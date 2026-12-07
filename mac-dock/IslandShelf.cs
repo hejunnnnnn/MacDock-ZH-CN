@@ -241,7 +241,7 @@ namespace MacDock
             Point cur = PointToClient(Cursor.Position);
 
             if (shelf.Count == 0)
-                g.DrawStringAA(dropOver ? "Drop to add" : "Drag files here", bodyFont, dropOver ? white : gray, area, center);
+                g.DrawStringAA(dropOver ? Lang.T("Drop to add") : Lang.T("Drag files here"), bodyFont, dropOver ? white : gray, area, center);
 
             float tw = area.Width / ShelfCols, icon = 36 * Ds;
             double pos = listWheeling && !listIsClip ? shelfShown.Value : Math.Max(0, Math.Min(shelfShown.Value, rows - ShelfRows));
@@ -306,8 +306,8 @@ namespace MacDock
             DrawDropActions(g, pill, pill.Top + y + ShelfHeight() - DropActionsHeight() - 4, white, alpha);
             if (shelf.Count == 0) return;
             float fy = pill.Top + y + 8 + gridH, bh = 24 * Ds;
-            string count = shelf.Count == 1 ? "1 file" : shelf.Count + " files";
-            if (rows > ShelfRows) count += "  ·  scroll";
+            string count = shelf.Count == 1 ? Lang.T("1 file") : string.Format(Lang.T("{0} files"), shelf.Count);
+            if (rows > ShelfRows) count += Lang.T("  ·  scroll");
             g.DrawStringAA(count, nameFont, gray, new RectangleF(pill.Left + 22, fy, 150 * Ds, bh), new StringFormat(center) { Alignment = StringAlignment.Near });
             float right = pill.Right - 14;
             var clear = new RectangleF(right - 76 * Ds, fy, 76 * Ds, bh);
@@ -320,7 +320,7 @@ namespace MacDock
                 using (var path = Layered.RoundedRect(all, all.Height / 2))
                 using (var pen = new Pen(A(Color.FromArgb(90, 255, 255, 255), alpha), 1f))
                     g.DrawPath(pen, path);
-                g.DrawStringAA("Drag all", nameFont, white, all, center);
+                g.DrawStringAA(Lang.T("Drag all"), nameFont, white, all, center);
                 shelfRects.Add(new ShelfRect { Rect = all, Item = null });
             }
         }

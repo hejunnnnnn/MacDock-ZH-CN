@@ -75,9 +75,9 @@ namespace MacDock
             Ring(g, o, ringC.Value, orange, w, c.Alpha);
 
             float tx = r.Left + left + d + (large ? 10 : 14), bw = (large ? 66 : 74) * c.Scale, right = r.Right - (large ? 12 : 18), tw = right - bw - 8 - tx, lh = (r.Height - 8 * c.Scale) / 3f, ty = r.Top + 4 * c.Scale;
-            string focus = !IslandCfg.PomodoroOn ? "Focus  off" : !PomoActive ? "Focus  " + IslandCfg.FocusMin + " min" : (pomo == PomoState.Focus ? "Focus  " : "Break  ") + Clock(PomoRemain) + (pomoPaused ? "  paused" : "");
-            string water = "Water  " + IslandCfg.WaterCount() + " / " + IslandCfg.WaterGoal;
-            string stand = !IslandCfg.StandOn ? "Stand up  off" : pomo == PomoState.Focus ? "Stand up  after focus" : "Stand up  " + (int)Math.Ceiling(Math.Max(0, (nextStand - DateTime.Now).TotalMinutes)) + " min";
+            string focus = !IslandCfg.PomodoroOn ? Lang.T("Focus  off") : !PomoActive ? string.Format(Lang.T("Focus  {0} min"), IslandCfg.FocusMin) : (pomo == PomoState.Focus ? Lang.T("Focus  ") : Lang.T("Break  ")) + Clock(PomoRemain) + (pomoPaused ? Lang.T("  paused") : "");
+            string water = string.Format(Lang.T("Water  {0} / {1}"), IslandCfg.WaterCount(), IslandCfg.WaterGoal);
+            string stand = !IslandCfg.StandOn ? Lang.T("Stand up  off") : pomo == PomoState.Focus ? Lang.T("Stand up  after focus") : string.Format(Lang.T("Stand up  {0} min"), (int)Math.Ceiling(Math.Max(0, (nextStand - DateTime.Now).TotalMinutes)));
             string[] text = { focus, water, stand };
             Color[] col = { red, blue, orange };
             using (var sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
@@ -99,7 +99,7 @@ namespace MacDock
             using (var fb = new SolidBrush(c.Fade(ButtonFill(text, !PressFx.On && r.Contains(c.Cursor)))))
                 c.G.FillPath(fb, path);
             using (var tb = new SolidBrush(c.Fade(ButtonInk(text))))
-                ButtonLabel(c.G, text, nameFont, tb, r);
+                ButtonLabel(c.G, Lang.T(text), nameFont, tb, r);
         }
     }
 }

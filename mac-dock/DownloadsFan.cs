@@ -559,13 +559,13 @@ namespace MacDock
             {
                 MenuEntry.Item(it.Name.Length > 28 ? it.Name.Substring(0, 25) + "..." : it.Name, null, null), // header
                 MenuEntry.Sep(),
-                MenuEntry.Item("Open", null, () => Open(path)),
-                MenuEntry.Item("Quick Look", null, () => QuickLook.Show(path)),
-                MenuEntry.Item("Show in Folder", null, () => { ThreadPool.QueueUserWorkItem(_ => { try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\""); } catch { } }); }),
-                MenuEntry.Item("Copy Path", null, () => { try { Clipboard.SetText(path); } catch { } }),
+                MenuEntry.Item(Lang.T("Open"), null, () => Open(path)),
+                MenuEntry.Item(Lang.T("Quick Look"), null, () => QuickLook.Show(path)),
+                MenuEntry.Item(Lang.T("Show in Folder"), null, () => { ThreadPool.QueueUserWorkItem(_ => { try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\""); } catch { } }); }),
+                MenuEntry.Item(Lang.T("Copy Path"), null, () => { try { Clipboard.SetText(path); } catch { } }),
                 MenuEntry.Sep(),
-                isDir ? MenuEntry.Item("Copy Name", null, () => { try { Clipboard.SetText(it.Name); } catch { } }) : MenuEntry.Item("Send with LocalSend", null, () => LocalSendPopup.Open(new[] { path })),
-                MenuEntry.Item("Move to Recycle Bin", null, () =>
+                isDir ? MenuEntry.Item(Lang.T("Copy Name"), null, () => { try { Clipboard.SetText(it.Name); } catch { } }) : MenuEntry.Item(Lang.T("Send with LocalSend"), null, () => LocalSendPopup.Open(new[] { path })),
+                MenuEntry.Item(Lang.T("Move to Recycle Bin"), null, () =>
                 {
                     try
                     {

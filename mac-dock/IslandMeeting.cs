@@ -261,7 +261,7 @@ namespace MacDock
                 g.FillPath(fb, path);
             TimeSpan t = DateTime.Now - MeetingWatch.Since;
             string clock = (int)t.TotalMinutes + ":" + t.Seconds.ToString("00");
-            string devices = m.MicMuted ? "Mic muted" : m.Mic && m.Cam ? "Mic and camera on" : m.Cam ? "Camera on" : "Mic on";
+            string devices = m.MicMuted ? Lang.T("Mic muted") : m.Mic && m.Cam ? Lang.T("Mic and camera on") : m.Cam ? Lang.T("Camera on") : Lang.T("Mic on");
             g.DrawStringAA(m.App + "  " + clock, boldFont, white, new RectangleF(pill.Left + 24, top, 200 * Ds, h / 2f + 3), new StringFormat(fmt) { LineAlignment = StringAlignment.Far });
             g.DrawStringAA(devices, nameFont, gray, new RectangleF(pill.Left + 24, top + h / 2f + 3, 200 * Ds, h / 2f - 3), new StringFormat(fmt) { LineAlignment = StringAlignment.Near });
 

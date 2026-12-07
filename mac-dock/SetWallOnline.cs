@@ -59,13 +59,13 @@ namespace MacDock
 
         void OnlineSection()
         {
-            Head("Online gallery");
+            Head(Lang.T("Online gallery"));
             SetCard c = NewCard();
-            Toggle(c, "Online gallery (Wikimedia Commons)", WpOnline.Wanted, v => { SetCfg.SetBool("wallpaper-online", v); BeginInvoke((Action)RebuildWallpaper); });
-            if (!WpOnline.Wanted) { Note("Photos from Wikimedia Commons. Off: never contacted."); return; }
-            PickerRow(c, "Show", WpOnline.Topics, onlineTopic, i => { onlineTopic = i; return true; }, "");
-            Link(c, "Browse", null, () => Fetch(true));
-            Note("Goes online only when you press Browse, More or a picture.");
+            Toggle(c, Lang.T("Online gallery (Wikimedia Commons)"), WpOnline.Wanted, v => { SetCfg.SetBool("wallpaper-online", v); BeginInvoke((Action)RebuildWallpaper); });
+            if (!WpOnline.Wanted) { Note(Lang.T("Photos from Wikimedia Commons. Off: never contacted.")); return; }
+            PickerRow(c, Lang.T("Show"), WpOnline.Topics, onlineTopic, i => { onlineTopic = i; return true; }, "");
+            Link(c, Lang.T("Browse"), null, () => Fetch(true));
+            Note(Lang.T("Goes online only when you press Browse, More or a picture."));
             if (online.Count > 0)
             {
                 var grid = new SetWallGrid();
@@ -77,14 +77,14 @@ namespace MacDock
                 grid.Picked += i => BeginInvoke((Action)(() =>
                 {
                     var p = online[i];
-                    string credit = "Photo: " + p.Author + " (" + p.Licence + ").";
+                    string credit = string.Format(Lang.T("Photo: {0} ({1})."), p.Author, p.Licence);
                     if (WallpaperSaved(p)) { onlineStatus = credit; ApplyWallpaper(() => Wallpapers.UseOnline(WpOnline.PathFor(p))); RebuildWallpaper(); return; }
                     if (onlineBusy) return;
                     onlineGetting = p;
-                    Online(() => { try { WpOnline.Download(p); onlineStatus = credit; } finally { onlineGetting = null; } }, "Downloading the 4K picture...");
+                    Online(() => { try { WpOnline.Download(p); onlineStatus = credit; } finally { onlineGetting = null; } }, Lang.T("Downloading the 4K picture..."));
                 }));
                 Add(grid);
-                if (onlineNext > 0) Link(NewCard(), "More", null, () => Fetch(false));
+                if (onlineNext > 0) Link(NewCard(), Lang.T("More"), null, () => Fetch(false));
             }
             if (onlineStatus.Length > 0) Note(onlineStatus);
         }
@@ -107,10 +107,10 @@ namespace MacDock
                     if (fresh) online.Clear();
                     online.AddRange(found);
                     onlineNext = next;
-                    onlineStatus = online.Count == 0 ? "No pictures found." : "";
+                    onlineStatus = online.Count == 0 ? Lang.T("No pictures found.") : "";
                     RebuildWallpaper();
                 });
-            }, "Loading pictures...");
+            }, Lang.T("Loading pictures..."));
         }
 
         // One network job at a time, off the UI thread.
@@ -123,7 +123,7 @@ namespace MacDock
             System.Threading.Tasks.Task.Run(() =>
             {
                 try { job(); if (onlineStatus == busy) onlineStatus = ""; }
-                catch (Exception ex) { Program.Log(ex); onlineStatus = "Couldn't reach the gallery or save the picture. Check the connection and try again."; }
+                catch (Exception ex) { Program.Log(ex); onlineStatus = Lang.T("Couldn't reach the gallery or save the picture. Check the connection and try again."); }
                 onlineBusy = false;
                 OnUi(RebuildWallpaper);
             });

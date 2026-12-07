@@ -126,12 +126,12 @@ namespace MacDock
             {
                 string[] there = folders.Where(d => !Blocked(d) && Directory.Exists(d) && (File.GetAttributes(d) & FileAttributes.ReparsePoint) == 0).ToArray();
                 if (there.Length == 0) return;
-                kinds.Add(new PcJunk { Name = name, Note = Running(running) ? "Quit " + running[0] + " first. Skipped while it is open" : note, Folders = there, MinAgeHours = 168, Apps = running, Cache = true, YourCall = true });
+                kinds.Add(new PcJunk { Name = name, Note = Running(running) ? string.Format(Lang.T("Quit {0} first. Skipped while it is open"), running[0]) : note, Folders = there, MinAgeHours = 168, Apps = running, Cache = true, YourCall = true });
             };
-            add("Gradle and Cargo caches", "Downloaded again by the next build, which will be slow", new[] { "java", "cargo" }, new[] { Path.Combine(home, @".gradle\caches"), Path.Combine(home, @".cargo\registry\cache") });
-            add("Maven and NuGet packages", "Downloaded again. Packages you installed by hand are lost", new[] { "java", "devenv" }, new[] { Path.Combine(home, @".m2\repository"), Path.Combine(home, @".nuget\packages") });
-            add("Adobe media cache", "Premiere and After Effects rebuild it when a project opens", new[] { "Adobe Premiere Pro", "AfterFX" }, new[] { Path.Combine(roaming, @"Adobe\Common\Media Cache Files"), Path.Combine(roaming, @"Adobe\Common\Media Cache") });
-            add("Driver installer leftovers", "NVIDIA and AMD setup files. Needed only to reinstall a driver", null, new[] { Path.Combine(drive, @"NVIDIA\DisplayDriver"), Path.Combine(drive, "AMD") });
+            add(Lang.T("Gradle and Cargo caches"), Lang.T("Downloaded again by the next build, which will be slow"), new[] { "java", "cargo" }, new[] { Path.Combine(home, @".gradle\caches"), Path.Combine(home, @".cargo\registry\cache") });
+            add(Lang.T("Maven and NuGet packages"), Lang.T("Downloaded again. Packages you installed by hand are lost"), new[] { "java", "devenv" }, new[] { Path.Combine(home, @".m2\repository"), Path.Combine(home, @".nuget\packages") });
+            add(Lang.T("Adobe media cache"), Lang.T("Premiere and After Effects rebuild it when a project opens"), new[] { "Adobe Premiere Pro", "AfterFX" }, new[] { Path.Combine(roaming, @"Adobe\Common\Media Cache Files"), Path.Combine(roaming, @"Adobe\Common\Media Cache") });
+            add(Lang.T("Driver installer leftovers"), Lang.T("NVIDIA and AMD setup files. Needed only to reinstall a driver"), null, new[] { Path.Combine(drive, @"NVIDIA\DisplayDriver"), Path.Combine(drive, "AMD") });
         }
     }
 
@@ -164,22 +164,22 @@ namespace MacDock
         {
             if (Mapping)
             {
-                l.Add(new Item { Title = "Measuring " + map.Root.Path, Sub = map.Seen.ToString("N0") + " files", Sweep = true, Bar = 0, Button = "Cancel", Run = () => { map.Cancel = true; map = null; Invalidate(); } });
+                l.Add(new Item { Title = string.Format(Lang.T("Measuring {0}"), map.Root.Path), Sub = string.Format(Lang.T("{0} files"), map.Seen.ToString("N0")), Sweep = true, Bar = 0, Button = Lang.T("Cancel"), Run = () => { map.Cancel = true; map = null; Invalidate(); } });
                 return;
             }
             if (at == null)
             {
-                l.Add(Head("Choose a drive. Nothing is changed or deleted here"));
+                l.Add(Head(Lang.T("Choose a drive. Nothing is changed or deleted here")));
                 foreach (VolumeRow each in Volumes.Rows)
                 {
                     VolumeRow v = each;
                     if (!CanClean(v.Root)) continue;
-                    l.Add(new Item { Title = v.Title, Sub = Size_(v.Used) + " used of " + Size_(v.Total), Bar = v.Fraction, Button = "Map", Run = () => MapDrive(v.Root) });
+                    l.Add(new Item { Title = v.Title, Sub = string.Format(Lang.T("{0} used of {1}"), Size_(v.Used), Size_(v.Total)), Bar = v.Fraction, Button = Lang.T("Map"), Run = () => MapDrive(v.Root) });
                 }
                 return;
             }
             PcDir here = at;
-            l.Add(new Item { Title = here.Path, Sub = "Measured size of what this account can read", Value = Size_(here.Size), Button = here.Up == null ? "Drives" : "Back", Run = () => Into(here.Up), Second = "Show", Run2 = () => Reveal(here.Path) });
+            l.Add(new Item { Title = here.Path, Sub = Lang.T("Measured size of what this account can read"), Value = Size_(here.Size), Button = here.Up == null ? Lang.T("Drives") : Lang.T("Back"), Run = () => Into(here.Up), Second = Lang.T("Show"), Run2 = () => Reveal(here.Path) });
             var rows = here.Dirs.Select(d => new { Size = d.Size, Dir = d, File = (PcFile)null }).Concat(here.Files.Select(f => new { Size = f.Size, Dir = (PcDir)null, File = f })).OrderByDescending(r => r.Size).Take(100);
             foreach (var each in rows)
             {
@@ -188,11 +188,11 @@ namespace MacDock
                 string full = r.Dir != null ? r.Dir.Path : r.File.Path;
                 l.Add(new Item
                 {
-                    Title = Path.GetFileName(full), Sub = r.Dir != null ? "Folder" : "File", Value = Size_(r.Size), Bar = here.Size > 0 ? (double)r.Size / here.Size : 0,
-                    Button = r.Dir != null ? "Open" : "Show", Run = r.Dir != null ? (Action)(() => Into(r.Dir)) : () => Reveal(full)
+                    Title = Path.GetFileName(full), Sub = r.Dir != null ? Lang.T("Folder") : Lang.T("File"), Value = Size_(r.Size), Bar = here.Size > 0 ? (double)r.Size / here.Size : 0,
+                    Button = r.Dir != null ? Lang.T("Open") : Lang.T("Show"), Run = r.Dir != null ? (Action)(() => Into(r.Dir)) : () => Reveal(full)
                 });
             }
-            if (here.RestCount > 0) l.Add(new Item { Title = here.RestCount.ToString("N0") + " smaller files", Value = Size_(here.Rest) });
+            if (here.RestCount > 0) l.Add(new Item { Title = string.Format(Lang.T("{0} smaller files"), here.RestCount.ToString("N0")), Value = Size_(here.Rest) });
         }
 
         // ---------- games not played lately ----------
@@ -201,23 +201,23 @@ namespace MacDock
         void AddUnplayed(List<Item> l)
         {
             if (unplayed == null || unplayed.Count == 0) return;
-            l.Add(Head("Steam games not played for 2 months"));
+            l.Add(Head(Lang.T("Steam games not played for 2 months")));
             foreach (PcGame2 each in unplayed)
             {
                 PcGame2 g = each;
                 l.Add(new Item
                 {
-                    Title = g.Name, Sub = g.Played == DateTime.MinValue ? "No play recorded" : "Last played " + g.Played.ToLocalTime().ToString("d MMM yyyy"),
-                    Value = Size_(g.Size), Button = "Uninstall", Run = () => UninstallGame(g)
+                    Title = g.Name, Sub = g.Played == DateTime.MinValue ? Lang.T("No play recorded") : string.Format(Lang.T("Last played {0}"), g.Played.ToLocalTime().ToString("d MMM yyyy")),
+                    Value = Size_(g.Size), Button = Lang.T("Uninstall"), Run = () => UninstallGame(g)
                 });
             }
         }
 
         void UninstallGame(PcGame2 g)
         {
-            if (!Sure("Uninstall “" + g.Name + "”?", "Steam opens and does the uninstall (" + Size_(g.Size) + "). Saves kept only on this PC may be lost.", "Open Steam")) return;
-            try { Process.Start("steam://uninstall/" + g.Id); status = "Finish in Steam, then press F5."; }
-            catch (Exception ex) { Program.Log(ex); status = "Steam couldn't be opened."; }
+            if (!Sure(string.Format(Lang.T("Uninstall “{0}”?"), g.Name), string.Format(Lang.T("Steam opens and does the uninstall ({0}). Saves kept only on this PC may be lost."), Size_(g.Size)), Lang.T("Open Steam"))) return;
+            try { Process.Start("steam://uninstall/" + g.Id); status = Lang.T("Finish in Steam, then press F5."); }
+            catch (Exception ex) { Program.Log(ex); status = Lang.T("Steam couldn't be opened."); }
             Invalidate();
         }
     }

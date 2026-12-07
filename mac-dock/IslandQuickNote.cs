@@ -29,10 +29,10 @@ namespace MacDock
             float s = c.Scale;
             Graphics g = c.G;
             string text = NoteText;
-            CardHeader(c, r, "note", "Quick Note", SysYellow);
+            CardHeader(c, r, "note", Lang.T("Quick Note"), SysYellow);
             bool copied = IslandTime.Now - noteCopiedT < 1.2;
-            CardButton(c, r.Right - 18, r.Top + 17 * s, 56 * s, 24 * s, noteUndo != null ? "Undo" : "Clear", NoteClear);
-            CardButton(c, r.Right - 18 - 62 * s, r.Top + 17 * s, 56 * s, 24 * s, copied ? "Copied" : "Copy", NoteCopy);
+            CardButton(c, r.Right - 18, r.Top + 17 * s, 56 * s, 24 * s, noteUndo != null ? Lang.T("Undo") : Lang.T("Clear"), NoteClear);
+            CardButton(c, r.Right - 18 - 62 * s, r.Top + 17 * s, 56 * s, 24 * s, copied ? Lang.T("Copied") : Lang.T("Copy"), NoteCopy);
 
             var box = new RectangleF(r.Left + 18, r.Top + 32 * s, r.Width - 36, r.Height - 34 * s);
             float lh = 18 * s;
@@ -53,7 +53,7 @@ namespace MacDock
             var lines = new List<KeyValuePair<int, string>>(); // start index, text: for placing the caret by click
             using (var sf = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoClip, LineAlignment = StringAlignment.Center })
             {
-                if (text.Length == 0 && !noteTyping) CardText(c, "Click to type a note", bodyFont, Secondary, box.Left, box.Top, box.Width, lh);
+                if (text.Length == 0 && !noteTyping) CardText(c, Lang.T("Click to type a note"), bodyFont, Secondary, box.Left, box.Top, box.Width, lh);
                 for (int i = top; i < starts.Count && i < top + rows; i++)
                 {
                     int from = starts[i], to = i + 1 < starts.Count ? starts[i + 1] : text.Length;

@@ -44,7 +44,7 @@ namespace MacDock
         // Icon and text of a control on top of an already painted tile.
         public static void Content(Graphics g, CcInfo info, RectangleF r, float s)
         {
-            string name = Panels.CcName(info.Id) ?? info.Name;
+            string name = Panels.CcName(info.Id) ?? Lang.T(info.Name);
             Font title = Typography.Heading(), small = Typography.Caption();
             Color fg = Color.White;
             float u = CcLayout.Unit * s;

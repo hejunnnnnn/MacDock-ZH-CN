@@ -92,7 +92,7 @@ namespace MacDock
 
         CalculatorApp() : base(Target)
         {
-            Text = "Calculator";
+            Text = Lang.T("Calculator");
             AutoScaleMode = AutoScaleMode.None;
             item = DeskWidgets.CalculatorWidget() ?? own;
             if (!historyRead)
@@ -261,7 +261,7 @@ namespace MacDock
             for (int i = 0; i < 4; i++)
             {
                 int to_ = i;
-                Add(new Rectangle(m + i * each, P(10), each, P(28)), i == 1 && each < P(76) ? "Science" : i == 2 && each < P(84) ? "Prog." : modes[i], 3, () => { mode = to_; Resize_(); }, mode == i);
+                Add(new Rectangle(m + i * each, P(10), each, P(28)), i == 1 && each < P(76) ? Lang.T("Science") : i == 2 && each < P(84) ? Lang.T("Prog.") : Lang.T(modes[i]), 3, () => { mode = to_; Resize_(); }, mode == i);
             }
             Add(new Rectangle(w - m - P(28), P(10), P(28), P(28)), "≡", 3, () => { history = !history; Resize_(); }, history);
             if (mode == 0) Grid(new Rectangle(m, P(160), w - 2 * m, h - P(160) - m), basic, 4, Style, Press);
@@ -300,7 +300,7 @@ namespace MacDock
             else
             {
                 var pick = new Rectangle(m, P(52), w - 2 * m, P(30));
-                Add(pick, kinds[kind][0] + "  ▾", 3, () => Choose(pick, kinds.Select(k => k[0]), i => { kind = i; from = kinds[i][1]; to = kinds[i][2]; }));
+                Add(pick, (kinds[kind][0] == "Volume" ? Lang.TC("apps:Volume", "Volume") : Lang.T(kinds[kind][0])) + "  ▾", 3, () => Choose(pick, kinds.Select(k => k[0] == "Volume" ? Lang.TC("apps:Volume", k[0]) : Lang.T(k[0])), i => { kind = i; from = kinds[i][1]; to = kinds[i][2]; }));
                 var a = new Rectangle(w - m - P(86), P(92), P(86), P(30));
                 var b = new Rectangle(w - m - P(86), P(152), P(86), P(30));
                 Add(a, from + "  ▾", 3, () => Choose(a, kinds[kind].Skip(1), i => from = kinds[kind][i + 1]));
@@ -471,17 +471,17 @@ namespace MacDock
                 Figures(g, amount, one, 32, Ink);
                 if (v != null && v.EndsWith(" " + to, StringComparison.OrdinalIgnoreCase)) v = v.Substring(0, v.Length - to.Length - 1);
                 Figures(g, v ?? "—", two, 32, orange);
-                Say(g, Note_ == NetCfg.Blocked ? "Currency is off: Settings, Island, Internet features" : Note_, Typography.Secondary(), soft, new Rectangle(m, P(196), w - 2 * m, P(30)), TextFormatFlags.HorizontalCenter);
+                Say(g, Note_ == NetCfg.Blocked ? Lang.T("Currency is off: Settings, Island, Internet features") : Note_, Typography.Secondary(), soft, new Rectangle(m, P(196), w - 2 * m, P(30)), TextFormatFlags.HorizontalCenter);
             }
 
             if (history)
             {
                 using (var pen = new Pen(Wash(24, 28))) g.DrawLine(pen, w, 0, w, h);
-                Say(g, "History", Typography.Heading(), Ink, new Rectangle(w + m, P(10), P(196), P(28)));
+                Say(g, Lang.T("History"), Typography.Heading(), Ink, new Rectangle(w + m, P(10), P(196), P(28)));
                 var clear = new Rectangle(w + P(150), P(10), P(60), P(28));
-                Say(g, "Clear", Typography.Secondary(), Accent, clear, TextFormatFlags.Right);
+                Say(g, Lang.T("Clear"), Typography.Secondary(), Accent, clear, TextFormatFlags.Right);
                 Add(clear, "", 3, () => { DeskArt.Sums.Clear(); Invalidate(); });
-                if (DeskArt.Sums.Count == 0) Say(g, "No sums yet", Typography.Secondary(), soft, new Rectangle(w + m, P(48), P(196), P(24)));
+                if (DeskArt.Sums.Count == 0) Say(g, Lang.T("No sums yet"), Typography.Secondary(), soft, new Rectangle(w + m, P(48), P(196), P(24)));
                 for (int i = 0; i < DeskArt.Sums.Count && P(44) + (i + 1) * P(48) <= h; i++)
                 {
                     string[] s = DeskArt.Sums[i].Split(new[] { " = " }, StringSplitOptions.None);

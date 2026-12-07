@@ -121,13 +121,13 @@ namespace MacDock
         void CopyPaths(string[] files)
         {
             try { Clipboard.SetText(string.Join("\r\n", files), TextDataFormat.UnicodeText); }
-            catch { ActionToast("Copy failed", "Clipboard is busy", "doc.on.doc", Color.FromArgb(255, 69, 58), 2.5); return; }
-            ActionToast(files.Length == 1 ? "Path copied" : files.Length + " paths copied", "", "doc.on.doc", Color.FromArgb(10, 132, 255), 2);
+            catch { ActionToast(Lang.T("Copy failed"), Lang.T("Clipboard is busy"), "doc.on.doc", Color.FromArgb(255, 69, 58), 2.5); return; }
+            ActionToast(files.Length == 1 ? Lang.T("Path copied") : string.Format(Lang.T("{0} paths copied"), files.Length), "", "doc.on.doc", Color.FromArgb(10, 132, 255), 2);
         }
 
         void ZipDropped(string[] files)
         {
-            ActionToast("Zipping…", "", "doc.zipper", Color.FromArgb(255, 214, 10), 2);
+            ActionToast(Lang.T("Zipping…"), "", "doc.zipper", Color.FromArgb(255, 214, 10), 2);
             var t = new System.Threading.Thread(delegate ()
             {
                 string made = null, error = null;
@@ -137,12 +137,12 @@ namespace MacDock
                 {
                     BeginInvoke((Action)delegate
                     {
-                        if (made == null) { ActionToast("Zip failed", Typography.Safe(error), "doc.zipper", Color.FromArgb(255, 69, 58), 4); return; }
+                        if (made == null) { ActionToast(Lang.T("Zip failed"), Typography.Safe(error), "doc.zipper", Color.FromArgb(255, 69, 58), 4); return; }
                         Program.Log("island zip: made " + made);
                         ShelfAdd(new[] { made }); // ready to drag out
                         string name = Path.GetFileName(made);
                         if (name.Length > 24) name = name.Substring(0, 14) + "…" + name.Substring(name.Length - 8);
-                        ActionToast("Zipped", Typography.Safe(name), "doc.zipper", Color.FromArgb(48, 209, 88), 3);
+                        ActionToast(Lang.T("Zipped"), Typography.Safe(name), "doc.zipper", Color.FromArgb(48, 209, 88), 3);
                     });
                 }
                 catch { }
@@ -173,7 +173,7 @@ namespace MacDock
                     g.FillPath(fb, path);
                 if (i == ActReduce || i == ActConvert) ImageToolUi.Glyph(g, i == ActConvert, r.Left + r.Width / 2f, shown.Top + 18 * Ds, (hot ? 0.95f : 0.82f) * Ds, A(Color.White, alpha));
                 else IslandSharp.Cc(g, ActionGlyphs[i], r.Left + r.Width / 2f, shown.Top + 18 * Ds, (hot ? 0.95f : 0.82f) * Ds, A(Color.White, alpha));
-                g.DrawStringAA(ActionNames[i], nameFont, white, new RectangleF(r.Left, shown.Bottom - 22 * Ds, r.Width, 18 * Ds), center);
+                g.DrawStringAA(Lang.T(ActionNames[i]), nameFont, white, new RectangleF(r.Left, shown.Bottom - 22 * Ds, r.Width, 18 * Ds), center);
             }
         }
     }

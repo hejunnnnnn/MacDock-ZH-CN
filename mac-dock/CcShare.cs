@@ -101,7 +101,7 @@ namespace MacDock
                 try
                 {
                     using (var owner = new Form { TopMost = true, ShowInTaskbar = false, Opacity = 0, StartPosition = FormStartPosition.Manual, Location = new Point(-2000, -2000), Size = new Size(1, 1) })
-                    using (var dlg = new MacOpenDialog { Multiselect = true, Title = "Send files", CheckFileExists = true })
+                    using (var dlg = new MacOpenDialog { Multiselect = true, Title = Lang.T("Send files"), CheckFileExists = true })
                     {
                         owner.Show();
                         if (dlg.ShowDialog(owner) == DialogResult.OK) picked = dlg.FileNames;
@@ -129,7 +129,7 @@ namespace MacDock
         public static List<PanelRow> Rows()
         {
             int tall = server != null ? 410 : 128;
-            return new List<PanelRow> { PanelRow.Title("File Share"), new PanelRow { Kind = RowKind.Custom, Tall = tall } };
+            return new List<PanelRow> { PanelRow.Title(Lang.T("File Share")), new PanelRow { Kind = RowKind.Custom, Tall = tall } };
         }
     }
 
@@ -153,7 +153,7 @@ namespace MacDock
             PanelRow tile = p.rows.FirstOrDefault(r => SheetOf(r) == "share");
             if (tile == null)
             {
-                tile = PanelRow.Tile("File Share", "", "iphone", false, true, null);
+                tile = PanelRow.Tile(Lang.T("File Share"), "", "iphone", false, true, null);
                 tile.Key = "iphone#x";
                 tile.Rect = new Rectangle(Gutter, Gutter, Sx(CcLayout.Unit), Sx(CcLayout.Unit));
             }
@@ -170,19 +170,19 @@ namespace MacDock
             if (server == null)
             {
                 bool off = !PhoneShareServer.Enabled, failed = !off && ShareCard.Problem.Length > 0;
-                MediaText(g, off ? "File Share is off" : failed ? "Can't start" : "File Share stopped", semibold, fg, line(24), StringAlignment.Center);
-                MediaText(g, failed ? ShareCard.Problem : "Opens a page on your Wi-Fi only", small, dim, line(18), StringAlignment.Center);
-                if (!failed) MediaText(g, "while this card is open.", small, dim, line(18), StringAlignment.Center);
-                ShareButton(g, new Rectangle(x, rc.Bottom - Sx(42), w, Sx(34)), off ? "Turn On" : "Try Again", null, Blue, Color.White,
+                MediaText(g, off ? Lang.T("File Share is off") : failed ? Lang.T("Can't start") : Lang.T("File Share stopped"), semibold, fg, line(24), StringAlignment.Center);
+                MediaText(g, failed ? ShareCard.Problem : Lang.T("Opens a page on your Wi-Fi only"), small, dim, line(18), StringAlignment.Center);
+                if (!failed) MediaText(g, Lang.T("while this card is open."), small, dim, line(18), StringAlignment.Center);
+                ShareButton(g, new Rectangle(x, rc.Bottom - Sx(42), w, Sx(34)), off ? Lang.T("Turn On") : Lang.T("Try Again"), null, Blue, Color.White,
                     () => { PhoneShareServer.Enabled = true; ShareCard.Begin(); SheetSet(ShareCard.Rows()); });
                 return;
             }
-            MediaText(g, "Scan with a phone camera on the same Wi-Fi", small, dim, line(20), StringAlignment.Center);
+            MediaText(g, Lang.T("Scan with a phone camera on the same Wi-Fi"), small, dim, line(20), StringAlignment.Center);
             y += Sx(8);
             DrawQr(g, new Rectangle(x + (w - Sx(188)) / 2, y, Sx(188), Sx(188)));
             y += Sx(198);
-            MediaText(g, "Code " + server.Code, semibold, fg, line(22), StringAlignment.Center);
-            MediaText(g, "or open " + server.Address, small, dim, line(18), StringAlignment.Center);
+            MediaText(g, string.Format(Lang.T("Code {0}"), server.Code), semibold, fg, line(22), StringAlignment.Center);
+            MediaText(g, string.Format(Lang.T("or open {0}"), server.Address), small, dim, line(18), StringAlignment.Center);
             y += Sx(8);
             MediaText(g, server.Headline, body, fg, line(20), StringAlignment.Center);
             MediaText(g, server.Note, small, dim, line(18), StringAlignment.Center);
@@ -190,9 +190,9 @@ namespace MacDock
             if (done >= 0) MediaBar(g, new Rectangle(x + Sx(16), y + Sx(3), w - Sx(32), Sx(4)), done / 100.0, Blue);
             int half = (w - Sx(8)) / 2, top = rc.Bottom - Sx(84);
             Color pill = Color.FromArgb(30, fg);
-            ShareButton(g, new Rectangle(x, top, half, Sx(34)), "Add Files", "plus", pill, fg, () => { ShareCard.Pick(); BeginClose(); });
-            ShareButton(g, new Rectangle(x + w - half, top, half, Sx(34)), "Received", "folder", pill, fg, ShareCard.OpenReceived);
-            ShareButton(g, new Rectangle(x, top + Sx(42), w, Sx(34)), "Stop Sharing", "stop",
+            ShareButton(g, new Rectangle(x, top, half, Sx(34)), Lang.T("Add Files"), "plus", pill, fg, () => { ShareCard.Pick(); BeginClose(); });
+            ShareButton(g, new Rectangle(x + w - half, top, half, Sx(34)), Lang.T("Received"), "folder", pill, fg, ShareCard.OpenReceived);
+            ShareButton(g, new Rectangle(x, top + Sx(42), w, Sx(34)), Lang.T("Stop Sharing"), "stop",
                 Theme.Light ? Color.FromArgb(255, 59, 48) : Color.FromArgb(255, 69, 58), Color.White, () => { ShareCard.StopOnLeave(); CollapseMedia(); });
         }
 

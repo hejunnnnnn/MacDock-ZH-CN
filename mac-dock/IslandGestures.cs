@@ -360,10 +360,10 @@ namespace MacDock
     {
         void IslandGestureSettings(SetCard c)
         {
-            Toggle(c, "Touchpad gestures", SetCfg.GetBool("island-gestures", true), v => SetCfg.SetBool("island-gestures", v));
+            Toggle(c, Lang.T("Touchpad gestures"), SetCfg.GetBool("island-gestures", true), v => SetCfg.SetBool("island-gestures", v));
             string cur = SetCfg.Get("island-gesture-natural");
-            PickerRow(c, "Natural direction", new[] { "Follow Windows", "On", "Off" }, cur == null ? 0 : cur == "on" ? 1 : 2,
-                i => { SetCfg.Set("island-gesture-natural", i == 0 ? null : i == 1 ? "on" : "off", false); return true; }, "Couldn't save");
+            PickerRow(c, Lang.T("Natural direction"), new[] { Lang.T("Follow Windows"), Lang.T("On"), Lang.T("Off") }, cur == null ? 0 : cur == "on" ? 1 : 2,
+                i => { SetCfg.Set("island-gesture-natural", i == 0 ? null : i == 1 ? "on" : "off", false); return true; }, Lang.T("Couldn't save"));
         }
     }
 }

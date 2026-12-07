@@ -107,29 +107,29 @@ namespace MacDock
     {
         void IslandFeelSettings()
         {
-            Head("Feel and idle shape");
+            Head(Lang.T("Feel and idle shape"));
             SetCard c = NewCard();
             HubToggle(c, "Pulse when tapped", "island-tap-pulse", true);
-            ChoiceRow(c, "Idle shape", "island-idle-shape", new[] { "dot", "time", "hidden" }, new[] { "Dot", "Pill with time", "Hidden until hover" });
+            ChoiceRow(c, Lang.T("Idle shape"), "island-idle-shape", new[] { "dot", "time", "hidden" }, new[] { "Dot", "Pill with time", "Hidden until hover" });
         }
 
         void FocusModeSettings()
         {
-            Head("Focus modes");
+            Head(Lang.T("Focus modes"));
             SetCard c = NewCard();
-            ChoiceRow(c, "Focus mode", "island-focus-mode", IslandRules.Modes, IslandRules.ModeNames);
+            ChoiceRow(c, Lang.T("Focus mode"), "island-focus-mode", IslandRules.Modes, IslandRules.ModeNames);
             string mode = IslandRules.Mode;
             if (mode != "off")
                 for (int i = 0; i < IslandRules.Kinds.Length; i++)
                 {
                     string kind = IslandRules.Kinds[i];
-                    Toggle(c, "Allow: " + IslandRules.KindNames[i], IslandRules.ModeAllows(mode, kind), v => IslandRules.SetAllows(mode, kind, v));
+                    Toggle(c, string.Format(Lang.T("Allow: {0}"), Lang.T(IslandRules.KindNames[i])), IslandRules.ModeAllows(mode, kind), v => IslandRules.SetAllows(mode, kind, v));
                 }
-            Note("A Focus mode chooses which pop-ups appear.");
+            Note(Lang.T("A Focus mode chooses which pop-ups appear."));
 
-            Head("Apps allowed on the island");
+            Head(Lang.T("Apps allowed on the island"));
             List<string> apps = IslandRules.SeenApps();
-            if (apps.Count == 0) { Note("Apps appear here after their first notification."); return; }
+            if (apps.Count == 0) { Note(Lang.T("Apps appear here after their first notification.")); return; }
             c = NewCard();
             foreach (string a in apps)
             {
@@ -152,7 +152,7 @@ namespace MacDock
         void ChoiceRow(SetCard card, string label, string key, string[] values, string[] names)
         {
             int at = Math.Max(0, Array.IndexOf(values, SetCfg.Get(key)));
-            Link(card, label, names[at], () =>
+            Link(card, Lang.T(label), Lang.T(names[at]), () =>
             {
                 SetCfg.Set(key, values[(at + 1) % values.Length], false);
                 BuildPage(current);

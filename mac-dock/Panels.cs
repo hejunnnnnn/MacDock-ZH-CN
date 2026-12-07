@@ -688,7 +688,7 @@ namespace MacDock
             using (var tb = new SolidBrush(fg))
             using (var ab = new SolidBrush(Color.FromArgb(150, fg)))
             {
-                g.DrawStringAA(m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : "Not Playing", tileTitle, tb, new Rectangle(tx, rc.Top + (hasArtist ? 16 : 26), tw, 22), left);
+                g.DrawStringAA(m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : Lang.T("Not Playing"), tileTitle, tb, new Rectangle(tx, rc.Top + (hasArtist ? 16 : 26), tw, 22), left);
                 if (hasArtist) g.DrawStringAA(m.Artist, tileTitle, ab, new Rectangle(tx, rc.Top + 38, tw, 22), left);
             }
 
@@ -1513,14 +1513,14 @@ namespace MacDock
             List<PanelRow> rows;
             switch (id)
             {
-                case "wifi": rows = new List<PanelRow> { PanelRow.Title("Wi-Fi"), PanelRow.Info("Status", "Scanning...") }; break;
-                case "bluetooth": rows = new List<PanelRow> { PanelRow.Title("Bluetooth"), PanelRow.Info("Status", "Checking...") }; break;
+                case "wifi": rows = new List<PanelRow> { PanelRow.Title(Lang.T("Wi-Fi")), PanelRow.Info(Lang.T("Status"), Lang.T("Scanning...")) }; break;
+                case "bluetooth": rows = new List<PanelRow> { PanelRow.Title(Lang.T("Bluetooth")), PanelRow.Info(Lang.T("Status"), Lang.T("Checking...")) }; break;
                 case "sound": rows = SoundRows(null, null, null); break;
                 case "battery": rows = BatteryRows(); break;
                 case "control": rows = new List<PanelRow>(); break;
-                case "localsend": rows = new List<PanelRow> { PanelRow.Title("LocalSend"), PanelRow.Info("Status", "Looking for devices...") }; break;
+                case "localsend": rows = new List<PanelRow> { PanelRow.Title("LocalSend"), PanelRow.Info(Lang.T("Status"), Lang.T("Looking for devices...")) }; break;
                 case "airdrop": rows = AirDropRows(); break;
-                case "cast": rows = new List<PanelRow> { PanelRow.Title("Screen Mirroring"), PanelRow.Info("Status", "Looking for displays...") }; break;
+                case "cast": rows = new List<PanelRow> { PanelRow.Title(Lang.T("Screen Mirroring")), PanelRow.Info(Lang.T("Status"), Lang.T("Looking for displays...")) }; break;
                 case "nightlight": rows = NightLightRows(); break;
                 case "accessibility": rows = AccessibilityRows(); break;
                 case "hearing": rows = HearingRows(); break;
@@ -1641,49 +1641,49 @@ namespace MacDock
             else { linked = Mirror.ConnectedName(); mode = Mirror.Mode(); castSeen = Tuple.Create(linked, mode); }
 
             var rows = new List<PanelRow>();
-            rows.Add(PanelRow.Title("Screen Mirroring"));
+            rows.Add(PanelRow.Title(Lang.T("Screen Mirroring")));
             if (linked != null)
             {
-                PanelRow cur = PanelRow.Item(linked, "Disconnect", true, null);
+                PanelRow cur = PanelRow.Item(linked, Lang.T("Disconnect"), true, null);
                 cur.KeepOpen = true;
                 cur.Click = () =>
                 {
-                    cur.Sub = "Disconnecting...";
+                    cur.Sub = Lang.T("Disconnecting...");
                     Task.Run(() => { Mirror.Disconnect(); System.Threading.Thread.Sleep(900); Background(panel, () => CastRows(panel)); });
                 };
                 rows.Add(cur);
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Header("Displays"));
+            rows.Add(PanelRow.Header(Lang.T("Displays")));
             List<MirrorDevice> found = Mirror.Devices();
             foreach (MirrorDevice dev in found.Take(8))
             {
                 bool on = dev.Name == linked;
-                rows.Add(PanelRow.Item(dev.Name, on ? "Connected" : "Connect", on, Mirror.OpenConnect));
+                rows.Add(PanelRow.Item(dev.Name, on ? Lang.T("Connected") : Lang.T("Connect"), on, Mirror.OpenConnect));
             }
             if (found.Count == 0)
             {
                 if (Mirror.Scanning)
                 {
-                    PanelRow looking = PanelRow.Item("Looking for displays...", null, false, null);
+                    PanelRow looking = PanelRow.Item(Lang.T("Looking for displays..."), null, false, null);
                     looking.Spin = true;
                     rows.Add(looking);
                 }
-                else rows.Add(PanelRow.Info("No displays found", "Turn on the display and its wireless mode"));
+                else rows.Add(PanelRow.Info(Lang.T("No displays found"), Lang.T("Turn on the display and its wireless mode")));
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Header("Display mode"));
+            rows.Add(PanelRow.Header(Lang.T("Display mode")));
             foreach (KeyValuePair<string, int> m in CastModes)
             {
                 int topology = m.Value;
-                PanelRow item = PanelRow.Item(m.Key, null, mode == topology, null);
+                PanelRow item = PanelRow.Item(Lang.T(m.Key), null, mode == topology, null);
                 item.KeepOpen = true;
                 item.Click = () => Task.Run(() => { Mirror.SetMode(topology); System.Threading.Thread.Sleep(700); Background(panel, () => CastRows(panel)); });
                 rows.Add(item);
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Connect to a wireless display...", Mirror.OpenConnect));
-            rows.Add(PanelRow.Button("Display Settings...", Open("ms-settings:display")));
+            rows.Add(PanelRow.Button(Lang.T("Connect to a wireless display..."), Mirror.OpenConnect));
+            rows.Add(PanelRow.Button(Lang.T("Display Settings..."), Open("ms-settings:display")));
             return rows;
         }
 
@@ -1704,7 +1704,7 @@ namespace MacDock
         static PanelRow CastTile()
         {
             string linked = castSeen != null ? castSeen.Item1 : null;
-            return PanelRow.Tile("Mirroring", linked ?? "", "mirror", linked != null, true, Go("cast"));
+            return PanelRow.Tile(Lang.T("Mirroring"), linked ?? "", "mirror", linked != null, true, Go("cast"));
         }
 
         // Quick pass (multicast, ~1 s) shows the list straight away; the subnet scan then runs behind it and refreshes the list.
@@ -1712,7 +1712,7 @@ namespace MacDock
         {
             LocalSendNode n = LocalSend.Node;
             var rows = new List<PanelRow>();
-            if (n == null) { rows.Add(PanelRow.Title("LocalSend")); rows.Add(PanelRow.Info("Status", LocalSend.Status)); return rows; }
+            if (n == null) { rows.Add(PanelRow.Title("LocalSend")); rows.Add(PanelRow.Info(Lang.T("Status"), LocalSend.Status)); return rows; }
             rows.Add(PanelRow.Title("LocalSend", n.ReceiveEnabled, on => n.ReceiveEnabled = on));
             if (!scan)
             {
@@ -1725,37 +1725,37 @@ namespace MacDock
                 });
             }
             List<LsPeer> peers = n.Peers();
-            rows.Add(PanelRow.Header("↓ RECEIVE"));
-            rows.Add(PanelRow.Info("This device", n.Alias));
+            rows.Add(PanelRow.Header(Lang.T("↓ RECEIVE")));
+            rows.Add(PanelRow.Info(Lang.T("This device"), n.Alias));
             string leaf = System.IO.Path.GetFileName(n.SaveDir.TrimEnd('\\', '/'));
-            rows.Add(PanelRow.Item("Save to  (change...)", string.IsNullOrEmpty(leaf) ? n.SaveDir : leaf, false, LocalSend.ChooseFolder));
-            PanelRow auto = PanelRow.Item("Autosave incoming files", "no prompt", LocalSend.AutoAccept, null);
+            rows.Add(PanelRow.Item(Lang.T("Save to  (change...)"), string.IsNullOrEmpty(leaf) ? n.SaveDir : leaf, false, LocalSend.ChooseFolder));
+            PanelRow auto = PanelRow.Item(Lang.T("Autosave incoming files"), Lang.T("no prompt"), LocalSend.AutoAccept, null);
             auto.KeepOpen = true;
             auto.Click = () => { LocalSend.AutoAccept = !LocalSend.AutoAccept; Background(panel, () => LocalSendRows(panel, true)); };
             rows.Add(auto);
-            if (!n.ReceiveEnabled) rows.Add(PanelRow.Info("Receiving", "Off (switch above)"));
+            if (!n.ReceiveEnabled) rows.Add(PanelRow.Info(Lang.T("Receiving"), Lang.T("Off (switch above)")));
             rows.Add(PanelRow.Separator());
             int pend; lock (LocalSend.Pending) pend = LocalSend.Pending.Count;
-            rows.Add(PanelRow.Header(pend > 0 ? "↑ SEND " + pend + (pend == 1 ? " FILE TO" : " FILES TO") : "↑ SEND TO"));
+            rows.Add(PanelRow.Header(pend > 0 ? string.Format(Lang.T("↑ SEND {0} FILES TO"), pend) : Lang.T("↑ SEND TO")));
             if (pend > 0)
             {
-                PanelRow clr = PanelRow.Item("Clear selected files", "", false, null);
+                PanelRow clr = PanelRow.Item(Lang.T("Clear selected files"), "", false, null);
                 clr.KeepOpen = true;
                 clr.Click = () => { lock (LocalSend.Pending) LocalSend.Pending.Clear(); Background(panel, () => LocalSendRows(panel, true)); };
                 rows.Add(clr);
             }
-            if (peers.Count == 0) rows.Add(PanelRow.Info("None found", "Open LocalSend on iPhone, iPad or Mac"));
+            if (peers.Count == 0) rows.Add(PanelRow.Info(Lang.T("None found"), Lang.T("Open LocalSend on iPhone, iPad or Mac")));
             foreach (LsPeer p in peers.Take(8))
             {
                 LsPeer peer = p;
                 rows.Add(PanelRow.Item(peer.Alias, peer.Ip + (string.IsNullOrEmpty(peer.Model) ? "" : "  " + peer.Model), false, () => { if (pend > 0) LocalSend.SendPending(peer); else LocalSend.PickAndSend(peer); }));
             }
             rows.Add(PanelRow.Separator());
-            PanelRow rescan = PanelRow.Button("Rescan", null);
+            PanelRow rescan = PanelRow.Button(Lang.T("Rescan"), null);
             rescan.KeepOpen = true;
             rescan.Click = () => Background(panel, () => LocalSendRows(panel));
             rows.Add(rescan);
-            if (!string.IsNullOrEmpty(LocalSend.Status)) rows.Add(PanelRow.Info("Last", LocalSend.Status));
+            if (!string.IsNullOrEmpty(LocalSend.Status)) rows.Add(PanelRow.Info(Lang.T("Last"), LocalSend.Status));
             return rows;
         }
 
@@ -1768,7 +1768,7 @@ namespace MacDock
             WifiNetwork current = networks.FirstOrDefault(n => n.Connected);
 
             var rows = new List<PanelRow>();
-            rows.Add(PanelRow.Title("Wi-Fi", radio, on => Task.Run(() =>
+            rows.Add(PanelRow.Title(Lang.T("Wi-Fi"), radio, on => Task.Run(() =>
             {
                 DeviceFeed.SetRadio("WiFi", on);
                 System.Threading.Thread.Sleep(on ? 2500 : 300);
@@ -1776,34 +1776,34 @@ namespace MacDock
             })));
 
             if (radio == null && SystemInfo.Net == NetKind.Ethernet)
-                rows.Add(PanelRow.Info("Ethernet", "Connected"));
+                rows.Add(PanelRow.Info(Lang.T("Ethernet"), Lang.T("Connected")));
             else if (radio == null)
-                rows.Add(PanelRow.Info("Wi-Fi", "Not available on this PC"));
+                rows.Add(PanelRow.Info(Lang.T("Wi-Fi"), Lang.T("Not available on this PC")));
             else
-                rows.Add(current != null ? PanelRow.Info("Connected", current.Name) : PanelRow.Info("Status", radio == true ? "Not connected" : "Off"));
+                rows.Add(current != null ? PanelRow.Info(Lang.T("Connected"), current.Name) : PanelRow.Info(Lang.T("Status"), radio == true ? Lang.T("Not connected") : Lang.T("Off")));
 
             if (radio == true)
             {
                 rows.Add(PanelRow.Separator());
-                rows.Add(PanelRow.Header("Networks"));
+                rows.Add(PanelRow.Header(Lang.T("Networks")));
                 foreach (WifiNetwork net in networks.Take(8))
                 {
                     WifiNetwork n = net;
-                    string detail = (n.Profile != null ? "Saved" : n.Security) + "  " + n.Signal + "%";
-                    PanelRow item = PanelRow.Item(n.Name, n.Connected ? "Disconnect" : detail, n.Connected, null);
+                    string detail = (n.Profile != null ? Lang.T("Saved") : n.Security) + "  " + n.Signal + "%";
+                    PanelRow item = PanelRow.Item(n.Name, n.Connected ? Lang.T("Disconnect") : detail, n.Connected, null);
                     item.KeepOpen = true;
                     item.Click = () => WifiClick(panel, item, n);
                     rows.Add(item);
                 }
-                if (Wifi.LocationBlocked) rows.Add(PanelRow.Item("Location access is off", "Open Settings", false, Open("ms-settings:privacy-location")));
-                else if (networks.Count == 0) rows.Add(PanelRow.Info("Networks", rescan ? "None found" : "Scanning..."));
+                if (Wifi.LocationBlocked) rows.Add(PanelRow.Item(Lang.T("Location access is off"), Lang.T("Open Settings"), false, Open("ms-settings:privacy-location")));
+                else if (networks.Count == 0) rows.Add(PanelRow.Info(Lang.T("Networks"), rescan ? Lang.T("None found") : Lang.T("Scanning...")));
             }
             rows.Add(PanelRow.Separator());
-            PanelRow again = PanelRow.Button("Rescan", null);
+            PanelRow again = PanelRow.Button(Lang.T("Rescan"), null);
             again.KeepOpen = true;
-            again.Click = () => { again.Text = "Scanning..."; Background(panel, () => WifiRows(panel, true)); };
+            again.Click = () => { again.Text = Lang.T("Scanning..."); Background(panel, () => WifiRows(panel, true)); };
             rows.Add(again);
-            rows.Add(PanelRow.Button("Wi-Fi Settings...", Open("ms-settings:network-wifi")));
+            rows.Add(PanelRow.Button(Lang.T("Wi-Fi Settings..."), Open("ms-settings:network-wifi")));
             return rows;
         }
 
@@ -1816,7 +1816,7 @@ namespace MacDock
                 else WifiPasswordForm.Ask(n, null);
                 return;
             }
-            item.Sub = n.Connected ? "Disconnecting..." : "Connecting...";
+            item.Sub = n.Connected ? Lang.T("Disconnecting...") : Lang.T("Connecting...");
             var ui = System.Threading.SynchronizationContext.Current;
             Task.Run(() =>
             {
@@ -1827,7 +1827,7 @@ namespace MacDock
                 Background(panel, () =>
                 {
                     List<PanelRow> r2 = WifiRows(panel);
-                    if (result != null) r2.Insert(2, PanelRow.Info("Error", result));
+                    if (result != null) r2.Insert(2, PanelRow.Info(Lang.T("Error"), result));
                     return r2;
                 });
             });
@@ -1844,7 +1844,7 @@ namespace MacDock
             if (radio.HasValue) TopBar.BtState = radio == false ? 0 : devices.Any(x => x.Connected) || le.Count > 0 ? 2 : 1;
 
             var rows = new List<PanelRow>();
-            rows.Add(PanelRow.Title("Bluetooth", radio, on => Task.Run(() =>
+            rows.Add(PanelRow.Title(Lang.T("Bluetooth"), radio, on => Task.Run(() =>
             {
                 DeviceFeed.SetRadio("Bluetooth", on);
                 System.Threading.Thread.Sleep(on ? 2000 : 300);
@@ -1852,23 +1852,23 @@ namespace MacDock
             })));
             if (radio == null)
             {
-                rows.Add(PanelRow.Info("Bluetooth", "Not available on this PC"));
+                rows.Add(PanelRow.Info(Lang.T("Bluetooth"), Lang.T("Not available on this PC")));
             }
             else
             {
-                rows.Add(PanelRow.Info("Status", radio == true ? "On" : "Off"));
+                rows.Add(PanelRow.Info(Lang.T("Status"), radio == true ? Lang.T("On") : Lang.T("Off")));
                 if (radio == true)
                 {
                     rows.Add(PanelRow.Separator());
-                    rows.Add(PanelRow.Header("My devices"));
+                    rows.Add(PanelRow.Header(Lang.T("My devices")));
                     foreach (BtDevice dev in devices.Take(8))
                     {
                         BtDevice d = dev;
-                        PanelRow item = PanelRow.Item(d.Name, d.Connected ? "Disconnect" : "Connect", d.Connected, null);
+                        PanelRow item = PanelRow.Item(d.Name, d.Connected ? Lang.T("Disconnect") : Lang.T("Connect"), d.Connected, null);
                         item.KeepOpen = true;
                         item.Click = () =>
                         {
-                            item.Sub = d.Connected ? "Disconnecting..." : "Connecting...";
+                            item.Sub = d.Connected ? Lang.T("Disconnecting...") : Lang.T("Connecting...");
                             Task.Run(() =>
                             {
                                 BtClassic.SetConnected(d.Address, !d.Connected);
@@ -1879,25 +1879,25 @@ namespace MacDock
                         rows.Add(item);
                     }
                     foreach (string n in le)
-                        if (!devices.Any(x => x.Name == n)) rows.Add(PanelRow.Info(n, "Connected"));
-                    if (devices.Count == 0 && le.Count == 0) rows.Add(PanelRow.Info("Devices", "None paired"));
+                        if (!devices.Any(x => x.Name == n)) rows.Add(PanelRow.Info(n, Lang.T("Connected")));
+                    if (devices.Count == 0 && le.Count == 0) rows.Add(PanelRow.Info(Lang.T("Devices"), Lang.T("None paired")));
                     NearbyRows(panel, rows);
                 }
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Bluetooth Settings...", Open("ms-settings:bluetooth")));
+            rows.Add(PanelRow.Button(Lang.T("Bluetooth Settings..."), Open("ms-settings:bluetooth")));
             return rows;
         }
 
         static void NearbyRows(GlassPanel panel, List<PanelRow> rows)
         {
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Header("Nearby devices"));
+            rows.Add(PanelRow.Header(Lang.T("Nearby devices")));
             foreach (string[] dev in BtScan.Devices().Take(8))
             {
                 string[] d = dev;
                 bool busy = d[2] == "Pairing...";
-                PanelRow item = PanelRow.Item(d[1], busy ? PairingText : d[2], false, null);
+                PanelRow item = PanelRow.Item(d[1], busy ? PairingText : Lang.T(d[2]), false, null);
                 item.KeepOpen = true;
                 item.Spin = busy;
                 item.Click = () =>
@@ -1912,19 +1912,19 @@ namespace MacDock
                 };
                 rows.Add(item);
             }
-            PanelRow scan = PanelRow.Item(BtScan.Scanning ? "Scanning..." : "Scan for devices", null, false, null);
+            PanelRow scan = PanelRow.Item(BtScan.Scanning ? Lang.T("Scanning...") : Lang.T("Scan for devices"), null, false, null);
             scan.KeepOpen = true;
             scan.Spin = BtScan.Scanning;
             scan.Click = () =>
             {
                 if (scan.Spin) return;
-                scan.Spin = true; scan.Text = "Scanning...";
+                scan.Spin = true; scan.Text = Lang.T("Scanning...");
                 Task.Run(() => ScanFor(panel, 30));
             };
             rows.Add(scan);
         }
 
-        const string PairingText = "Pairing...        "; // trailing space leaves room for the spinner
+        static readonly string PairingText = Lang.T("Pairing...") + "        "; // trailing space leaves room for the spinner
 
         // Runs one discovery pass, refreshing the panel as devices appear; ends early if the panel closes.
         static void ScanFor(GlassPanel panel, int seconds)
@@ -1968,16 +1968,16 @@ namespace MacDock
         {
             float volume = Audio.Volume;
             var rows = new List<PanelRow>();
-            rows.Add(PanelRow.Title("Sound"));
+            rows.Add(PanelRow.Title(Lang.T("Sound")));
 
             if (volume < 0)
             {
-                rows.Add(PanelRow.Info("Output", "No audio device"));
+                rows.Add(PanelRow.Info(Lang.T("Output"), Lang.T("No audio device")));
             }
             else
             {
                 rows.Add(VolumeSlider(volume));
-                PanelRow mute = PanelRow.Item("Mute", null, Audio.Muted, null);
+                PanelRow mute = PanelRow.Item(Lang.T("Mute"), null, Audio.Muted, null);
                 mute.KeepOpen = true;
                 mute.Click = () => { Audio.Muted = !Audio.Muted; mute.Checked = Audio.Muted; };
                 mute.Sync = () => { bool m = Audio.Muted; if (m == mute.Checked) return false; mute.Checked = m; return true; };
@@ -1990,13 +1990,13 @@ namespace MacDock
                 if (apps.Count > 0)
                 {
                     rows.Add(PanelRow.Separator());
-                    rows.Add(PanelRow.Header("Apps"));
+                    rows.Add(PanelRow.Header(Lang.T("Apps")));
                     foreach (AppSession a in apps.Take(6)) { AppSession s = a; rows.Add(PanelRow.Info(s.Name, "")); PanelRow bar = PanelRow.Slider(s.Level, v => s.Set((float)v)); bar.Text = s.Name; rows.Add(bar); } // the name keys each knob's press animation
                 }
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Header("Output"));
-            if (outputs == null) rows.Add(PanelRow.Info("Devices", "Loading..."));
+            rows.Add(PanelRow.Header(Lang.T("Output")));
+            if (outputs == null) rows.Add(PanelRow.Info(Lang.T("Devices"), Lang.T("Loading...")));
             else
             {
                 foreach (var o in outputs.Take(6))
@@ -2007,17 +2007,17 @@ namespace MacDock
                     dev.Click = () => { Audio.SetDefault(deviceId); Background(panel, () => SoundDeviceRows(panel)); };
                     rows.Add(dev);
                 }
-                if (outputs.Count == 0) rows.Add(PanelRow.Info("Devices", "None found"));
+                if (outputs.Count == 0) rows.Add(PanelRow.Info(Lang.T("Devices"), Lang.T("None found")));
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Sound Settings...", Open("ms-settings:sound")));
+            rows.Add(PanelRow.Button(Lang.T("Sound Settings..."), Open("ms-settings:sound")));
             return rows;
         }
 
         static string FormatTime(int seconds)
         {
-            if (seconds < 0) return "Calculating...";
-            return (seconds / 3600) + " h " + (seconds % 3600) / 60 + " min";
+            if (seconds < 0) return Lang.T("Calculating...");
+            return string.Format(Lang.T("{0} h {1} min"), seconds / 3600, (seconds % 3600) / 60);
         }
 
         static int prevSaverLevel = 0; // threshold to restore when Battery Saver is switched off
@@ -2026,46 +2026,46 @@ namespace MacDock
             SystemInfo.UpdateFast();
             var rows = new List<PanelRow>();
             int saverLvl = SetSys.BatterySaverLevel();
-            PanelRow head = PanelRow.Title("Battery");
+            PanelRow head = PanelRow.Title(Lang.T("Battery"));
             head.Menu = true;
             if (SystemInfo.HasBattery) head.Sub = SystemInfo.BatteryPercent + "%";
             rows.Add(head);
 
             if (!SystemInfo.HasBattery)
             {
-                rows.Add(PanelRow.Info("Battery", "None detected"));
-                rows.Add(PanelRow.Info("Power source", "AC power"));
+                rows.Add(PanelRow.Info(Lang.T("Battery"), Lang.T("None detected")));
+                rows.Add(PanelRow.Info(Lang.T("Power source"), Lang.T("AC power")));
             }
             else
             {
-                string status = SystemInfo.Charging ? "Charging" : !SystemInfo.OnAc ? "On battery" : SystemInfo.BatteryPercent >= 100 ? "Fully charged" : "Not charging";
-                rows.Add(PanelRow.Info("Status", status));
-                rows.Add(PanelRow.Info("Power Source", SystemInfo.OnAc ? "Power Adapter" : "Battery"));
-                if (!SystemInfo.OnAc) rows.Add(PanelRow.Info("Time remaining", FormatTime(SystemInfo.BatterySecondsLeft)));
-                else if (SystemInfo.Charging) rows.Add(PanelRow.Info("Time to full", FormatTime(BatteryTimes.SecondsToFull())));
+                string status = SystemInfo.Charging ? Lang.T("Charging") : !SystemInfo.OnAc ? Lang.T("On battery") : SystemInfo.BatteryPercent >= 100 ? Lang.T("Fully charged") : Lang.T("Not charging");
+                rows.Add(PanelRow.Info(Lang.T("Status"), status));
+                rows.Add(PanelRow.Info(Lang.T("Power Source"), SystemInfo.OnAc ? Lang.T("Power Adapter") : Lang.T("Battery")));
+                if (!SystemInfo.OnAc) rows.Add(PanelRow.Info(Lang.T("Time remaining"), FormatTime(SystemInfo.BatterySecondsLeft)));
+                else if (SystemInfo.Charging) rows.Add(PanelRow.Info(Lang.T("Time to full"), FormatTime(BatteryTimes.SecondsToFull())));
                 if (LenovoShortcutsShown) AddLenovoShortcuts(rows); // includes Battery Saver
                 else if (saverLvl >= 0)
                 {
                     rows.Add(PanelRow.MenuLine());
-                    rows.Add(PanelRow.Title("Low Power Mode", SetSys.BatterySaverOn() || saverLvl >= 100, on => Task.Run(() =>
+                    rows.Add(PanelRow.Title(Lang.T("Low Power Mode"), SetSys.BatterySaverOn() || saverLvl >= 100, on => Task.Run(() =>
                     {
                         if (on) { int cur = SetSys.BatterySaverLevel(); if (cur >= 0 && cur < 100) prevSaverLevel = cur; SetSys.SetBatterySaverLevel(100); }
                         else SetSys.SetBatterySaverLevel(prevSaverLevel);
                     })));
-                    if (saverLvl >= 100 && !SetSys.BatterySaverOn()) rows.Add(PanelRow.Info("Starts", "when unplugged"));
+                    if (saverLvl >= 100 && !SetSys.BatterySaverOn()) rows.Add(PanelRow.Info(Lang.T("Starts"), Lang.T("when unplugged")));
                 }
             }
             rows.Add(PanelRow.MenuLine());
-            rows.Add(PanelRow.Button("Battery Settings...", Open("ms-settings:batterysaver")));
+            rows.Add(PanelRow.Button(Lang.T("Battery Settings..."), Open("ms-settings:batterysaver")));
             return rows;
         }
 
         static PanelRow MuteTile()
         {
             bool on = Audio.Volume >= 0 && Audio.Muted;
-            PanelRow tile = PanelRow.Tile("Mute", on ? "Muted" : "Off", "mute", on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Mute"), on ? Lang.T("Muted") : Lang.T("Off"), "mute", on, true, null);
             tile.KeepOpen = true;
-            tile.Click = () => { Audio.Muted = !Audio.Muted; tile.Active = Audio.Muted; tile.Sub = tile.Active ? "Muted" : "Off"; };
+            tile.Click = () => { Audio.Muted = !Audio.Muted; tile.Active = Audio.Muted; tile.Sub = tile.Active ? Lang.T("Muted") : Lang.T("Off"); };
             return tile;
         }
 
@@ -2073,12 +2073,12 @@ namespace MacDock
         static PanelRow DndTile()
         {
             bool on = DoNotDisturb.IsOn();
-            PanelRow tile = PanelRow.Tile(on ? CcFocus.ModeName : "Focus", on ? "On" : "Off", "moon", on, true, null);
+            PanelRow tile = PanelRow.Tile(on ? Lang.T(CcFocus.ModeName) : Lang.T("Focus"), on ? Lang.T("On") : Lang.T("Off"), "moon", on, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "On" : "Off";
+                tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off");
                 bool want = tile.Active;
                 Task.Run(() => { CcFocus.Set(null, null); DoNotDisturb.Set(want); });
             };
@@ -2088,13 +2088,13 @@ namespace MacDock
 
         static PanelRow RadioTile(string title, string kind, bool? on, string glyph, string settings)
         {
-            if (on == null) return PanelRow.Tile(title, "Not available", glyph, false, true, null);
-            PanelRow tile = PanelRow.Tile(title, on.Value ? "On" : "Off", glyph, on.Value, true, null);
+            if (on == null) return PanelRow.Tile(title, Lang.T("Not available"), glyph, false, true, null);
+            PanelRow tile = PanelRow.Tile(title, on.Value ? Lang.T("On") : Lang.T("Off"), glyph, on.Value, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "On" : "Off";
+                tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off");
                 bool want = tile.Active;
                 Task.Run(() => DeviceFeed.SetRadio(kind, want));
             };
@@ -2106,8 +2106,8 @@ namespace MacDock
         static PanelRow NightLightTile()
         {
             bool? on = NightLight.IsOn();
-            if (on == null) return PanelRow.Tile("Night Light", "Opens Settings", "warm", false, true, Open("ms-settings:nightlight"));
-            return PanelRow.Tile("Night Light", on.Value ? "On" : "Off", "warm", on.Value, true, Go("nightlight"));
+            if (on == null) return PanelRow.Tile(Lang.T("Night Light"), Lang.T("Opens Settings"), "warm", false, true, Open("ms-settings:nightlight"));
+            return PanelRow.Tile(Lang.T("Night Light"), on.Value ? Lang.T("On") : Lang.T("Off"), "warm", on.Value, true, Go("nightlight"));
         }
 
         // Night Light menu: on/off switch and the strength slider (colour temperature, 6500 K = 0% down to 1200 K = 100%).
@@ -2115,17 +2115,17 @@ namespace MacDock
         {
             bool? on = NightLight.IsOn();
             var rows = new List<PanelRow>();
-            rows.Add(PanelRow.Title("Night Light", on, v => Task.Run(() => NightLight.Set(v))));
+            rows.Add(PanelRow.Title(Lang.T("Night Light"), on, v => Task.Run(() => NightLight.Set(v))));
             int pct = NightLight.Strength();
             if (pct >= 0)
             {
                 PanelRow s = PanelRow.Slider(pct / 100.0, v => NightLight.SetStrengthLatest((int)Math.Round(v * 100)));
-                rows.Add(PanelRow.Header("Strength"));
+                rows.Add(PanelRow.Header(Lang.T("Strength")));
                 rows.Add(s);
             }
-            else rows.Add(PanelRow.Info("Strength", "Not available"));
+            else rows.Add(PanelRow.Info(Lang.T("Strength"), Lang.T("Not available")));
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Night Light Settings...", Open("ms-settings:nightlight")));
+            rows.Add(PanelRow.Button(Lang.T("Night Light Settings..."), Open("ms-settings:nightlight")));
             return rows;
         }
 
@@ -2136,12 +2136,12 @@ namespace MacDock
             // battery (immediately if already unplugged); 0 turns that off. The tile reads the real state plus that setting.
             bool live = SetSys.BatterySaverOn();
             bool armed = SetSys.BatterySaverLevel() >= 100;
-            PanelRow tile = PanelRow.Tile("Battery", live ? "Saver on" : armed ? "Saver armed" : "Saver off", "saver", live || armed, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Battery"), live ? Lang.T("Saver on") : armed ? Lang.T("Saver armed") : Lang.T("Saver off"), "saver", live || armed, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "Saver on" : "Saver off";
+                tile.Sub = tile.Active ? Lang.T("Saver on") : Lang.T("Saver off");
                 bool want = tile.Active;
                 Task.Run(() => SetSys.SetBatterySaverLevel(want ? 100 : 0));
             };
@@ -2151,14 +2151,14 @@ namespace MacDock
         // Airplane mode = every radio off. Uses the same Radio API as Windows' own switch for Wi-Fi and Bluetooth.
         static PanelRow AirplaneTile(bool? wifi, bool? bt)
         {
-            if (!wifi.HasValue && !bt.HasValue) return PanelRow.Tile("Airplane", "Not available", "airplane", false, true, Open("ms-settings:network-airplanemode"));
+            if (!wifi.HasValue && !bt.HasValue) return PanelRow.Tile(Lang.T("Airplane"), Lang.T("Not available"), "airplane", false, true, Open("ms-settings:network-airplanemode"));
             bool on = wifi != true && bt != true;
-            PanelRow tile = PanelRow.Tile("Airplane", on ? "On" : "Off", "airplane", on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Airplane"), on ? Lang.T("On") : Lang.T("Off"), "airplane", on, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "On" : "Off";
+                tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off");
                 bool air = tile.Active;
                 Task.Run(() =>
                 {
@@ -2171,21 +2171,21 @@ namespace MacDock
 
         static PanelRow CaptureTile(bool record)
         {
-            if (!record) return PanelRow.Tile("Screenshot", "Capture screen", "shot", false, false, () => ScreenCapture.Screenshot());
+            if (!record) return PanelRow.Tile(Lang.T("Screenshot"), Lang.T("Capture screen"), "shot", false, false, () => ScreenCapture.Screenshot());
             bool on = ScreenCapture.Recording;
-            return PanelRow.Tile("Record", on ? "Stop " + ScreenCapture.RecClock : "Screen", "rec", on, false, () => ScreenCapture.ToggleRecord());
+            return PanelRow.Tile(Lang.T("Record"), on ? string.Format(Lang.T("Stop {0}"), ScreenCapture.RecClock) : Lang.T("Screen"), "rec", on, false, () => ScreenCapture.ToggleRecord());
         }
 
         static PanelRow DarkModeTile()
         {
             bool on = DarkMode.IsOn();
-            PanelRow tile = PanelRow.Tile("Dark Mode", on ? "On" : "Off", "dark", on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Dark Mode"), on ? Lang.T("On") : Lang.T("Off"), "dark", on, true, null);
             tile.WhiteWhenOn = true;
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "On" : "Off";
+                tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off");
                 bool want = tile.Active;
                 Task.Run(() => DarkMode.Set(want));
             };
@@ -2194,8 +2194,8 @@ namespace MacDock
 
         static List<PanelRow> ProfileRows()
         {
-            string role = "Standard user";
-            try { role = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator) ? "Administrator" : "Standard user"; }
+            string role = Lang.T("Standard user");
+            try { role = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator) ? Lang.T("Administrator") : Lang.T("Standard user"); }
             catch { }
 
             var rows = new List<PanelRow>();
@@ -2203,14 +2203,14 @@ namespace MacDock
             card.Avatar = true;
             card.Editable = true;
             rows.Add(card);
-            rows.Add(PanelRow.Info("Computer", Environment.MachineName));
-            rows.Add(PanelRow.Info("Account type", role));
+            rows.Add(PanelRow.Info(Lang.T("Computer"), Environment.MachineName));
+            rows.Add(PanelRow.Info(Lang.T("Account type"), role));
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Account Settings...", Open("ms-settings:yourinfo")));
-            rows.Add(PanelRow.Button("Lock Screen", Saver.Lock));
-            rows.Add(PanelRow.Button("Sign Out...", () =>
+            rows.Add(PanelRow.Button(Lang.T("Account Settings..."), Open("ms-settings:yourinfo")));
+            rows.Add(PanelRow.Button(Lang.T("Lock Screen"), Saver.Lock));
+            rows.Add(PanelRow.Button(Lang.T("Sign Out..."), () =>
             {
-                if (MacBox.Show("Sign out of Windows now?", "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (MacBox.Show(Lang.T("Sign out of Windows now?"), "MacDock", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     Process.Start("shutdown", "/l");
             }));
             return rows;

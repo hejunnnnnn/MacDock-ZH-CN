@@ -18,29 +18,29 @@ namespace MacDock
 
         void AerialSection()
         {
-            Head("Aerial video wallpapers");
+            Head(Lang.T("Aerial video wallpapers"));
             SetCard c = NewCard();
-            Toggle(c, "Aerial", Aerial.Wanted, v =>
+            Toggle(c, Lang.T("Aerial"), Aerial.Wanted, v =>
             {
                 SetCfg.SetBool("wallpaper-aerial", v);
                 if (!v) { Aerial.PauseAll(); ApplyWallpaper(() => !Wallpapers.On || !Wallpapers.IsAerial || Wallpapers.Disable()); }
                 else BeginInvoke((Action)RebuildWallpaper);
             });
-            if (!Aerial.Wanted) { Note("4K aerial videos from Apple, Amazon and two creators. Off: nothing is contacted."); return; }
+            if (!Aerial.Wanted) { Note(Lang.T("4K aerial videos from Apple, Amazon and two creators. Off: nothing is contacted.")); return; }
             WatchAerial();
-            PickerRow(c, "Category", Aerial.Categories, aerialCategory, i => { aerialCategory = i; aerialShown = 12; OnUi(RebuildWallpaper); return true; }, "");
-            PickerRow(c, "Time of day", Aerial.Times, aerialTime, i => { aerialTime = i; aerialShown = 12; OnUi(RebuildWallpaper); return true; }, "");
+            PickerRow(c, Lang.T("Category"), Aerial.Categories, aerialCategory, i => { aerialCategory = i; aerialShown = 12; OnUi(RebuildWallpaper); return true; }, "");
+            PickerRow(c, Lang.T("Time of day"), Aerial.Times, aerialTime, i => { aerialTime = i; aerialShown = 12; OnUi(RebuildWallpaper); return true; }, "");
             string[] caps = Array.ConvertAll(Aerial.CapsGb, g => g + " GB");
-            PickerRow(c, "Storage limit", caps, Math.Max(0, Array.IndexOf(Aerial.CapsGb, Aerial.CapGb)), i => { SetCfg.Set("wallpaper-aerial-cap", Aerial.CapsGb[i].ToString(), false); OnUi(RebuildWallpaper); return true; }, "");
-            Info(c, "Storage used", Size(Aerial.Used));
-            Toggle(c, "Memory saver", Aerial.MemorySaver, v => { SetCfg.SetBool("wallpaper-aerial-saver", v); ApplyWallpaper(() => { Wallpapers.Sync(); return true; }); });
-            Note("Plays a 2K copy (downloaded once) instead of 4K: far less memory, slightly softer picture.");
+            PickerRow(c, Lang.T("Storage limit"), caps, Math.Max(0, Array.IndexOf(Aerial.CapsGb, Aerial.CapGb)), i => { SetCfg.Set("wallpaper-aerial-cap", Aerial.CapsGb[i].ToString(), false); OnUi(RebuildWallpaper); return true; }, "");
+            Info(c, Lang.T("Storage used"), Size(Aerial.Used));
+            Toggle(c, Lang.T("Memory saver"), Aerial.MemorySaver, v => { SetCfg.SetBool("wallpaper-aerial-saver", v); ApplyWallpaper(() => { Wallpapers.Sync(); return true; }); });
+            Note(Lang.T("Plays a 2K copy (downloaded once) instead of 4K: far less memory, slightly softer picture."));
 
             // downloaded clips first, so they are never hidden behind "More"
             var all = Aerial.All.Where(a => !a.Legacy || a.Now != Aerial.State.None).ToList();
             var list = all.Where(a => (aerialCategory == 0 || a.Category == Aerial.Categories[aerialCategory]) && (aerialTime == 0 || a.Time == Aerial.Times[aerialTime]))
                 .OrderByDescending(a => a.Now == Aerial.State.Ready).ToList();
-            Note(list.Count + " of " + all.Count + " clips in 4K, up to about 1 GB each. Apple's use plain HTTP.");
+            Note(string.Format(Lang.T("{0} of {1} clips in 4K, up to about 1 GB each. Apple's use plain HTTP."), list.Count, all.Count));
             var shown = list.GetRange(0, Math.Min(aerialShown, list.Count));
             var grid = new SetWallGrid();
             grid.Tag = "grid";
@@ -62,7 +62,7 @@ namespace MacDock
             aerialGrid = grid; aerialTiles = shown;
             var failed = shown.FirstOrDefault(a => a.Error != null);
             if (failed != null) Note(failed.Name + ": " + failed.Error);
-            if (list.Count > shown.Count) Link(NewCard(), "More", (list.Count - shown.Count) + " left", () => { aerialShown += 12; RebuildWallpaper(); });
+            if (list.Count > shown.Count) Link(NewCard(), Lang.T("More"), string.Format(Lang.T("{0} left"), list.Count - shown.Count), () => { aerialShown += 12; RebuildWallpaper(); });
         }
 
         static string Size(long bytes) { return bytes < 1073741824L ? (bytes / 1048576) + " MB" : (bytes / 1073741824.0).ToString("0.0") + " GB"; }

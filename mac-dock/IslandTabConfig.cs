@@ -149,7 +149,7 @@ namespace MacDock
             {
                 var tile = new RectangleF(left, top, w, h);
                 DrawTile(g, tile, alpha);
-                g.DrawStringAA(says, bodyFont, gray, tile, mid);
+                g.DrawStringAA(Lang.T(says), bodyFont, gray, tile, mid);
                 top += h + gap;
             }
             foreach (IIslandCard card in l)
@@ -171,14 +171,14 @@ namespace MacDock
                 top += h + gap;
             }
             if (button == null) return;
-            float bw = g.MeasureString(button, nameFont).Width + 32 * Ds, bh = 30 * Ds;
+            float bw = g.MeasureString(Lang.T(button), nameFont).Width + 32 * Ds, bh = 30 * Ds;
             var on = new Rectangle((int)(pill.Left + (pill.Width - bw) / 2), (int)(pill.Top + y + BodyH - 2 - bh - 2), (int)bw, (int)bh);
             hits.Add(new Hit { Rect = on, Click = act });
             using (var path = Layered.RoundedRect(on, on.Height / 2))
             using (var fill = new SolidBrush(A(!PressFx.On && on.Contains(cur) ? IslandTheme.PillActive : IslandTheme.PillFill, alpha)))
             using (var hair = new Pen(A(IslandTheme.Rim, alpha), 1f))
             { g.FillPath(fill, path); if (!GlassRim.Around(g, on, on.Height / 2f, alpha / 255f * GlassRim.Soft)) g.DrawPath(hair, path); }
-            g.DrawStringAA(button, nameFont, white, on, mid);
+            g.DrawStringAA(Lang.T(button), nameFont, white, on, mid);
         }
     }
 
@@ -186,25 +186,25 @@ namespace MacDock
     {
         void IslandTabBarSettings()
         {
-            Head("Tab bar");
+            Head(Lang.T("Tab bar"));
             SetCard c = NewCard();
             Action<string, bool> flag = (key, v) => { SetCfg.SetBool(key, v); IslandForm.RefreshSize(); };
-            Toggle(c, "Show the tab bar", IslandTabCfg.BarOn, v => flag("island-tabbar", v));
-            Toggle(c, "Label on the selected tab", IslandTabCfg.Labels, v => flag("island-tab-labels", v));
-            Toggle(c, "Clock card in the Smart Stack", IslandCardOrder.Shown("worldclock"), v => { IslandCardOrder.SetShown("worldclock", v); IslandForm.RefreshSize(); });
-            Toggle(c, "Quick note button", SetCfg.GetBool("island-note-pill", true), v => flag("island-note-pill", v));
+            Toggle(c, Lang.T("Show the tab bar"), IslandTabCfg.BarOn, v => flag("island-tabbar", v));
+            Toggle(c, Lang.T("Label on the selected tab"), IslandTabCfg.Labels, v => flag("island-tab-labels", v));
+            Toggle(c, Lang.T("Clock card in the Smart Stack"), IslandCardOrder.Shown("worldclock"), v => { IslandCardOrder.SetShown("worldclock", v); IslandForm.RefreshSize(); });
+            Toggle(c, Lang.T("Quick note button"), SetCfg.GetBool("island-note-pill", true), v => flag("island-note-pill", v));
             var keys = new List<string> { null };
-            var names = new List<string> { "Last used" };
-            foreach (var p in IslandTabCfg.All()) { keys.Add(p.Key); names.Add(IslandTabCfg.Name(p.Key)); }
+            var names = new List<string> { Lang.T("Last used") };
+            foreach (var p in IslandTabCfg.All()) { keys.Add(p.Key); names.Add(Lang.T(IslandTabCfg.Name(p.Key))); }
             string d = SetCfg.GetBool("island-open-alerts", true) ? SetCfg.Get("island-tab-default") ?? "alerts" : null;
-            PickerRow(c, "Open on", names.ToArray(), Math.Max(0, keys.IndexOf(d)), i => { IslandTabCfg.SetDefault(keys[i]); return true; }, "Couldn't save");
+            PickerRow(c, Lang.T("Open on"), names.ToArray(), Math.Max(0, keys.IndexOf(d)), i => { IslandTabCfg.SetDefault(keys[i]); return true; }, Lang.T("Couldn't save"));
             var list = new CardOrderList(IslandTabCfg.All().Select(p => p.Key).ToList(), IslandTabCfg.Name, IslandTabCfg.Shown,
                 (key, v) => { IslandTabCfg.SetShown(key, v); IslandForm.RefreshSize(); },
                 order => { IslandTabCfg.Save(order); IslandForm.RefreshSize(); }) { Tag = "card-order" };
             Add(list);
             c = NewCard();
-            Link(c, "Reset tabs", null, () => { IslandTabCfg.Reset(); IslandForm.RefreshSize(); BuildPage(current); });
-            Note("Drag tabs or use the arrows; a switch hides a tab.");
+            Link(c, Lang.T("Reset tabs"), null, () => { IslandTabCfg.Reset(); IslandForm.RefreshSize(); BuildPage(current); });
+            Note(Lang.T("Drag tabs or use the arrows; a switch hides a tab."));
         }
     }
 }

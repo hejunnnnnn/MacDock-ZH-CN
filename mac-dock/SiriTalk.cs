@@ -97,9 +97,9 @@ namespace MacDock
         static void SiriForecast(int day, Action<string> say)
         {
             WxData d = WeatherFeed.Data;
-            if (d == null || d.DMax == null || d.DMin == null || d.DCode == null || day >= Math.Min(d.DMax.Length, Math.Min(d.DMin.Length, d.DCode.Length))) { say("The saved forecast doesn't reach that day."); return; }
-            string when = day == 0 ? "Today" : day == 1 ? "Tomorrow" : DateTime.Today.AddDays(day).ToString("dddd");
-            say(when + ": " + WidgetCondition(d.DCode[day]).ToLowerInvariant() + ", high " + WeatherFeed.Deg(d.DMax[day]) + "°, low " + WeatherFeed.Deg(d.DMin[day]) + "°.");
+            if (d == null || d.DMax == null || d.DMin == null || d.DCode == null || day >= Math.Min(d.DMax.Length, Math.Min(d.DMin.Length, d.DCode.Length))) { say(Lang.T("The saved forecast doesn't reach that day.")); return; }
+            string when = day == 0 ? Lang.T("Today") : day == 1 ? Lang.T("Tomorrow") : DateTime.Today.AddDays(day).ToString("dddd");
+            say(string.Format(Lang.T("{0}: {1}, high {2}°, low {3}°."), when, WidgetCondition(d.DCode[day]).ToLowerInvariant(), WeatherFeed.Deg(d.DMax[day]), WeatherFeed.Deg(d.DMin[day])));
         }
     }
 }

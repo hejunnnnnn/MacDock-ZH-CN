@@ -105,16 +105,16 @@ namespace MacDock
 
         static string Condition(int c)
         {
-            if (c == 0) return "Clear";
-            if (c <= 2) return "Partly Cloudy";
-            if (c == 3) return "Cloudy";
-            if (c <= 48) return "Fog";
-            if (c <= 57) return "Drizzle";
-            if (c <= 67) return "Rain";
-            if (c <= 77) return "Snow";
-            if (c <= 82) return "Showers";
-            if (c <= 86) return "Snow Showers";
-            return "Thunderstorm";
+            if (c == 0) return Lang.TC("weather:Clear", "Clear"); // plain Lang.T("Clear") is the Clear button (清除) elsewhere
+            if (c <= 2) return Lang.T("Partly Cloudy");
+            if (c == 3) return Lang.T("Cloudy");
+            if (c <= 48) return Lang.T("Fog");
+            if (c <= 57) return Lang.T("Drizzle");
+            if (c <= 67) return Lang.T("Rain");
+            if (c <= 77) return Lang.T("Snow");
+            if (c <= 82) return Lang.T("Showers");
+            if (c <= 86) return Lang.T("Snow Showers");
+            return Lang.T("Thunderstorm");
         }
     }
 }

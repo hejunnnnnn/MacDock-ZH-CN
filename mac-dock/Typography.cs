@@ -73,6 +73,12 @@ namespace MacDock
             family = chosen ?? Pick(wanted, Preferred); Program.T("typo-pick");
             displayFamily = !string.IsNullOrEmpty(wanted) ? family : Pick(null, PreferredDisplay);
             if (displayFamily == "Inter" && bundled.Contains("Inter Display")) displayFamily = "Inter Display"; // large text: Inter's display cut
+            // Simplified Chinese UI language: Inter has no CJK glyphs, so Chinese text fell back
+            // piecemeal and looked unlike the rest of Windows. Draw with Microsoft YaHei UI, the
+            // zh-CN system UI font, instead — unless the user picked a font of their own above.
+            // The family is only probed (GDI, cached) and resolved through SystemFamily/Get's
+            // caches like any other family; glyphs YaHei lacks still fall back via FontFor/Covers.
+            if (string.IsNullOrEmpty(wanted) && Lang.Chinese && Has("Microsoft YaHei UI")) { family = "Microsoft YaHei UI"; displayFamily = family; }
         }
 
         static float scale = 1f; // the user's text size

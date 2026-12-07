@@ -107,7 +107,7 @@ namespace MacDock
             };
         }
 
-        Step MemoryStep() { return new Step { Name = "Memory", Work = s => PcData.FreeMemory() }; }
+        Step MemoryStep() { return new Step { Name = Lang.T("Memory"), Work = s => PcData.FreeMemory() }; }
 
         // The big cleaning animation: papers fly into a bin inside the ring, then the ring turns green with a tick.
         const double MinShow = 2.6;
@@ -186,7 +186,7 @@ namespace MacDock
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
                 long sofar = run.Steps.Sum(s => s.Bytes);
                 string title = over ? run.Summary : run.Title + "  " + (int)(run.Ring * 100) + "%";
-                string under = over ? "Click to close" : sofar > 0 ? Size_(sofar) + " freed" + (PcData.Current == null ? "" : "  ·  " + PcData.Current) : run.Steps.Where(s => s.State == 1).Select(s => s.Name).FirstOrDefault() ?? "Finishing…";
+                string under = over ? Lang.T("Click to close") : sofar > 0 ? string.Format(Lang.T("{0} freed"), Size_(sofar)) + (PcData.Current == null ? "" : "  ·  " + PcData.Current) : run.Steps.Where(s => s.State == 1).Select(s => s.Name).FirstOrDefault() ?? Lang.T("Finishing…");
                 g.DrawStringAA(Typography.Safe(title), over ? Typography.Body() : Typography.Heading(), strong, new RectangleF(box.X + P(12), box.Y + P(174), wide - P(24), P(26)), one);
                 g.DrawStringAA(Typography.Safe(under), Typography.Secondary(), weak, new RectangleF(box.X + P(20), box.Y + P(202), wide - P(40), P(22)), one);
                 using (var near = new StringFormat(one) { Alignment = StringAlignment.Near })
@@ -194,7 +194,7 @@ namespace MacDock
                     for (int i = 0; i < lines; i++)
                     {
                         Step s = run.Steps[i];
-                        string right = s.State == 0 ? "Waiting" : s.State == 1 ? "Working…" : s.Result ?? Size_(s.Bytes);
+                        string right = s.State == 0 ? Lang.T("Waiting") : s.State == 1 ? Lang.T("Working…") : s.Result ?? Size_(s.Bytes);
                         var line = new RectangleF(box.X + P(24), box.Y + P(244) + i * P(20), wide - P(48), P(20));
                         g.DrawStringAA(Typography.Safe(s.Name), Typography.Secondary(), s.State == 1 ? strong : weak, new RectangleF(line.X, line.Y, line.Width * 0.62f, line.Height), near);
                         g.DrawStringAA(Typography.Safe(right), Typography.Secondary(), weak, new RectangleF(line.X + line.Width * 0.62f, line.Y, line.Width * 0.38f, line.Height), far);
@@ -235,7 +235,7 @@ namespace MacDock
         void PaintDonut(Graphics g, Rectangle row, Color soft, VolumeRow drive, List<Tuple<string, long>> found)
         {
             VolumeRow sys = drive ?? Volumes.Rows.FirstOrDefault(v => v.System);
-            if (sys == null || sys.Total <= 0) { Say(g, "Reading drives…", Typography.Secondary(), soft, row, TextFormatFlags.HorizontalCenter); return; }
+            if (sys == null || sys.Total <= 0) { Say(g, Lang.T("Reading drives…"), Typography.Secondary(), soft, row, TextFormatFlags.HorizontalCenter); return; }
             long[] known = found == null ? StorageCategories.Sizes : null;
             var parts = new List<Tuple<string, long, Color>>();
             long counted = 0;
@@ -243,10 +243,10 @@ namespace MacDock
                 for (int i = 0; i < known.Length; i++)
                 {
                     long v = Math.Max(0, Math.Min(known[i], sys.Used - counted));
-                    parts.Add(Tuple.Create(StorageCategories.Names[i], v, slices[i])); counted += v;
+                    parts.Add(Tuple.Create(Lang.T(StorageCategories.Names[i]), v, slices[i])); counted += v;
                 }
             if (found != null) for (int i = 0; i < found.Count; i++) parts.Add(Tuple.Create(found[i].Item1, found[i].Item2, slices[i % slices.Length]));
-            else parts.Add(Tuple.Create(known == null ? "Used" : "Other", Math.Max(0, sys.Used - counted), slices[4]));
+            else parts.Add(Tuple.Create(known == null ? Lang.T("Used") : Lang.T("Other"), Math.Max(0, sys.Used - counted), slices[4]));
             double t = Math.Min(1, donut.Elapsed.TotalSeconds / 0.7), grow = 1 - Math.Pow(1 - t, 3);
             int d = row.Height - P(36);
             var ring = new Rectangle(row.X + P(22), row.Y + P(18), d, d);
@@ -259,9 +259,9 @@ namespace MacDock
                 at += sweep;
             }
             Say(g, Size_(sys.Free), Typography.Heading(), Ink, new Rectangle(ring.X, ring.Y + d / 2 - P(20), d, P(22)), TextFormatFlags.HorizontalCenter);
-            Say(g, "free", Typography.Secondary(), soft, new Rectangle(ring.X, ring.Y + d / 2 + P(2), d, P(18)), TextFormatFlags.HorizontalCenter);
+            Say(g, Lang.T("free"), Typography.Secondary(), soft, new Rectangle(ring.X, ring.Y + d / 2 + P(2), d, P(18)), TextFormatFlags.HorizontalCenter);
             int x = ring.Right + P(36), y = row.Y + P(18), right = row.Right - P(18);
-            Say(g, sys.Title + "  ·  " + Size_(sys.Used) + " of " + Size_(sys.Total) + " used", Typography.Body(), Ink, new Rectangle(x, y, right - x, P(22)));
+            Say(g, string.Format(Lang.T("{0}  ·  {1} of {2} used"), sys.Title, Size_(sys.Used), Size_(sys.Total)), Typography.Body(), Ink, new Rectangle(x, y, right - x, P(22)));
             y += P(28);
             foreach (var part in parts)
             {
@@ -277,12 +277,12 @@ namespace MacDock
         {
             if (junk == null) return;
             List<PcJunk> worth = junk.Where(j => j.Recommended && j.Bytes > 0).ToList();
-            l.Add(Head("Recommended cleanup"));
-            if (worth.Count == 0) { l.Add(new Item { Title = "Nothing to clean right now" }); return; }
+            l.Add(Head(Lang.T("Recommended cleanup")));
+            if (worth.Count == 0) { l.Add(new Item { Title = Lang.T("Nothing to clean right now") }); return; }
             foreach (PcJunk each in worth)
             {
                 PcJunk j = each;
-                l.Add(new Item { Key = "r" + j.Name, Title = j.Name, Sub = j.Note, Value = Size_(j.Bytes), Button = "Clean", Run = () => CleanThese(new List<PcJunk> { j }) });
+                l.Add(new Item { Key = "r" + j.Name, Title = j.Name, Sub = j.Note, Value = Size_(j.Bytes), Button = Lang.T("Clean"), Run = () => CleanThese(new List<PcJunk> { j }) });
             }
         }
 
@@ -290,14 +290,14 @@ namespace MacDock
         {
             if (Busy || picked.Count == 0) return;
             string text = string.Join(", ", picked.Select(j => j.Name + " (" + Size_(j.Bytes) + ")").ToArray()) + ".";
-            if (picked.Any(j => j.ToBin)) text += " Downloads older than 30 days go to the Recycle Bin.";
-            if (picked.Any(j => !j.ToBin && !j.Bin)) text += " Caches and temporary files are deleted for good.";
-            if (picked.Any(j => j.Bin)) text += " The Recycle Bin is emptied: this can't be undone.";
-            if (picked.Any(j => j.Ai)) text += " AI app leftovers do not go to the Recycle Bin and can't be restored. Chats, sign-ins, memory and models are kept.";
-            if (picked.Any(j => j.YourCall)) text += " The Your call items are deleted for good too.";
-            if (!Sure("Clean " + Size_(picked.Sum(j => j.Bytes)) + "?", text, "Clean")) return;
+            if (picked.Any(j => j.ToBin)) text += Lang.T(" Downloads older than 30 days go to the Recycle Bin.");
+            if (picked.Any(j => !j.ToBin && !j.Bin)) text += Lang.T(" Caches and temporary files are deleted for good.");
+            if (picked.Any(j => j.Bin)) text += Lang.T(" The Recycle Bin is emptied: this can't be undone.");
+            if (picked.Any(j => j.Ai)) text += Lang.T(" AI app leftovers do not go to the Recycle Bin and can't be restored. Chats, sign-ins, memory and models are kept.");
+            if (picked.Any(j => j.YourCall)) text += Lang.T(" The Your call items are deleted for good too.");
+            if (!Sure(string.Format(Lang.T("Clean {0}?"), Size_(picked.Sum(j => j.Bytes))), text, Lang.T("Clean"))) return;
             // emptying the bin goes first, so what this run moves there stays recoverable
-            Start("Cleaning…", total => "Freed " + Size_(total) + ". Files in use were left.", picked.OrderByDescending(j => j.Bin).Select(CleanStep), () => Work(null, () => junk = Measured(junk)));
+            Start(Lang.T("Cleaning…"), total => string.Format(Lang.T("Freed {0}. Files in use were left."), Size_(total)), picked.OrderByDescending(j => j.Bin).Select(CleanStep), () => Work(null, () => junk = Measured(junk)));
         }
 
         // ---------- Debloater ----------
@@ -307,20 +307,20 @@ namespace MacDock
         {
             if (apps == null) return;
             List<PcApp> picked = apps.Where(a => a.Picked).ToList();
-            l.Add(new Item { Title = picked.Count + " selected  ·  " + Size_(picked.Sum(a => a.Bytes)), Sub = "Your account only. All users would need an administrator", Button = "Remove", Run = () => RemoveApps(picked) });
+            l.Add(new Item { Title = string.Format(Lang.T("{0} selected  ·  {1}"), picked.Count, Size_(picked.Sum(a => a.Bytes))), Sub = Lang.T("Your account only. All users would need an administrator"), Button = Lang.T("Remove"), Run = () => RemoveApps(picked) });
             foreach (bool recommended in new[] { true, false })
             {
                 if (!apps.Any(a => a.Recommended == recommended)) continue;
-                l.Add(Head(recommended ? "Recommended to remove" : "Optional: keep if you use them"));
+                l.Add(Head(recommended ? Lang.T("Recommended to remove") : Lang.T("Optional: keep if you use them")));
                 foreach (PcApp each in apps.Where(a => a.Recommended == recommended))
                 {
                     PcApp a = each;
-                    l.Add(new Item { Key = "a" + a.FullName, Title = a.Name, Sub = a.Category, Value = a.Bytes > 0 ? Size_(a.Bytes) : "Size unknown", Check = a.Picked, Flip = () => { if (!Busy) { a.Picked = !a.Picked; Invalidate(); } } });
+                    l.Add(new Item { Key = "a" + a.FullName, Title = a.Name, Sub = Lang.T(a.Category), Value = a.Bytes > 0 ? Size_(a.Bytes) : Lang.T("Size unknown"), Check = a.Picked, Flip = () => { if (!Busy) { a.Picked = !a.Picked; Invalidate(); } } });
                 }
             }
             if (removed.Count > 0)
             {
-                l.Add(Head("Log"));
+                l.Add(Head(Lang.T("Log")));
                 foreach (string line in removed.Take(20)) l.Add(new Item { Title = line });
             }
         }
@@ -328,20 +328,20 @@ namespace MacDock
         void RemoveApps(List<PcApp> picked)
         {
             if (Busy || picked.Count == 0) return;
-            string names = string.Join(", ", picked.Take(8).Select(a => a.Name).ToArray()) + (picked.Count > 8 ? " and " + (picked.Count - 8) + " more" : "");
-            if (!Sure("Remove " + picked.Count + (picked.Count == 1 ? " app?" : " apps?"), names + " (" + Size_(picked.Sum(a => a.Bytes)) + "). Their data on this PC is deleted. Reinstall from Microsoft Store.", "Remove")) return;
+            string names = string.Join(", ", picked.Take(8).Select(a => a.Name).ToArray()) + (picked.Count > 8 ? string.Format(Lang.T(" and {0} more"), picked.Count - 8) : "");
+            if (!Sure(picked.Count == 1 ? string.Format(Lang.T("Remove {0} app?"), picked.Count) : string.Format(Lang.T("Remove {0} apps?"), picked.Count), string.Format(Lang.T("{0} ({1}). Their data on this PC is deleted. Reinstall from Microsoft Store."), names, Size_(picked.Sum(a => a.Bytes))), Lang.T("Remove"))) return;
             var steps = picked.Select(a => new Step
             {
                 Name = a.Name,
                 Work = s =>
                 {
                     string why = PcBloat.Remove(a, part => s.Part = part);
-                    if (why != null) { s.Result = "Not removed"; s.State = 3; Program.Log("PC Manager remove " + a.FullName + ": " + why); return 0; }
-                    s.Result = "Removed";
+                    if (why != null) { s.Result = Lang.T("Not removed"); s.State = 3; Program.Log("PC Manager remove " + a.FullName + ": " + why); return 0; }
+                    s.Result = Lang.T("Removed");
                     return a.Bytes;
                 }
             }).ToList();
-            Start("Removing apps…", total => "Removed " + steps.Count(s => s.State == 2) + " of " + steps.Count + " (" + Size_(total) + ")", steps, () => Work(null, () => apps = PcBloat.List()));
+            Start(Lang.T("Removing apps…"), total => string.Format(Lang.T("Removed {0} of {1} ({2})"), steps.Count(s => s.State == 2), steps.Count, Size_(total)), steps, () => Work(null, () => apps = PcBloat.List()));
         }
     }
 }

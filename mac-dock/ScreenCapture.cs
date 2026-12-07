@@ -230,7 +230,7 @@ namespace MacDock
                 return result;
         }
 
-        static void Fail(Exception e) { Program.Log("Screenshot: " + e.Message); Toast("Screenshot failed: " + e.Message); }
+        static void Fail(Exception e) { Program.Log("Screenshot: " + e.Message); Toast(string.Format(Lang.T("Screenshot failed: {0}"), e.Message)); }
 
         // UI thread: only the preview happens here; the clipboard and the file are CaptureSave.cs, off this thread.
         static void Finish(Bitmap bmp, ShotKind kind, bool save, Action<Shot> done, Rectangle area)

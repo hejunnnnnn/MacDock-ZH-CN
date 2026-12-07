@@ -130,33 +130,33 @@ namespace MacDock
             var l = new List<CcTile>();
             l.Add(new CcTile { Id = "wifi", Build = s =>
             {
-                PanelRow w = RadioTile("Wi-Fi", "WiFi", s.Wifi, "wifi", "ms-settings:network-wifi");
+                PanelRow w = RadioTile(Lang.T("Wi-Fi"), "WiFi", s.Wifi, "wifi", "ms-settings:network-wifi");
                 if (s.Wifi == true && !string.IsNullOrWhiteSpace(s.Ssid)) w.Sub = Typography.Safe(s.Ssid.Trim());
                 w.Extra = Go("wifi");
                 return new[] { w };
             } });
-            l.Add(new CcTile { Id = "now", Build = s => new[] { new PanelRow { Kind = RowKind.Media, Text = "Now Playing" } } });
-            l.Add(new CcTile { Id = "bluetooth", Build = s => { PanelRow b = RadioTile("Bluetooth", "Bluetooth", s.Bluetooth, "bluetooth", "ms-settings:bluetooth"); b.Extra = Go("bluetooth"); return new[] { b }; } });
+            l.Add(new CcTile { Id = "now", Build = s => new[] { new PanelRow { Kind = RowKind.Media, Text = Lang.T("Now Playing") } } });
+            l.Add(new CcTile { Id = "bluetooth", Build = s => { PanelRow b = RadioTile(Lang.T("Bluetooth"), "Bluetooth", s.Bluetooth, "bluetooth", "ms-settings:bluetooth"); b.Extra = Go("bluetooth"); return new[] { b }; } });
             l.Add(new CcTile { Id = "localsend", Build = s => new[] { PanelRow.Tile("LocalSend", "", "localsend", false, false, Go("localsend")) } });
             l.Add(new CcTile { Id = "stage", Build = s => new[] {
-                round("stage", "Stage", () => WinUtil.Combo(WinUtil.VK_LWIN, 0x09)),
-                round("mirror", "Mirroring", Go("cast")) } });
-            l.Add(new CcTile { Id = "stagemanager", Build = s => { bool on = StageManager.On; return new[] { PanelRow.Tile("Stage Manager", on ? "On" : "Off", "stage", on, true, () => StageManager.Set(!StageManager.On)) }; } });
+                round("stage", Lang.T("Stage"), () => WinUtil.Combo(WinUtil.VK_LWIN, 0x09)),
+                round("mirror", Lang.T("Mirroring"), Go("cast")) } });
+            l.Add(new CcTile { Id = "stagemanager", Build = s => { bool on = StageManager.On; return new[] { PanelRow.Tile(Lang.T("Stage Manager"), on ? Lang.T("On") : Lang.T("Off"), "stage", on, true, () => StageManager.Set(!StageManager.On)) }; } });
             l.Add(new CcTile { Id = "cast", Build = s => new[] { CastTile() } });
             l.Add(new CcTile { Id = "focus", Build = s => new[] { DndTile() } });
             l.Add(new CcTile { Id = "widgets", Build = s => new[] {
-                round("grid", "Widgets", () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'A')),
-                round("sidebar", "Sidebar", () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'W')) } });
+                round("grid", Lang.T("Widgets"), () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'A')),
+                round("sidebar", Lang.T("Sidebar"), () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'W')) } });
             l.Add(new CcTile { Id = "nightlight", Build = s => new[] { NightLightTile() } });
-            l.Add(new CcTile { Id = "project", Build = s => new[] { PanelRow.Tile("Project", "", "project", false, false, () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'P')) } });
+            l.Add(new CcTile { Id = "project", Build = s => new[] { PanelRow.Tile(Lang.T("Project"), "", "project", false, false, () => WinUtil.Combo(WinUtil.VK_LWIN, (byte)'P')) } });
             l.Add(new CcTile { Id = "saver", Build = s => new[] { BatterySaverTile() } });
             l.Add(new CcTile { Id = "airplane", Build = s => new[] { AirplaneTile(s.Wifi, s.Bluetooth) } });
             l.Add(new CcTile { Id = "shot", Build = s => new[] { CaptureTile(false) } });
             l.Add(new CcTile { Id = "rec", Build = s => new[] { CaptureTile(true) } });
             l.Add(new CcTile { Id = "dark", Build = s => new[] { DarkModeTile() } });
             l.Add(new CcTile { Id = "mute", Build = s => new[] { MuteTile() } });
-            l.Add(new CcTile { Id = "lock", Build = s => new[] { PanelRow.Tile("Lock Screen", "", "lock", false, false, Saver.Lock) } });
-            l.Add(new CcTile { Id = "battery", Build = s => new[] { PanelRow.Tile(SystemInfo.HasBattery ? SystemInfo.BatteryPercent + "%" : "Battery", "", "battery.full", false, false, Go("battery")) } });
+            l.Add(new CcTile { Id = "lock", Build = s => new[] { PanelRow.Tile(Lang.T("Lock Screen"), "", "lock", false, false, Saver.Lock) } });
+            l.Add(new CcTile { Id = "battery", Build = s => new[] { PanelRow.Tile(SystemInfo.HasBattery ? SystemInfo.BatteryPercent + "%" : Lang.T("Battery"), "", "battery.full", false, false, Go("battery")) } });
             AddExtraTiles(l);
             foreach (CcTile t in l) t.Name = CcLayout.Info(t.Id).Name;
             return l;
@@ -189,7 +189,7 @@ namespace MacDock
         public static void CcRename(string id)
         {
             string name = CcLayout.Info(id).Name;
-            string n = MacBox.Input("Tile name (leave empty to reset):", "Rename tile", CcName(id) ?? name);
+            string n = MacBox.Input(Lang.T("Tile name (leave empty to reset):"), Lang.T("Rename tile"), CcName(id) ?? name);
             if (string.IsNullOrEmpty(n)) return;
             n = n.Replace("|", " ").Replace("=", " ").Replace("\r", " ").Replace("\n", " ").Trim();
             var all = (SetCfg.Get("ccnames") ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries).Where(p => !p.StartsWith(id + "=")).ToList();
@@ -313,7 +313,7 @@ namespace MacDock
                 if (id == "sound")
                 {
                     PanelRow sound = VolumeSlider(volume);
-                    sound.Card = true; sound.Text = "Sound"; sound.Key = id;
+                    sound.Card = true; sound.Text = Lang.T("Sound"); sound.Key = id;
                     if (c.Width == CcLayout.Cols) sound.Extra = Open("ms-settings:sound");
                     rows.Add(PanelRow.At(sound, x, y, w, h));
                     continue;
@@ -337,13 +337,13 @@ namespace MacDock
             int y5 = bottom + Gap;
             if (has("display") && screens.Count(d => d.Supported) > 1)
             {
-                rows.Add(PanelRow.At(new PanelRow { Kind = RowKind.Chip, Text = Displays.Linked ? "Unlink Displays" : "Link All Displays", KeepOpen = true,
+                rows.Add(PanelRow.At(new PanelRow { Kind = RowKind.Chip, Text = Displays.Linked ? Lang.T("Unlink Displays") : Lang.T("Link All Displays"), KeepOpen = true,
                     Click = () => { SetCfg.SetBool(Displays.LinkKey, !Displays.Linked); refresh(); } }, (W - Sx(164)) / 2, y5, Sx(164), Sx(28)));
                 y5 += Sx(28) + Gap;
             }
             Point at = panel != null ? panel.AnchorPoint : Point.Empty;
             int bar = panel != null ? panel.BarBottom : 0;
-            rows.Add(PanelRow.At(new PanelRow { Kind = RowKind.Chip, Text = "Edit Controls", KeepOpen = true,
+            rows.Add(PanelRow.At(new PanelRow { Kind = RowKind.Chip, Text = Lang.T("Edit Controls"), KeepOpen = true,
                 // The grid appears exactly over the panel, which then goes at once: nothing moves.
                 Click = () => { CcEditor.Open(at, bar); if (CcEditor.Active && panel != null) panel.CutAway(); } }, (W - Sx(124)) / 2, y5, Sx(124), Sx(28)));
             return rows;
@@ -355,7 +355,7 @@ namespace MacDock
             int pct = screen.Internal && !quick && brightness >= 0 ? brightness : screen.Percent;
             PanelRow sun = PanelRow.Slider(Math.Max(0, pct) / 100.0, null);
             sun.Key = "display#" + id;
-            sun.Sun = true; sun.Card = true; sun.Text = !Displays.PerDisplay || (count == 1 && screen.Internal) ? "Display" : Typography.Safe(screen.Name);
+            sun.Sun = true; sun.Card = true; sun.Text = !Displays.PerDisplay || (count == 1 && screen.Internal) ? Lang.T("Display") : Typography.Safe(screen.Name);
             if (screen.Supported)
             {
                 PanelRow row = sun;
@@ -374,7 +374,7 @@ namespace MacDock
                     seen = now; row.Value = now / 100.0; return true;
                 };
             }
-            else { sun.Off = true; sun.Sub = "No DDC/CI"; }
+            else { sun.Off = true; sun.Sub = Lang.T("No DDC/CI"); }
             return sun;
         }
     }

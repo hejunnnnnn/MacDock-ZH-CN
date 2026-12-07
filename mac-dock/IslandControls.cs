@@ -98,7 +98,7 @@ namespace MacDock
         {
             ControlsRefresh();
             float s = c.Scale, slot = (r.Width - 36) / 4f, d = 26 * s;
-            string[] glyph = { "wifi", "bluetooth", "warm", "hotspot" }, label = { "Wi-Fi", "Bluetooth", "Night Light", "Hotspot" };
+            string[] glyph = { "wifi", "bluetooth", "warm", "hotspot" }, label = { "Wi-Fi", Lang.T("Bluetooth"), Lang.T("Night Light"), Lang.T("Hotspot") };
             Color[] lit = { SysBlue, SysBlue, SysOrange, SysGreen };
             for (int i = 0; i < 4; i++)
             {

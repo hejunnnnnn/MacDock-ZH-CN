@@ -121,14 +121,14 @@ namespace MacDock
             cancelTrimR = new Rectangle(saveTrimR.X - P(84), saveTrimR.Y, P(76), P(28));
             using (GraphicsPath p = Round(saveTrimR, P(14))) using (var fill = new SolidBrush(Accent)) g.FillPath(fill, p);
             using (GraphicsPath p = Round(cancelTrimR, P(14))) using (var fill = new SolidBrush(Color.FromArgb(40, 128, 128, 128))) g.FillPath(fill, p);
-            Say(g, "Save Copy", new Rectangle(saveTrimR.X, saveTrimR.Y + P(5), saveTrimR.Width, P(22)), Typography.Secondary(), Color.White);
-            Say(g, "Cancel", new Rectangle(cancelTrimR.X, cancelTrimR.Y + P(5), cancelTrimR.Width, P(22)), Typography.Secondary(), Ink);
+            Say(g, Lang.T("Save Copy"), new Rectangle(saveTrimR.X, saveTrimR.Y + P(5), saveTrimR.Width, P(22)), Typography.Secondary(), Color.White);
+            Say(g, Lang.T("Cancel"), new Rectangle(cancelTrimR.X, cancelTrimR.Y + P(5), cancelTrimR.Width, P(22)), Typography.Secondary(), Ink);
         }
 
         void Trim()
         {
             if (isVideo) { RecTrim.Open(path); Close(); return; }
-            if (length <= 0 || peaks == null) { Toast("The waveform is still loading"); return; }
+            if (length <= 0 || peaks == null) { Toast(Lang.T("The waveform is still loading")); return; }
             if (playing) TogglePlay();
             trimming = true; trimFrom = 0; trimTo = 1; Invalidate();
         }
@@ -160,7 +160,7 @@ namespace MacDock
             string file = path;
             var start = TimeSpan.FromSeconds(trimFrom * length);
             var stop = TimeSpan.FromSeconds(trimTo * length);
-            Toast("Saving…");
+            Toast(Lang.T("Saving…"));
             new Thread(() => SaveTrimmed(file, start, stop)) { IsBackground = true }.Start();
         }
 
@@ -170,9 +170,9 @@ namespace MacDock
             {
                 string made;
                 Transcode(file, Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file) + " trimmed.m4a", MediaEncodingProfile.CreateM4a(AudioEncodingQuality.High), start, stop, out made);
-                ScreenCapture.Toast("Saved " + Path.GetFileName(made));
+                ScreenCapture.Toast(string.Format(Lang.T("Saved {0}"), Path.GetFileName(made)));
             }
-            catch (Exception ex) { Program.Log("Quick Look trim: " + ex.Message); ScreenCapture.Toast("Couldn't save the trimmed copy"); }
+            catch (Exception ex) { Program.Log("Quick Look trim: " + ex.Message); ScreenCapture.Toast(Lang.T("Couldn't save the trimmed copy")); }
         }
 
         // ---------- PDF search ----------
@@ -236,7 +236,7 @@ namespace MacDock
         void FindInPdf()
         {
             if (searching || pages.Count == 0) return;
-            string want = MacSheet.Show(this, "Find", "", "Find Next", found);
+            string want = MacSheet.Show(this, Lang.T("Find"), "", Lang.T("Find Next"), found);
             if (string.IsNullOrEmpty(want)) return;
             if (want == found && hits.Count > 0) { hit = (hit + 1) % hits.Count; ShowHit(); return; }
             SearchPdf(want);
@@ -248,7 +248,7 @@ namespace MacDock
             var copies = new Dictionary<int, Bitmap>();
             for (int i = 0; i < pages.Count; i++) if (!read.ContainsKey(i)) copies[i] = (Bitmap)pages[i].Clone();
             var known = new Dictionary<int, List<List<Word>>>(read);
-            Toast("Searching…");
+            Toast(Lang.T("Searching…"));
             new Thread(() =>
             {
                 try
@@ -263,10 +263,10 @@ namespace MacDock
                         foreach (var k in known) read[k.Key] = k.Value;
                         hits.AddRange(made);
                         Program.Log("Quick Look PDF search: " + made.Count + " match(es)");
-                        if (hits.Count == 0) { Toast("Not found"); Invalidate(); } else ShowHit();
+                        if (hits.Count == 0) { Toast(Lang.T("Not found")); Invalidate(); } else ShowHit();
                     }, null);
                 }
-                catch (Exception ex) { Program.Log("Quick Look PDF search: " + ex.Message); Post(() => { searching = false; Toast("Couldn't search this PDF"); }, null); }
+                catch (Exception ex) { Program.Log("Quick Look PDF search: " + ex.Message); Post(() => { searching = false; Toast(Lang.T("Couldn't search this PDF")); }, null); }
                 finally { foreach (Bitmap b in copies.Values) b.Dispose(); }
             }) { IsBackground = true }.Start();
         }
@@ -315,7 +315,7 @@ namespace MacDock
         // Pages are flattened to pictures in the copy.
         void SavePdfCopy()
         {
-            if (pages.Count >= 30) { Toast("Markup can save PDFs of up to 29 pages"); return; }
+            if (pages.Count >= 30) { Toast(Lang.T("Markup can save PDFs of up to 29 pages")); return; }
             KeepPage();
             string dir = Path.GetDirectoryName(path), stem = Path.GetFileNameWithoutExtension(path), to = Path.Combine(dir, stem + " (markup).pdf");
             for (int i = 2; File.Exists(to); i++) to = Path.Combine(dir, stem + " (markup " + i + ").pdf");
@@ -349,7 +349,7 @@ namespace MacDock
             byte[] bytes = ImageTools.Pdf(made, false);
             using (var s = new FileStream(to, FileMode.CreateNew)) s.Write(bytes, 0, bytes.Length);
             dirty = false;
-            Toast("Saved " + Path.GetFileName(to));
+            Toast(string.Format(Lang.T("Saved {0}"), Path.GetFileName(to)));
         }
 
         // ---------- signature: drawn once, kept until the dock restarts ----------
@@ -391,7 +391,7 @@ namespace MacDock
 
         public SignaturePad(float scale, Color back, Color ink)
         {
-            s = scale; this.ink = ink; BackColor = back; Text = "Signature";
+            s = scale; this.ink = ink; BackColor = back; Text = Lang.T("Signature");
             FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; AutoScaleMode = AutoScaleMode.None; KeyPreview = true;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
             ClientSize = new Size(P(420), P(230));
@@ -442,14 +442,14 @@ namespace MacDock
             Graphics g = e.Graphics;
             g.Clear(BackColor);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            TextRenderer.DrawText(g, "Sign inside the box", Typography.Secondary(), new Rectangle(0, P(10), Width, P(24)), ink, TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g, Lang.T("Sign inside the box"), Typography.Secondary(), new Rectangle(0, P(10), Width, P(24)), ink, TextFormatFlags.HorizontalCenter);
             using (GraphicsPath p = Layered.RoundedRect(area, P(10))) g.FillPath(Brushes.White, p);
             using (var pen = new Pen(Color.Black, 2.2f * s) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                 foreach (var line in strokes) if (line.Count > 1) g.DrawLines(pen, line.ToArray());
             Color grey = Color.FromArgb(40, 128, 128, 128);
-            Pill(g, "Cancel", cancelR, grey, ink);
-            Pill(g, "Clear", clearR, grey, ink);
-            Pill(g, "Use", useR, Color.FromArgb(10, 132, 255), Color.White);
+            Pill(g, Lang.T("Cancel"), cancelR, grey, ink);
+            Pill(g, Lang.T("Clear"), clearR, grey, ink);
+            Pill(g, Lang.T("Use"), useR, Color.FromArgb(10, 132, 255), Color.White);
         }
     }
 }

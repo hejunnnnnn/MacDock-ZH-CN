@@ -47,18 +47,18 @@ namespace MacDock
         // Returns what happened, in words.
         public static string Start()
         {
-            string power = "power mode left as it was";
+            string power = Lang.T("power mode left as it was");
             Guid before = Guid.Empty;
             try
             {
                 if (On) Guid.TryParse(File.ReadAllText(StateFile), out before);
                 else if (PowerGetActualOverlayScheme(out before) != 0) before = Guid.Empty;
                 File.WriteAllText(StateFile, before.ToString());
-                if (PowerSetActiveOverlayScheme(Best) == 0) power = "Best performance power mode";
+                if (PowerSetActiveOverlayScheme(Best) == 0) power = Lang.T("Best performance power mode");
             }
             catch (EntryPointNotFoundException) { File.WriteAllText(StateFile, before.ToString()); }
             Focus(true); Apply();
-            return "Game Boost is on: " + power + ", " + StorageInfo.Size(PcData.FreeMemory()) + " of memory freed.";
+            return string.Format(Lang.T("Game Boost is on: {0}, {1} of memory freed."), power, StorageInfo.Size(PcData.FreeMemory()));
         }
 
         public static void Stop()
@@ -236,28 +236,28 @@ namespace MacDock
             int load; long free, total;
             PcData.Memory(out load, out free, out total);
             string playing = PcGame.Playing;
-            l.Add(new Item { Title = "Game Boost", Sub = playing != null ? "Playing " + playing + "  ·  memory " + load + "% used" : on ? "On. Stop to go back to your usual power mode" : "Best performance power mode and more free memory  ·  " + Size_(free) + " free now", Button = on ? "Stop" : "Start", Run = () => GameBoost(!PcGame.On) });
-            l.Add(new Item { Title = "Boost games automatically", Sub = "When a listed or full-screen game runs, until it closes", Switch = PcGame.Auto, Flip = FlipGameAuto });
-            l.Add(new Item { Title = "Windows Game Mode", Sub = "Holds back updates and background work while you play", Value = PcGame.GameModeOn() ? "On" : "Off", Button = "Open", Run = () => Settings_("ms-settings:gaming-gamemode") });
-            l.Add(new Item { Title = "Graphics settings", Sub = "Choose the faster graphics chip for each game", Button = "Open", Run = () => Settings_("ms-settings:display-advancedgraphics") });
-            l.Add(Head("My games"));
+            l.Add(new Item { Title = Lang.T("Game Boost"), Sub = playing != null ? string.Format(Lang.T("Playing {0}  ·  memory {1}% used"), playing, load) : on ? Lang.T("On. Stop to go back to your usual power mode") : string.Format(Lang.T("Best performance power mode and more free memory  ·  {0} free now"), Size_(free)), Button = on ? Lang.T("Stop") : Lang.T("Start"), Run = () => GameBoost(!PcGame.On) });
+            l.Add(new Item { Title = Lang.T("Boost games automatically"), Sub = Lang.T("When a listed or full-screen game runs, until it closes"), Switch = PcGame.Auto, Flip = FlipGameAuto });
+            l.Add(new Item { Title = Lang.T("Windows Game Mode"), Sub = Lang.T("Holds back updates and background work while you play"), Value = PcGame.GameModeOn() ? Lang.T("On") : Lang.T("Off"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:gaming-gamemode") });
+            l.Add(new Item { Title = Lang.T("Graphics settings"), Sub = Lang.T("Choose the faster graphics chip for each game"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:display-advancedgraphics") });
+            l.Add(Head(Lang.T("My games")));
             foreach (string each in PcGame.Games())
             {
                 string path = each;
-                l.Add(new Item { Key = "g" + path, Title = Path.GetFileNameWithoutExtension(path), Sub = path, Button = "Play", Run = () => PlayGame(path), Second = "Remove", Run2 = () => { PcGame.Save(PcGame.Games().Where(g => g != path).ToList()); Invalidate(); } });
+                l.Add(new Item { Key = "g" + path, Title = Path.GetFileNameWithoutExtension(path), Sub = path, Button = Lang.T("Play"), Run = () => PlayGame(path), Second = Lang.T("Remove"), Run2 = () => { PcGame.Save(PcGame.Games().Where(g => g != path).ToList()); Invalidate(); } });
                 if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
                 string gpu = PcGame.Gpu(path);
-                if (gpu != null && gpu != "GpuPreference=2;") l.Add(new Item { Key = "p" + path, Title = "Graphics preference", Sub = "Already set in Windows. Left as it is", Button = "Open", Run = () => Settings_("ms-settings:display-advancedgraphics") });
-                else l.Add(new Item { Key = "p" + path, Title = "Use the high-performance GPU", Sub = "A Windows setting for this game only", Switch = gpu != null, Flip = () => FlipGpu(path) });
+                if (gpu != null && gpu != "GpuPreference=2;") l.Add(new Item { Key = "p" + path, Title = Lang.T("Graphics preference"), Sub = Lang.T("Already set in Windows. Left as it is"), Button = Lang.T("Open"), Run = () => Settings_("ms-settings:display-advancedgraphics") });
+                else l.Add(new Item { Key = "p" + path, Title = Lang.T("Use the high-performance GPU"), Sub = Lang.T("A Windows setting for this game only"), Switch = gpu != null, Flip = () => FlipGpu(path) });
             }
-            l.Add(new Item { Title = "Add a game", Sub = "Pick its .exe or shortcut. Play boosts first, then starts it", Button = "Add…", Run = AddGame });
+            l.Add(new Item { Title = Lang.T("Add a game"), Sub = Lang.T("Pick its .exe or shortcut. Play boosts first, then starts it"), Button = Lang.T("Add…"), Run = AddGame });
             if (heavy != null && heavy.Count > 0)
             {
-                l.Add(Head("Using the most memory"));
+                l.Add(Head(Lang.T("Using the most memory")));
                 foreach (PcGame.Heavy each in heavy)
                 {
                     PcGame.Heavy h = each;
-                    l.Add(new Item { Key = "h" + h.Id, Title = h.Name, Value = Size_(h.Bytes), Button = "Quit", Run = () => QuitApp(h) });
+                    l.Add(new Item { Key = "h" + h.Id, Title = h.Name, Value = Size_(h.Bytes), Button = Lang.T("Quit"), Run = () => QuitApp(h) });
                 }
             }
         }
@@ -265,20 +265,20 @@ namespace MacDock
         void GameBoost(bool start)
         {
             if (Busy) return;
-            if (!start) { PcGame.End(); status = "Game Boost is off."; Invalidate(); return; }
-            if (!Sure("Start Game Boost?", "Switches Windows to the Best performance power mode and frees idle memory. Stop puts the power mode back. No apps are closed.", "Start")) return;
+            if (!start) { PcGame.End(); status = Lang.T("Game Boost is off."); Invalidate(); return; }
+            if (!Sure(Lang.T("Start Game Boost?"), Lang.T("Switches Windows to the Best performance power mode and frees idle memory. Stop puts the power mode back. No apps are closed."), Lang.T("Start"))) return;
             string said = null;
-            Start("Boosting for games…", total => "Freed " + Size_(total), new[] { new Step { Name = "Power mode and memory", Work = s => { said = PcGame.Start(); return 0; } } }, () => { status = said; Invalidate(); });
+            Start(Lang.T("Boosting for games…"), total => string.Format(Lang.T("Freed {0}"), Size_(total)), new[] { new Step { Name = Lang.T("Power mode and memory"), Work = s => { said = PcGame.Start(); return 0; } } }, () => { status = said; Invalidate(); });
         }
 
         void PlayGame(string path)
         {
             if (Busy) return;
-            if (!File.Exists(path)) { status = "That game is no longer there."; Invalidate(); return; }
+            if (!File.Exists(path)) { status = Lang.T("That game is no longer there."); Invalidate(); return; }
             bool mine = !PcGame.On;
-            if (mine && !Sure("Boost and play?", "Switches to the Best performance power mode, frees idle memory and starts the game. The power mode goes back when it closes.", "Play")) return;
+            if (mine && !Sure(Lang.T("Boost and play?"), Lang.T("Switches to the Best performance power mode, frees idle memory and starts the game. The power mode goes back when it closes."), Lang.T("Play"))) return;
             string said = null;
-            Work("Starting…", () => said = PcGame.Start(), () =>
+            Work(Lang.T("Starting…"), () => said = PcGame.Start(), () =>
             {
                 try { PcGame.Launch(path, mine); status = said; }
                 catch (System.ComponentModel.Win32Exception ex) { status = ex.Message; if (mine) PcGame.End(); }
@@ -288,7 +288,7 @@ namespace MacDock
 
         void FlipGameAuto()
         {
-            if (!PcGame.Auto && !Sure("Boost games automatically?", "Whenever a listed or full-screen game runs, MacDock switches to Best performance, frees idle memory and raises the game's priority one step, without asking again. It all goes back when the game closes.", "Turn On")) return;
+            if (!PcGame.Auto && !Sure(Lang.T("Boost games automatically?"), Lang.T("Whenever a listed or full-screen game runs, MacDock switches to Best performance, frees idle memory and raises the game's priority one step, without asking again. It all goes back when the game closes."), Lang.T("Turn On"))) return;
             PcGame.SetAuto(!PcGame.Auto);
             Invalidate();
         }
@@ -296,7 +296,7 @@ namespace MacDock
         void FlipGpu(string path)
         {
             bool fast = PcGame.Gpu(path) == null;
-            if (fast && !Sure("Use the high-performance GPU?", "Changes the Windows graphics preference for this game. Turn it off here to undo it.", "Use")) return;
+            if (fast && !Sure(Lang.T("Use the high-performance GPU?"), Lang.T("Changes the Windows graphics preference for this game. Turn it off here to undo it."), Lang.T("Use"))) return;
             PcGame.SetGpu(path, fast);
             Invalidate();
         }
@@ -304,13 +304,13 @@ namespace MacDock
 
         void QuitApp(PcGame.Heavy h)
         {
-            if (!Sure("Quit " + h.Name + "?", "It is asked to close, as if you closed its window. Save your work first.", "Quit")) return;
+            if (!Sure(string.Format(Lang.T("Quit {0}?"), h.Name), Lang.T("It is asked to close, as if you closed its window. Save your work first."), Lang.T("Quit"))) return;
             try
             {
                 using (Process p = Process.GetProcessById(h.Id))
                     if (p.ProcessName == h.Name) p.CloseMainWindow();
                 heavy.Remove(h);
-                status = "Asked " + h.Name + " to quit.";
+                status = string.Format(Lang.T("Asked {0} to quit."), h.Name);
             }
             catch (ArgumentException) { heavy.Remove(h); } // already closed
             catch (InvalidOperationException) { heavy.Remove(h); }
@@ -319,7 +319,7 @@ namespace MacDock
 
         void AddGame()
         {
-            using (var pick = new MacOpenDialog { Title = "Add a game", Filter = "Games and shortcuts|*.exe;*.lnk;*.url", DereferenceLinks = false })
+            using (var pick = new MacOpenDialog { Title = Lang.T("Add a game"), Filter = Lang.T("Games and shortcuts") + "|*.exe;*.lnk;*.url", DereferenceLinks = false })
             {
                 if (pick.ShowDialog(this) != DialogResult.OK) return;
                 List<string> games = PcGame.Games();

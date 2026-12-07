@@ -45,7 +45,7 @@ namespace MacDock
                     e.RecognizeCompleted += (s, a) =>
                     {
                         if (gone) return;
-                        if (a.Result != null) heard(a.Result.Text); else failed("I didn't catch that.");
+                        if (a.Result != null) heard(a.Result.Text); else failed(Lang.T("I didn't catch that."));
                     };
                     lock (this)
                     {
@@ -57,7 +57,7 @@ namespace MacDock
                 catch (Exception ex)
                 {
                     Program.Log("Siri voice: " + ex.Message);
-                    if (!gone) failed("Voice input is not available. Check the microphone and Windows speech settings.");
+                    if (!gone) failed(Lang.T("Voice input is not available. Check the microphone and Windows speech settings."));
                 }
             });
         }
@@ -99,7 +99,7 @@ namespace MacDock
             SiriOrb.Draw(c.G, r.Left + 22 + d / 2, r.Top + r.Height / 2, d, 1.3, 0, c.Alpha);
             float x = r.Left + 36 + d;
             CardText(c, "Siri", bodyFont, Color.White, x, r.Top + 24 * s, r.Right - x - 16, 22 * s);
-            CardText(c, "Ask or give a command", bodyFont, Secondary, x, r.Top + 46 * s, r.Right - x - 16, 22 * s);
+            CardText(c, Lang.T("Ask or give a command"), bodyFont, Secondary, x, r.Top + 46 * s, r.Right - x - 16, 22 * s);
             ExpandTap("siri", r);
         }
 

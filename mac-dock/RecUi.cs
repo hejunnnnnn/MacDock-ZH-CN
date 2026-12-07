@@ -239,20 +239,20 @@ namespace MacDock
         {
             var save = new List<MenuEntry>();
             string standard = RecordFolder.Default, desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), cur = RecordFolder.Current;
-            save.Add(Check("Screen Recordings", cur == standard, RecordFolder.Reset));
-            save.Add(Check("Desktop", cur == desktop, () => RecordFolder.Choose(desktop)));
+            save.Add(Check(Lang.T("Screen Recordings"), cur == standard, RecordFolder.Reset));
+            save.Add(Check(Lang.T("Desktop"), cur == desktop, () => RecordFolder.Choose(desktop)));
             if (cur != standard && cur != desktop) save.Add(Check(ShotFolder.Short(Typography.Safe(cur)), true, () => { }));
-            save.Add(MenuEntry.Item("Other Location…", null, PickFolder));
+            save.Add(MenuEntry.Item(Lang.T("Other Location…"), null, PickFolder));
 
             var timer = new List<MenuEntry>();
-            foreach (int n in new[] { 0, 5, 10 }) { int v = n; timer.Add(Check(v == 0 ? "None" : v + " Seconds", RecCfg.Timer == v, () => RecCfg.Timer = v)); }
+            foreach (int n in new[] { 0, 5, 10 }) { int v = n; timer.Add(Check(v == 0 ? Lang.T("None") : string.Format(Lang.T("{0} Seconds"), v), RecCfg.Timer == v, () => RecCfg.Timer = v)); }
 
             var mic = new List<MenuEntry>();
-            mic.Add(Check("None", !RecCfg.Mic, () => RecCfg.Mic = false));
-            mic.Add(Check("Default Microphone", RecCfg.Mic && RecCfg.MicId == null, () => { RecCfg.Mic = true; RecCfg.MicId = null; }));
+            mic.Add(Check(Lang.T("None"), !RecCfg.Mic, () => RecCfg.Mic = false));
+            mic.Add(Check(Lang.T("Default Microphone"), RecCfg.Mic && RecCfg.MicId == null, () => { RecCfg.Mic = true; RecCfg.MicId = null; }));
             foreach (var d in RecMixer.Microphones()) { string id = d.Key; mic.Add(Check(d.Value, RecCfg.Mic && RecCfg.MicId == id, () => { RecCfg.Mic = true; RecCfg.MicId = id; })); }
 
-            var list = new List<MenuEntry> { Sub("Save to", save), Sub("Timer", timer), Sub("Microphone", mic) };
+            var list = new List<MenuEntry> { Sub(Lang.T("Save to"), save), Sub(Lang.T("Timer"), timer), Sub(Lang.T("Microphone"), mic) };
             if (Screen.AllScreens.Length > 1)
             {
                 var mons = new List<MenuEntry>();
@@ -260,25 +260,25 @@ namespace MacDock
                 for (int i = 0; i < all.Length; i++)
                 {
                     Screen s = all[i];
-                    mons.Add(Check("Display " + (i + 1) + "  (" + s.Bounds.Width + " × " + s.Bounds.Height + ")", s.DeviceName == screen.DeviceName, () => { RecCfg.Monitor = s; Close(); Toggle(); }));
+                    mons.Add(Check(string.Format(Lang.T("Display {0}  ({1} × {2})"), i + 1, s.Bounds.Width, s.Bounds.Height), s.DeviceName == screen.DeviceName, () => { RecCfg.Monitor = s; Close(); Toggle(); }));
                 }
-                list.Add(Sub("Display", mons));
+                list.Add(Sub(Lang.TC("menu:Display", "Display"), mons));
             }
             string[] q = { "Low", "Medium", "High" };
             var quality = new List<MenuEntry>();
-            for (int i = 0; i < 3; i++) { int v = i; quality.Add(Check(q[i], RecCfg.Quality == v, () => RecCfg.Quality = v)); }
+            for (int i = 0; i < 3; i++) { int v = i; quality.Add(Check(Lang.T(q[i]), RecCfg.Quality == v, () => RecCfg.Quality = v)); }
             quality.Add(MenuEntry.Sep());
             quality.Add(Check("60 fps", RecCfg.Fps == 60, () => RecCfg.Fps = 60));
             quality.Add(Check("30 fps", RecCfg.Fps == 30, () => RecCfg.Fps = 30));
-            list.Add(Sub("Quality", quality));
+            list.Add(Sub(Lang.T("Quality"), quality));
             list.Add(MenuEntry.Sep());
-            list.Add(Check("Record System Audio", RecCfg.System, () => RecCfg.System = !RecCfg.System));
-            list.Add(Check("Show Mouse Clicks", RecCfg.Clicks, () => RecCfg.Clicks = !RecCfg.Clicks));
-            list.Add(Check("Show Mouse Pointer", RecCfg.Cursor, () => RecCfg.Cursor = !RecCfg.Cursor));
+            list.Add(Check(Lang.T("Record System Audio"), RecCfg.System, () => RecCfg.System = !RecCfg.System));
+            list.Add(Check(Lang.T("Show Mouse Clicks"), RecCfg.Clicks, () => RecCfg.Clicks = !RecCfg.Clicks));
+            list.Add(Check(Lang.T("Show Mouse Pointer"), RecCfg.Cursor, () => RecCfg.Cursor = !RecCfg.Cursor));
             list.Add(MenuEntry.Sep());
-            list.Add(Check("Show Floating Thumbnail", RecCfg.Thumb, () => RecCfg.Thumb = !RecCfg.Thumb));
-            list.Add(Check("Copy to Clipboard", RecCfg.Clipboard, () => RecCfg.Clipboard = !RecCfg.Clipboard));
-            list.Add(Check("Remember Last Selection", RecCfg.Remember, () => RecCfg.Remember = !RecCfg.Remember));
+            list.Add(Check(Lang.T("Show Floating Thumbnail"), RecCfg.Thumb, () => RecCfg.Thumb = !RecCfg.Thumb));
+            list.Add(Check(Lang.T("Copy to Clipboard"), RecCfg.Clipboard, () => RecCfg.Clipboard = !RecCfg.Clipboard));
+            list.Add(Check(Lang.T("Remember Last Selection"), RecCfg.Remember, () => RecCfg.Remember = !RecCfg.Remember));
             if (menu != null && !menu.IsDisposed) menu.Close();
             menu = new MenuPopup(list, PointToScreen(new Point(hit[4].Left, hit[4].Top - 4)), 0, () => menu = null);
             menu.Show();

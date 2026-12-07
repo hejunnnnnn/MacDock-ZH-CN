@@ -87,7 +87,7 @@ namespace MacDock
 
         RemindersApp() : base(Target)
         {
-            Text = "Reminders";
+            Text = Lang.T("Reminders");
             AutoScaleMode = AutoScaleMode.None;
             MinimumSize = new Size(P(680), P(440));
             Size = new Size(P(840), P(600));
@@ -165,7 +165,7 @@ namespace MacDock
 
         void Rename(IslandNote n)
         {
-            string t = MacSheet.Show(this, "Edit Reminder", "", "Save", n.Text);
+            string t = MacSheet.Show(this, Lang.T("Edit Reminder"), "", Lang.T("Save"), n.Text);
             if (t == null || t.Trim().Length == 0) return;
             n.Text = t.Trim(); Changed();
         }
@@ -175,27 +175,27 @@ namespace MacDock
             var move = Lists().Select(l => Row(l, ListOf(n) == l ? (Action)null : () => { n.List = l == Home ? "" : l; Changed(); })).ToList();
             ShowMenu(new List<MenuEntry>
             {
-                Row("Edit…", () => Rename(n)),
-                Row(n.Sub ? "Outdent" : "Indent", () => { n.Sub = !n.Sub; Changed(); }),
-                Row(n.Flagged ? "Remove Flag" : "Flag", () => { n.Flagged = !n.Flagged; Changed(); }),
+                Row(Lang.T("Edit…"), () => Rename(n)),
+                Row(n.Sub ? Lang.T("Outdent") : Lang.T("Indent"), () => { n.Sub = !n.Sub; Changed(); }),
+                Row(n.Flagged ? Lang.T("Remove Flag") : Lang.T("Flag"), () => { n.Flagged = !n.Flagged; Changed(); }),
                 MenuEntry.Sep(),
-                Row("Due Today", () => SetDue(n, DateTime.Now.Hour < 18 ? DateTime.Today.AddHours(18) : DateTime.Today.AddHours(23))),
-                Row("Due Tomorrow", () => SetDue(n, DateTime.Today.AddDays(1).AddHours(9))),
-                Row("Due This Weekend", () => SetDue(n, DateTime.Today.AddDays(((int)DayOfWeek.Saturday - (int)DateTime.Today.DayOfWeek + 7) % 7).AddHours(10))),
-                Row("Date and Time…", () => PickDue(n)),
-                Row("Remove Due Date", n.Due == DateTime.MinValue ? (Action)null : () => SetDue(n, DateTime.MinValue)),
-                MenuEntry.Menu("Repeat", null, repeats.Select((r, i) => Row(r, n.Repeat == i || n.Due == DateTime.MinValue ? (Action)null : () => { n.Repeat = i; Changed(); })).ToList()),
-                MenuEntry.Menu("Priority", null, priorities.Select((r, i) => Row(r, n.Priority == i ? (Action)null : () => { n.Priority = i; Changed(); })).ToList()),
-                Row("Notes…", () => { string t = MacSheet.Show(this, "Notes", "", "Save", n.Notes); if (t != null) { n.Notes = t.Trim(); Changed(); } }),
+                Row(Lang.T("Due Today"), () => SetDue(n, DateTime.Now.Hour < 18 ? DateTime.Today.AddHours(18) : DateTime.Today.AddHours(23))),
+                Row(Lang.T("Due Tomorrow"), () => SetDue(n, DateTime.Today.AddDays(1).AddHours(9))),
+                Row(Lang.T("Due This Weekend"), () => SetDue(n, DateTime.Today.AddDays(((int)DayOfWeek.Saturday - (int)DateTime.Today.DayOfWeek + 7) % 7).AddHours(10))),
+                Row(Lang.T("Date and Time…"), () => PickDue(n)),
+                Row(Lang.T("Remove Due Date"), n.Due == DateTime.MinValue ? (Action)null : () => SetDue(n, DateTime.MinValue)),
+                MenuEntry.Menu(Lang.T("Repeat"), null, repeats.Select((r, i) => Row(Lang.T(r), n.Repeat == i || n.Due == DateTime.MinValue ? (Action)null : () => { n.Repeat = i; Changed(); })).ToList()),
+                MenuEntry.Menu(Lang.T("Priority"), null, priorities.Select((r, i) => Row(Lang.T(r), n.Priority == i ? (Action)null : () => { n.Priority = i; Changed(); })).ToList()),
+                Row(Lang.TC("apps:Notes…", "Notes…"), () => { string t = MacSheet.Show(this, Lang.TC("apps:Notes", "Notes"), "", Lang.T("Save"), n.Notes); if (t != null) { n.Notes = t.Trim(); Changed(); } }),
                 MenuEntry.Sep(),
-                MenuEntry.Menu("Move To", null, move),
-                Row("Delete", () => { IslandNotes.Remove(n); Changed(); })
+                MenuEntry.Menu(Lang.T("Move To"), null, move),
+                Row(Lang.T("Delete"), () => { IslandNotes.Remove(n); Changed(); })
             }, Cursor.Position);
         }
 
         void NewList()
         {
-            string name = MacSheet.Show(this, "New List", "", "Create", "New List");
+            string name = MacSheet.Show(this, Lang.T("New List"), "", Lang.T("Create"), "New List");
             if (name == null || (name = name.Trim()).Length == 0 || smart.Contains(name)) return;
             List<string> l = Lists();
             if (!l.Contains(name)) { l.Add(name); SaveLists(l); }
@@ -204,7 +204,7 @@ namespace MacDock
 
         void DeleteList(string name)
         {
-            if (MacSheet.Show(this, "Delete “" + name + "”?", "Its reminders move to Reminders.", "Delete", null, true) == null) return;
+            if (MacSheet.Show(this, string.Format(Lang.T("Delete “{0}”?"), name), Lang.T("Its reminders move to Reminders."), Lang.T("Delete"), null, true) == null) return;
             Cross();
             List<string> l = Lists(); l.Remove(name); SaveLists(l);
             foreach (IslandNote n in IslandNotes.All) if (n.List == name) n.List = "";
@@ -308,11 +308,11 @@ namespace MacDock
                 Pill(g, r, on ? smartColors[i] : Wash(16, 26), P(12));
                 Disc(g, i, new Rectangle(r.X + P(8), r.Y + P(7), P(24), P(24)), on ? Color.FromArgb(70, 255, 255, 255) : smartColors[i]);
                 if (name != "Completed") Say(g, In(name).Count(n => !n.Done).ToString(), Typography.Heading(), on ? Color.White : Ink, new Rectangle(r.X + P(34), r.Y + P(7), r.Width - P(44), P(24)), TextFormatFlags.Right);
-                Say(g, name, Typography.Secondary(), on ? Color.White : soft, new Rectangle(r.X + P(8), r.Y + P(33), r.Width - P(16), P(20)));
+                Say(g, Lang.T(name), Typography.Secondary(), on ? Color.White : soft, new Rectangle(r.X + P(8), r.Y + P(33), r.Width - P(16), P(20)));
                 Hit(name, r, () => { view = name; scroll = 0; Invalidate(); });
             }
             y += P(200);
-            Say(g, "My Lists", Typography.Label(), soft, new Rectangle(P(16), y, Side - P(32), P(22)));
+            Say(g, Lang.T("My Lists"), Typography.Label(), soft, new Rectangle(P(16), y, Side - P(32), P(22)));
             y += P(26);
             List<string> lists = Lists();
             for (int i = 0; i < lists.Count; i++, y += P(36))
@@ -323,12 +323,12 @@ namespace MacDock
                 Disc(g, 5, new Rectangle(r.X + P(6), r.Y + P(5), P(24), P(24)), ListColor(i));
                 Say(g, name, Typography.Body(), Ink, new Rectangle(r.X + P(38), r.Y, r.Width - P(76), r.Height));
                 Say(g, In(name).Count(n => !n.Done).ToString(), Typography.Secondary(), soft, new Rectangle(r.Right - P(38), r.Y, P(30), r.Height), TextFormatFlags.Right);
-                Hit("l" + name, r, () => { view = name; scroll = 0; Invalidate(); }, name == Home ? (Action)null : () => ShowMenu(new List<MenuEntry> { Row("Delete List", () => DeleteList(name)) }, Cursor.Position));
+                Hit("l" + name, r, () => { view = name; scroll = 0; Invalidate(); }, name == Home ? (Action)null : () => ShowMenu(new List<MenuEntry> { Row(Lang.T("Delete List"), () => DeleteList(name)) }, Cursor.Position));
             }
             var tags = IslandNotes.All.Where(n => !n.Done).SelectMany(n => System.Text.RegularExpressions.Regex.Matches(n.Text + " " + n.Notes, @"(?<![\w#])#[\p{L}\p{Nd}_-]+").Cast<System.Text.RegularExpressions.Match>().Select(t => t.Value.ToLowerInvariant())).Distinct().OrderBy(t => t).ToList();
             if (tags.Count > 0)
             {
-                Say(g, "Tags", Typography.Label(), soft, new Rectangle(P(16), y + P(4), Side - P(32), P(22)));
+                Say(g, Lang.T("Tags"), Typography.Label(), soft, new Rectangle(P(16), y + P(4), Side - P(32), P(22)));
                 y += P(30);
                 int tx = P(12);
                 foreach (string name in tags)
@@ -357,7 +357,7 @@ namespace MacDock
                 g.DrawLine(pen, mx, my - arm, mx, my + arm);
                 g.PixelOffsetMode = was;
             }
-            Say(g, "Add List", Typography.Secondary(), soft, new Rectangle(gx + d + P(6), add.Y, add.Right - gx - d - P(6), add.Height));
+            Say(g, Lang.T("Add List"), Typography.Secondary(), soft, new Rectangle(gx + d + P(6), add.Y, add.Right - gx - d - P(6), add.Height));
             Hit("addlist", add, NewList);
 
             // the list
@@ -367,7 +367,7 @@ namespace MacDock
             string q = search.Text.Trim();
             List<IslandNote> items = q.Length > 0 ? IslandNotes.All.Where(n => n.Text.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList() : In(view);
             using (Font big = Typography.Pixel(28 * S, FontStyle.Bold, view))
-            using (var b = new SolidBrush(tint)) g.DrawStringAA(Typography.Safe(q.Length > 0 ? "Search" : view), big, b, x - P(4), P(14));
+            using (var b = new SolidBrush(tint)) g.DrawStringAA(Typography.Safe(q.Length > 0 ? Lang.T("Search") : Lang.T(view)), big, b, x - P(4), P(14));
             using (Font big = Typography.Pixel(28 * S, FontStyle.Regular, "0"))
             using (var b = new SolidBrush(tint))
             using (var right = new StringFormat { Alignment = StringAlignment.Far }) g.DrawStringAA(items.Count(n => !n.Done).ToString(), big, b, w - P(20), P(14), right);
@@ -382,10 +382,10 @@ namespace MacDock
                 if (view == "Scheduled" && q.Length == 0)
                 {
                     string day = n.Due.Date < DateTime.Today ? "Past Due" : n.Due.Date == DateTime.Today ? "Today" : n.Due.Date == DateTime.Today.AddDays(1) ? "Tomorrow" : n.Due.ToString("ddd d MMM");
-                    if (day != group) { group = day; Say(g, day, Typography.Heading(), soft, new Rectangle(x, y, w - x - P(16), P(26))); y += P(28); }
+                    if (day != group) { group = day; Say(g, Lang.T(day), Typography.Heading(), soft, new Rectangle(x, y, w - x - P(16), P(26))); y += P(28); }
                 }
                 bool timed = n.Due != DateTime.MinValue;
-                string under = string.Join("  ·  ", new[] { timed ? n.When : "", n.Repeat > 0 ? "↻ " + repeats[Math.Min(4, n.Repeat)] : "", n.Notes }.Where(t => !string.IsNullOrEmpty(t)).ToArray());
+                string under = string.Join("  ·  ", new[] { timed ? n.When : "", n.Repeat > 0 ? "↻ " + Lang.T(repeats[Math.Min(4, n.Repeat)]) : "", n.Notes }.Where(t => !string.IsNullOrEmpty(t)).ToArray());
                 int rh = under.Length > 0 ? P(48) : P(34);
                 var r = new Rectangle(Side + P(8), y, w - Side - P(16), rh);
                 string id = "r" + n.GetHashCode();
@@ -405,13 +405,13 @@ namespace MacDock
                 y += rh + P(2);
             }
             content = y - start;
-            if (items.Count == 0) Say(g, view == "Completed" ? "No Completed Reminders" : "No Reminders", Typography.Body(), soft, new Rectangle(Side, h / 2 - P(20), w - Side, P(30)), TextFormatFlags.HorizontalCenter);
+            if (items.Count == 0) Say(g, view == "Completed" ? Lang.T("No Completed Reminders") : Lang.T("No Reminders"), Typography.Body(), soft, new Rectangle(Side, h / 2 - P(20), w - Side, P(30)), TextFormatFlags.HorizontalCenter);
             g.ResetClip();
 
             if (vi < 0 && q.Length == 0)
             {
                 var toggle = new Rectangle(w - P(230), P(24), P(140), P(26));
-                Say(g, showCompleted ? "Hide Completed" : "Show Completed", Typography.Secondary(), Accent, toggle, TextFormatFlags.HorizontalCenter);
+                Say(g, showCompleted ? Lang.T("Hide Completed") : Lang.T("Show Completed"), Typography.Secondary(), Accent, toggle, TextFormatFlags.HorizontalCenter);
                 Hit("showdone", toggle, () => { showCompleted = !showCompleted; Invalidate(); });
             }
 
@@ -439,8 +439,8 @@ namespace MacDock
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            SendMessage(entry.Handle, 0x1501, (IntPtr)1, "New Reminder, e.g. “Call Sam tomorrow 5pm”"); // EM_SETCUEBANNER
-            SendMessage(search.Handle, 0x1501, (IntPtr)1, "Search");
+            SendMessage(entry.Handle, 0x1501, (IntPtr)1, Lang.T("New Reminder, e.g. “Call Sam tomorrow 5pm”")); // EM_SETCUEBANNER
+            SendMessage(search.Handle, 0x1501, (IntPtr)1, Lang.T("Search"));
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

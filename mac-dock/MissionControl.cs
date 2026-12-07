@@ -739,7 +739,7 @@ namespace MacDock
             using (Graphics g = Graphics.FromHwnd(IntPtr.Zero))
                 foreach (string c in Categories)
                 {
-                    int w = (int)Math.Ceiling(g.MeasureString(c, ChipFont, 900, StringFormat.GenericTypographic).Width) + (panelStyle ? Px(19) : 36);
+                    int w = (int)Math.Ceiling(g.MeasureString(Lang.T(c), ChipFont, 900, StringFormat.GenericTypographic).Width) + (panelStyle ? Px(19) : 36);
                     chipRects.Add(new Rectangle(x, 0, w, panelStyle ? Px(28) : 34));
                     x += w + (panelStyle ? Px(9) : 10);
                 }
@@ -1362,7 +1362,7 @@ namespace MacDock
                 int tx = box.Left + (int)(box.Height * 1.33f);
                 Rectangle tr = new Rectangle(tx, box.Top, SortRect.Left - (int)(box.Height * 0.12f) - tx, box.Height);
                 using (var text = new SolidBrush(empty ? Color.FromArgb(190, 255, 255, 255) : Color.White))
-                    { string shown = empty ? "Applications" : Typography.Safe(search); g.DrawStringAA(shown, Typography.FontFor(pillFont, shown), text, tr, Typography.Format()); }
+                    { string shown = empty ? Lang.T("Applications") : Typography.Safe(search); g.DrawStringAA(shown, Typography.FontFor(pillFont, shown), text, tr, Typography.Format()); }
                 float cx = tx + (empty ? 0 : g.MeasureString(Typography.Safe(search), Typography.FontFor(pillFont, Typography.Safe(search)), 900, StringFormat.GenericTypographic).Width + 2);
                 {
                     float chh = box.Height * 0.4f;
@@ -1394,7 +1394,7 @@ namespace MacDock
         void DrawFooter(Graphics g)
         {
             if (page == Page.Apps) return;
-            string hint = cards.Count == 0 ? "No open windows" : "Click a window to bring it forward. Type to search your apps.";
+            string hint = cards.Count == 0 ? Lang.T("No open windows") : Lang.T("Click a window to bring it forward. Type to search your apps.");
             using (var b = new SolidBrush(Color.FromArgb(150, 255, 255, 255)))
                 g.DrawStringAA(hint, smallFont, b, new Rectangle(0, Height - DockClearance - 28, Width, 24), Typography.Format(StringAlignment.Center));
         }
@@ -1569,7 +1569,7 @@ namespace MacDock
 
             if (tiles.Count == 0)
             {
-                string message = Typography.Safe(allTiles.Count == 0 ? "Loading apps..." : "No apps match \"" + search + "\"");
+                string message = Typography.Safe(allTiles.Count == 0 ? Lang.T("Loading apps...") : string.Format(Lang.T("No apps match \"{0}\""), search));
                 using (var b = new SolidBrush(Color.FromArgb(170, 255, 255, 255)))
                     g.DrawStringAA(message, Typography.FontFor(NameFont, message), b, new Rectangle(0, area.Top + 40, Width, 30), Typography.Format(StringAlignment.Center));
             }
@@ -1747,7 +1747,7 @@ namespace MacDock
             {
                 g.FillPath(fill, p);
                 if (!GlassRim.Around(g, back, 19)) g.DrawPath(rim, p);
-                string label = panelStyle ? "\u2039  Applications" : "\u2039  All Apps";
+                string label = panelStyle ? Lang.T("\u2039  Applications") : Lang.T("\u2039  All Apps");
                 g.DrawStringAA(label, Typography.FontFor(titleFont, label), text, back, Typography.Format(StringAlignment.Center));
             }
 
@@ -2523,11 +2523,11 @@ namespace MacDock
             string mode = LaunchpadOrder.Mode;
             var list = new List<MenuEntry>
             {
-                new MenuEntry { Text = "Name A\u2013Z", Action = () => SetSort("name-asc"), Checked = mode == "name-asc" },
-                new MenuEntry { Text = "Name Z\u2013A", Action = () => SetSort("name-desc"), Checked = mode == "name-desc" },
-                new MenuEntry { Text = "Newest installed first", Action = () => SetSort("date-new"), Checked = mode == "date-new" },
-                new MenuEntry { Text = "Oldest installed first", Action = () => SetSort("date-old"), Checked = mode == "date-old" },
-                new MenuEntry { Text = "Custom order", Action = () => SetSort("custom"), Checked = mode == "custom" }
+                new MenuEntry { Text = Lang.T("Name A\u2013Z"), Action = () => SetSort("name-asc"), Checked = mode == "name-asc" },
+                new MenuEntry { Text = Lang.T("Name Z\u2013A"), Action = () => SetSort("name-desc"), Checked = mode == "name-desc" },
+                new MenuEntry { Text = Lang.T("Newest installed first"), Action = () => SetSort("date-new"), Checked = mode == "date-new" },
+                new MenuEntry { Text = Lang.T("Oldest installed first"), Action = () => SetSort("date-old"), Checked = mode == "date-old" },
+                new MenuEntry { Text = Lang.T("Custom order"), Action = () => SetSort("custom"), Checked = mode == "custom" }
             };
             Rectangle r = SortRect;
             MenuPopup menu = null;
@@ -2695,8 +2695,8 @@ namespace MacDock
         public static string NewName()
         {
             List<string> names = Names();
-            string name = "New Folder";
-            for (int n = 2; names.Contains(name, StringComparer.CurrentCultureIgnoreCase); n++) name = "New Folder " + n;
+            string name = Lang.T("New Folder");
+            for (int n = 2; names.Contains(name, StringComparer.CurrentCultureIgnoreCase); n++) name = string.Format(Lang.T("New Folder {0}"), n);
             return name;
         }
 

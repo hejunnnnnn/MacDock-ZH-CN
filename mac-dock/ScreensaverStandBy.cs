@@ -27,9 +27,9 @@ namespace MacDock
     class StandByState
     {
         public static readonly string[] Faces = { "digital", "rolling", "analog", "square", "wide", "solar", "numeral", "worldmap", "world", "float", "bold", "stacked", "minimal" };
-        public static readonly string[] FaceNames = { "Digital", "Rolling digits", "Analog round", "Analog square", "Analog wide", "Solar", "Large numeral", "World map", "World cities", "Float", "Bold", "Stacked", "Minimal" };
+        public static readonly string[] FaceNames = { Lang.T("Digital"), Lang.T("Rolling digits"), Lang.T("Analog round"), Lang.T("Analog square"), Lang.T("Analog wide"), Lang.T("Solar"), Lang.T("Large numeral"), Lang.T("World map"), Lang.T("World cities"), Lang.T("Float"), Lang.T("Bold"), Lang.T("Stacked"), Lang.T("Minimal") };
         public static readonly string[] Colours = { "white", "orange", "green", "blue", "pink", "rainbow" };
-        public static readonly string[] ColourNames = { "White", "Orange", "Green", "Blue", "Pink", "Rainbow" };
+        public static readonly string[] ColourNames = { Lang.T("White"), Lang.T("Orange"), Lang.T("Green"), Lang.T("Blue"), Lang.T("Pink"), Lang.T("Rainbow") };
         public int Colour;
         public readonly List<string> Panels = new List<string>();
         public int Panel, From = -1, Dir = 1;
@@ -464,7 +464,7 @@ namespace MacDock
             }
             MediaInfo m = State.Media;
             foreach (UIElement e in C.Children) e.Visibility = (m == null) == (e == none) ? Visibility.Visible : Visibility.Hidden;
-            if (m == null) { Write(none, "Nothing is playing", u * 0.5, w / 2, h / 2, 0.5); return; }
+            if (m == null) { Write(none, Lang.T("Nothing is playing"), u * 0.5, w / 2, h / 2, 0.5); return; }
             BitmapSource art = State.Cover;
             if (art != null && !State.Night) { var fill = cover.Fill as ImageBrush; if (fill == null || fill.ImageSource != art) cover.Fill = new ImageBrush(art) { Stretch = Stretch.UniformToFill }; note.Visibility = Visibility.Hidden; }
             else cover.Fill = Faint;

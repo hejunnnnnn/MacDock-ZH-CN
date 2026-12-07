@@ -224,12 +224,12 @@ namespace MacDock
                 bool has = StandByData.Battery(out percent, out plugged);
                 Ring(530, 530, 300, 60, has ? percent / 100.0 : 1, plugged || percent > 20 ? Green : Red);
                 if (plugged) Bolt(530, 530, 270, Green); else Laptop(530, 530, 300, White);
-                T(White, has ? percent + "%" : "Mains power", 140, 530, 1050, 0.5);
+                T(White, has ? percent + "%" : Lang.T("Mains power"), 140, 530, 1050, 0.5);
             }
             else if (kind == "music")
             {
                 MusicNote(530, 420, 430, Orange);
-                T(White, m == null ? "Nothing is playing" : m.Title ?? "", 96, 530, 850, 0.5, "Inter-SemiBold", 960);
+                T(White, m == null ? Lang.T("Nothing is playing") : m.Title ?? "", 96, 530, 850, 0.5, "Inter-SemiBold", 960);
                 if (m != null) T(Grey, m.Artist ?? "", 76, 530, 970, 0.5, "Inter-Regular", 960);
             }
         }
@@ -248,12 +248,12 @@ namespace MacDock
             {
                 double y = floor - tall * mins / 60.0;
                 Shape line = Add(Line(rule, 3)); line.Data = new LineGeometry(new Point(x0, y), new Point(x1, y));
-                T(Grey, mins == 0 ? "0" : mins + "m", 80, 847, y + 29, 0, "Inter-Regular");
+                T(Grey, mins == 0 ? "0" : string.Format(Lang.T("{0}m"), mins), 80, 847, y + 29, 0, "Inter-Regular");
             }
             // From midnight to now, never narrower than nine hours.
             int span = Math.Max(9, Math.Min(24, now.Hour + 1));
             double pitch = (x1 - x0) / span;
-            string[] marks = { "12 AM", "6 AM", "12 PM", "6 PM" };
+            string[] marks = { Lang.T("12 AM"), Lang.T("6 AM"), Lang.T("12 PM"), Lang.T("6 PM") };
             int step = span > 14 ? 2 : 1;
             for (int i = 0; i * 6 < span; i += step)
             {
@@ -290,14 +290,14 @@ namespace MacDock
             if (d.DMax != null && d.DMax.Length > 0 && d.DMin != null)
             {
                 int today = Math.Max(0, Array.FindIndex(d.DTime, x => x.StartsWith(now.ToString("yyyy-MM-dd"))));
-                T(White, "H:" + WeatherFeed.Deg(d.DMax[today]) + "\u00B0 L:" + WeatherFeed.Deg(d.DMin[today]) + "\u00B0", 96, 40, 1085, 0, "Inter-Medium");
+                T(White, string.Format(Lang.T("H:{0}\u00B0 L:{1}\u00B0"), WeatherFeed.Deg(d.DMax[today]), WeatherFeed.Deg(d.DMin[today])), 96, 40, 1085, 0, "Inter-Medium");
             }
         }
 
         static string Condition(int c)
         {
-            return c == 0 ? "Clear" : c == 1 ? "Mostly Clear" : c == 2 ? "Partly Cloudy" : c == 3 ? "Mostly Cloudy" : c <= 48 ? "Fog" : c <= 57 ? "Drizzle"
-                 : c <= 67 ? "Rain" : c <= 77 ? "Snow" : c <= 82 ? "Showers" : c <= 86 ? "Snow Showers" : "Thunderstorms";
+            return c == 0 ? Lang.TC("weather:Clear", "Clear") : c == 1 ? Lang.T("Mostly Clear") : c == 2 ? Lang.T("Partly Cloudy") : c == 3 ? Lang.T("Mostly Cloudy") : c <= 48 ? Lang.T("Fog") : c <= 57 ? Lang.T("Drizzle")
+                 : c <= 67 ? Lang.T("Rain") : c <= 77 ? Lang.T("Snow") : c <= 82 ? Lang.T("Showers") : c <= 86 ? Lang.T("Snow Showers") : Lang.T("Thunderstorms");
         }
     }
 
@@ -442,8 +442,8 @@ namespace MacDock
             Grid suggest = Pill(150, 150, stacks.Suggest ? blue : grey, (Action)stacks.ToggleSuggest, 2074, 656);
             Glyph(suggest, "M 53,52 H 87 Q 95,52 95,60 V 94 Q 95,102 87,102 H 53 Q 45,102 45,94 V 60 Q 45,52 53,52 Z", Rgb(160, 160, 160), 6);
             Glyph(suggest, "M 84,56 H 108 M 96,44 V 68", Brushes.White, 7);
-            Label("Smart Rotate", stacks.Rotate, 480);
-            Label("Widget Suggestions", stacks.Suggest, 856);
+            Label(Lang.T("Smart Rotate"), stacks.Rotate, 480);
+            Label(Lang.T("Widget Suggestions"), stacks.Suggest, 856);
         }
 
         void Label(string name, bool on, double y)
@@ -451,7 +451,7 @@ namespace MacDock
             var a = new Shape { Fill = White }; var b = new Shape { Fill = White };
             edit.Children.Add(a); edit.Children.Add(b);
             Write(a, name, 33, 2149, y, 0.5, 0, "Inter-Bold");
-            Write(b, on ? "On" : "Off", 33, 2149, y + 40, 0.5, 0, "Inter-Regular");
+            Write(b, on ? Lang.T("On") : Lang.T("Off"), 33, 2149, y + 40, 0.5, 0, "Inter-Regular");
         }
 
         static void Bar(Grid on, double x, double y, double high, double opacity)
@@ -571,7 +571,7 @@ namespace MacDock
                         charge.Add(Ring(1288, 540, 270, 48, 1, Faint));
                         ring = Add(Line(Green, 48)); charge.Add(ring);
                         charge.Add(Bolt(1288, 540, 250, Green));
-                        charge.Add(T(White, has ? p + "% Charged" : "Charging", 90, 1288, 1010, 0.5));
+                        charge.Add(T(White, has ? string.Format(Lang.T("{0}% Charged"), p) : Lang.T("Charging"), 90, 1288, 1010, 0.5));
                     }
                 }
                 if (ring != null)

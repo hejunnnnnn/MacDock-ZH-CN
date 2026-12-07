@@ -125,7 +125,7 @@ namespace MacDock
                     if (e.Icon != null) HubImage(g, e.Icon, new RectangleF(r.Left + (r.Width - s) / 2f, r.Top + (r.Height - s) / 2f, s, s), alpha);
                 }
                 y += PinRowH;
-                if (recent.Length == 0) g.DrawStringAA("No recent files", nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, RecentRowH), fmt);
+                if (recent.Length == 0) g.DrawStringAA(Lang.T("No recent files"), nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, RecentRowH), fmt);
                 for (int i = 0; i < recent.Length; i++)
                 {
                     LaunchEntry e = recent[i];
@@ -145,13 +145,13 @@ namespace MacDock
             {
                 // The apps list is switched off in Settings: say so, and offer to switch it on.
                 var mid = new StringFormat(fmt) { Alignment = StringAlignment.Center };
-                g.DrawStringAA("Pinned apps and recent files are off", nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, PinRowH), mid);
+                g.DrawStringAA(Lang.T("Pinned apps and recent files are off"), nameFont, gray, new RectangleF(pill.Left + 22, pill.Top + y, pill.Width - 44, PinRowH), mid);
                 var on = new Rectangle((int)(pill.Left + pill.Width / 2 - 55 * Ds), (int)(pill.Top + y + PinRowH + 4), (int)(110 * Ds), (int)(28 * Ds));
                 hits.Add(new Hit { Rect = on, Click = () => { SetCfg.SetBool("island-launcher", true); } });
                 using (var path = Layered.RoundedRect(on, on.Height / 2f))
                 using (var fb = new SolidBrush(A(Color.FromArgb(!PressFx.On && on.Contains(cur) ? 255 : 220, 10, 132, 255), alpha)))
                     g.FillPath(fb, path);
-                g.DrawStringAA("Show apps", nameFont, white, on, mid);
+                g.DrawStringAA(Lang.T("Show apps"), nameFont, white, on, mid);
                 y += 2 * PinRowH;
             }
             if (BatteriesShown) DrawBatteries(g, pill, y, white, gray, alpha);

@@ -20,16 +20,16 @@ namespace MacDock
     {
         void InternetSettings()
         {
-            Head("Internet features");
+            Head(Lang.T("Internet features"));
             SetCard c = NewCard();
-            NetToggle(c, "Allow internet features", NetCfg.Key);
-            NetToggle(c, "Fetch weather (uses internet)", "island-weather-online");
-            NetToggle(c, "Calendar web links", "island-calendar-online");
-            NetToggle(c, "Calculator currency and translation", "island-calc-online");
-            NetToggle(c, "Translate and currency card", "island-online-translate");
-            NetToggle(c, "Stocks and crypto watchlist", "island-stocks");
-            Field(c, "Watchlist symbols (up to 3)", SetCfg.Get("island-stock-symbols") ?? string.Join(", ", Watchlist.Symbols), null, false, v => SetCfg.Set("island-stock-symbols", v.Length == 0 ? null : v.Replace("=", ""), false));
-            Note("Off by default; each also needs \"Allow internet features\".");
+            NetToggle(c, Lang.T("Allow internet features"), NetCfg.Key);
+            NetToggle(c, Lang.T("Fetch weather (uses internet)"), "island-weather-online");
+            NetToggle(c, Lang.T("Calendar web links"), "island-calendar-online");
+            NetToggle(c, Lang.T("Calculator currency and translation"), "island-calc-online");
+            NetToggle(c, Lang.T("Translate and currency card"), "island-online-translate");
+            NetToggle(c, Lang.T("Stocks and crypto watchlist"), "island-stocks");
+            Field(c, Lang.T("Watchlist symbols (up to 3)"), SetCfg.Get("island-stock-symbols") ?? string.Join(", ", Watchlist.Symbols), null, false, v => SetCfg.Set("island-stock-symbols", v.Length == 0 ? null : v.Replace("=", ""), false));
+            Note(Lang.T("Off by default; each also needs \"Allow internet features\"."));
         }
 
         void NetToggle(SetCard c, string label, string key)

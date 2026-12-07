@@ -119,12 +119,12 @@ namespace MacDock
                     using (var b = new SolidBrush(c.Fade(Color.FromArgb((int)(40 + 50 * Math.Max(0, Math.Min(1, hov))), 255, 255, 255))))
                         g.FillEllipse(b, cx - dd / 2f, cy - dd / 2f, dd, dd);
                     DrawToolGlyph(g, ShotGlyphs[i], cx, cy, 0.9f * c.Scale * dd / d, c.Fade(Color.White));
-                    g.DrawStringAA(ShotNames[i], nameFont, c.Gray, new RectangleF(hit.Left - 4, y + d + 10 * c.Scale, w + 8, 18 * c.Scale), sf);
+                    g.DrawStringAA(ShotNames[i] == "Region" ? Lang.TC("shot:Region", "Region") : ShotNames[i] == "Display" ? Lang.TC("shot:Display", "Display") : Lang.T(ShotNames[i]), nameFont, c.Gray, new RectangleF(hit.Left - 4, y + d + 10 * c.Scale, w + 8, 18 * c.Scale), sf);
                 }
                 // delay, destination and the last area again
                 float cw = Math.Min(112 * c.Scale, (r.Width - 40) / 3f), ch = 22 * c.Scale, top = y + 63 * c.Scale, first = r.Left + (r.Width - 3 * cw - 16) / 2f;
                 Chip(c, new RectangleF(first + 2 * (cw + 8), top, cw, ch), "Repeat area", false, sf, () => ShootNow(ShotKind.Repeat));
-                Chip(c, new RectangleF(first, top, cw, ch), ShotDelay == 0 ? "No delay" : "Delay " + ShotDelay + " s", ShotDelay != 0, sf, () =>
+                Chip(c, new RectangleF(first, top, cw, ch), ShotDelay == 0 ? "No delay" : string.Format(Lang.T("Delay {0} s"), ShotDelay), ShotDelay != 0, sf, () =>
                 {
                     int now = ShotDelay, next = now == 0 ? 3 : now < 5 ? 5 : now < 10 ? 10 : 0;
                     SetCfg.Set("capture-delay", next.ToString(), false);
@@ -141,7 +141,7 @@ namespace MacDock
             using (var path = Layered.RoundedRect(r, r.Height / 2f))
             using (var b = new SolidBrush(c.Fade(lit ? Color.FromArgb(!PressFx.On && hit.Contains(c.Cursor) ? 255 : 220, 10, 132, 255) : Color.FromArgb(!PressFx.On && hit.Contains(c.Cursor) ? 80 : 40, 255, 255, 255))))
                 c.G.FillPath(b, path);
-            ButtonLabel(c.G, text, nameFont, c.White, r);
+            ButtonLabel(c.G, Lang.T(text), nameFont, c.White, r);
         }
 
         void DrawPreview(IslandCardContext c, RectangleF box)
@@ -163,7 +163,7 @@ namespace MacDock
             thumbRect = Rectangle.Round(new RectangleF(box.Left, box.Top, maxW + 12, box.Height));
 
             using (var sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-                g.DrawStringAA(shotSaved ? "Saved and copied" : "Copied to clipboard", bodyFont, c.White, new RectangleF(tx, box.Top + 5 * c.Scale, box.Right - 32 - tx, 22 * c.Scale), sf);
+                g.DrawStringAA(shotSaved ? Lang.T("Saved and copied") : Lang.T("Copied to clipboard"), bodyFont, c.White, new RectangleF(tx, box.Top + 5 * c.Scale, box.Right - 32 - tx, 22 * c.Scale), sf);
             // Open, Folder, Share, Copy, Delete (CaptureActions.cs); a clipboard-only shot has no file to show or delete.
             CaptureAction[] row = shotSaved ? CaptureActions.Saved : CaptureActions.Unsaved;
             string file = lastShot.Path;

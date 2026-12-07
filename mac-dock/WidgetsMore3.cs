@@ -49,8 +49,8 @@ namespace MacDock
     sealed class HabitWidget : TextWidget
     {
         public override string Id { get { return "habits"; } }
-        public override string Name { get { return "Habit Tracker"; } }
-        public override string Desc { get { return "Three daily habits with check-ins and streaks."; } }
+        public override string Name { get { return Lang.T("Habit Tracker"); } }
+        public override string Desc { get { return Lang.T("Three daily habits with check-ins and streaks."); } }
         public override string Category { get { return "Productivity"; } }
 
         sealed class Habit { public string Name; public HashSet<string> Days = new HashSet<string>(); }
@@ -72,7 +72,7 @@ namespace MacDock
                     foreach (string d in line.Substring(bar + 1).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) h.Days.Add(d);
                     l.Add(h);
                 }
-                foreach (string n in new[] { "Drink water", "Exercise", "Read" }.Skip(l.Count)) l.Add(new Habit { Name = n });
+                foreach (string n in new[] { Lang.T("Drink water"), Lang.T("Exercise"), Lang.T("Read") }.Skip(l.Count)) l.Add(new Habit { Name = n });
                 if (lines != null) list = l;
                 return l;
             }
@@ -107,24 +107,24 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Habits - " + Done + " of 3 today") };
+            var l = new List<WidgetRow> { WidgetRow.Title(string.Format(Lang.T("Habits - {0} of 3 today"), Done)) };
             string today = Key(DateTime.Today);
             foreach (Habit each in Habits)
             {
                 Habit h = each;
                 int n = Streak(h);
-                var row = WidgetRow.Entry(null, Cut(Clean(h.Name), 22), n + (n == 1 ? " day" : " days"), () => { if (!h.Days.Remove(today)) h.Days.Add(today); Save(); });
-                row.Side = h.Days.Contains(today) ? "Done" : "Check";
+                var row = WidgetRow.Entry(null, Cut(Clean(h.Name), 22), string.Format(Lang.T(n == 1 ? "{0} day" : "{0} days"), n), () => { if (!h.Days.Remove(today)) h.Days.Add(today); Save(); });
+                row.Side = h.Days.Contains(today) ? Lang.T("Done") : Lang.T("Check");
                 l.Add(row);
             }
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Edit 1", () => Dialog(() => Edit(0))), B("Edit 2", () => Dialog(() => Edit(1))), B("Edit 3", () => Dialog(() => Edit(2)))));
+            l.Add(WidgetRow.Buttons(B(string.Format(Lang.T("Edit {0}"), 1), () => Dialog(() => Edit(0))), B(string.Format(Lang.T("Edit {0}"), 2), () => Dialog(() => Edit(1))), B(string.Format(Lang.T("Edit {0}"), 3), () => Dialog(() => Edit(2)))));
             return l;
         }
 
         void Edit(int i)
         {
-            string t = RenameBox.Show(Habits[i].Name, "Habit name");
+            string t = RenameBox.Show(Habits[i].Name, Lang.T("Habit name"));
             if (t == null || t.Trim().Length == 0) return;
             Habits[i].Name = t.Trim(); Save();
         }
@@ -134,8 +134,8 @@ namespace MacDock
     sealed class ScreenTimeWidget : TextWidget
     {
         public override string Id { get { return "screentime"; } }
-        public override string Name { get { return "Screen Time"; } }
-        public override string Desc { get { return "Today's active time and top apps, counted on this PC only."; } }
+        public override string Name { get { return Lang.T("Screen Time"); } }
+        public override string Desc { get { return Lang.T("Today's active time and top apps, counted on this PC only."); } }
         public override string Category { get { return "Media and fun"; } }
 
         // The tracker (ScreenTime.cs) is shared with the island card.
@@ -147,13 +147,13 @@ namespace MacDock
             Plate(g, s, Color.FromArgb(94, 92, 230), Color.FromArgb(54, 52, 160));
             int total = ScreenUse.Read(false).Total;
             D(g, total >= 3600 ? (total / 3600.0).ToString("0.0") + "h" : (total / 60) + "m", s * 0.28f, FontStyle.Bold, Color.White, new RectangleF(0, s * 0.14f, s, s * 0.5f), StringAlignment.Center, false);
-            D(g, "today", s * 0.15f, FontStyle.Regular, Soft, new RectangleF(0, s * 0.6f, s, s * 0.26f), StringAlignment.Center, false);
+            D(g, Lang.T("today"), s * 0.15f, FontStyle.Regular, Soft, new RectangleF(0, s * 0.6f, s, s * 0.26f), StringAlignment.Center, false);
         }
 
         public override List<WidgetRow> Rows()
         {
             ScreenPeriod day = ScreenUse.Read(false);
-            var l = new List<WidgetRow> { WidgetRow.Title("Screen time today"), WidgetRow.Big(ScreenUse.Span(day.Total), ScreenUse.Enabled ? "Active time on this PC" : "Off in Settings > Island Widgets") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Screen time today")), WidgetRow.Big(ScreenUse.Span(day.Total), ScreenUse.Enabled ? Lang.T("Active time on this PC") : Lang.T("Off in Settings > Island Widgets")) };
             if (day.Apps.Count == 0) return l;
             float max = Math.Max(1, day.Apps[0].Seconds);
             foreach (ScreenApp a in day.Apps.Take(6))
@@ -166,8 +166,8 @@ namespace MacDock
     sealed class WallpaperWidget : TextWidget
     {
         public override string Id { get { return "wallpaper"; } }
-        public override string Name { get { return "Wallpaper Changer"; } }
-        public override string Desc { get { return "Next or random desktop picture from a folder (Pictures by default)."; } }
+        public override string Name { get { return Lang.T("Wallpaper Changer"); } }
+        public override string Desc { get { return Lang.T("Next or random desktop picture from a folder (Pictures by default)."); } }
         public override string Category { get { return "Media and fun"; } }
 
         static string Folder
@@ -197,7 +197,7 @@ namespace MacDock
                         string[] files = new DirectoryInfo(dir).EnumerateFiles()
                             .Where(f => ext.Contains(f.Extension.ToLowerInvariant()) && ((int)f.Attributes & (0x1000 | 0x400000 | 0x40000)) == 0)
                             .Take(2000).Select(f => f.FullName).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
-                        if (files.Length == 0) status = "No pictures in that folder";
+                        if (files.Length == 0) status = Lang.T("No pictures in that folder");
                         else
                         {
                             int at = Array.FindIndex(files, f => f.Equals(current.Length > 0 ? current : now, StringComparison.OrdinalIgnoreCase));
@@ -207,8 +207,8 @@ namespace MacDock
                                 var r = new Random();
                                 do next = r.Next(files.Length); while (next == at);
                             }
-                            if (SetSys.SetWallpaper(files[next])) { now = files[next]; status = (next + 1) + " of " + files.Length; }
-                            else status = "Windows refused that picture";
+                            if (SetSys.SetWallpaper(files[next])) { now = files[next]; status = string.Format(Lang.T("{0} of {1}"), next + 1, files.Length); }
+                            else status = Lang.T("Windows refused that picture");
                         }
                     }
                     if (now != current || thumb == null)
@@ -217,7 +217,7 @@ namespace MacDock
                         thumb = b; current = now; // old thumbnails are left to the collector: a paint may hold them
                     }
                 }
-                catch (Exception e) { Program.Log(e); status = "Could not read that folder"; }
+                catch (Exception e) { Program.Log(e); status = Lang.T("Could not read that folder"); }
                 busy = false;
             }) { IsBackground = true };
             t.SetApartmentState(ApartmentState.STA);
@@ -231,7 +231,7 @@ namespace MacDock
         {
             Bitmap b = thumb;
             Plate(g, s, Color.FromArgb(110, 200, 190), Color.FromArgb(40, 110, 140));
-            if (b == null) { D(g, "Wall", s * 0.24f, FontStyle.Bold, Color.White, new RectangleF(0, 0, s, s), StringAlignment.Center, false); return; }
+            if (b == null) { D(g, Lang.T("Wall"), s * 0.24f, FontStyle.Bold, Color.White, new RectangleF(0, 0, s, s), StringAlignment.Center, false); return; }
             var state = g.Save();
             using (var p = Face(s)) g.SetClip(p);
             int side = Math.Min(b.Width, b.Height);
@@ -244,18 +244,18 @@ namespace MacDock
             Tick();
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Wallpaper"),
+                WidgetRow.Title(Lang.T("Wallpaper")),
                 WidgetRow.Entry(thumb, Cut(Clean(Path.GetFileName(current)), 32), "", null),
                 WidgetRow.Line(Cut(Clean(Path.GetFileName(Folder.TrimEnd('\\'))), 20), status),
-                WidgetRow.Buttons(B("Next", () => Work(false)), B("Random", () => Work(true))),
-                WidgetRow.Buttons(B("Choose folder", () => Dialog(Choose)))
+                WidgetRow.Buttons(B(Lang.TC("widget:Next", "Next"), () => Work(false)), B(Lang.T("Random"), () => Work(true))),
+                WidgetRow.Buttons(B(Lang.T("Choose folder"), () => Dialog(Choose)))
             };
         }
 
         void Choose()
         {
             using (var owner = new Form { TopMost = true, ShowInTaskbar = false })
-            using (var d = new MacFolderDialog { Description = "Wallpaper folder", SelectedPath = Folder, ShowNewFolderButton = false })
+            using (var d = new MacFolderDialog { Description = Lang.T("Wallpaper folder"), SelectedPath = Folder, ShowNewFolderButton = false })
                 if (d.ShowDialog(owner) == DialogResult.OK) { SetCfg.Set("widget-wall-dir", d.SelectedPath, true); status = ""; }
         }
     }
@@ -264,8 +264,8 @@ namespace MacDock
     sealed class QuoteWidget : TextWidget
     {
         public override string Id { get { return "quote"; } }
-        public override string Name { get { return "Quote and Word of the Day"; } }
-        public override string Desc { get { return "A short line and a new word each day, built in."; } }
+        public override string Name { get { return Lang.T("Quote and Word of the Day"); } }
+        public override string Desc { get { return Lang.T("A short line and a new word each day, built in."); } }
         public override string Category { get { return "Media and fun"; } }
 
         static readonly string[] Quotes =
@@ -316,13 +316,13 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Quote of the day") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Quote of the day")) };
             foreach (string s in Wrap(Quotes[Index % Quotes.Length], 34)) l.Add(WidgetRow.Line(s, ""));
             string[] w = Words[Index % Words.Length].Split('|');
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Title("Word: " + w[0]));
+            l.Add(WidgetRow.Title(string.Format(Lang.T("Word: {0}"), w[0])));
             foreach (string s in Wrap(w[1], 34)) l.Add(WidgetRow.Line(s, ""));
-            l.Add(WidgetRow.Buttons(B("Next", () => step++)));
+            l.Add(WidgetRow.Buttons(B(Lang.TC("widget:Next", "Next"), () => step++)));
             return l;
         }
     }
@@ -331,8 +331,8 @@ namespace MacDock
     sealed class SnippetWidget : TextWidget
     {
         public override string Id { get { return "snippets"; } }
-        public override string Name { get { return "Text Snippets"; } }
-        public override string Desc { get { return "Saved bits of text; click one to copy it. Stored as plain text, so keep passwords out."; } }
+        public override string Name { get { return Lang.T("Text Snippets"); } }
+        public override string Desc { get { return Lang.T("Saved bits of text; click one to copy it. Stored as plain text, so keep passwords out."); } }
 
         List<string> list;
         List<string> Snippets
@@ -354,21 +354,21 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Snippets - click to copy") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Snippets - click to copy")) };
             for (int i = 0; i < Math.Min(12, Snippets.Count); i++)
             {
                 string t = Snippets[i];
                 l.Add(WidgetRow.Entry(null, (i + 1) + ".  " + Cut(Clean(t), 32), "", () => Copy(t)));
             }
-            if (Snippets.Count == 0) l.Add(WidgetRow.Line("No snippets yet", ""));
+            if (Snippets.Count == 0) l.Add(WidgetRow.Line(Lang.T("No snippets yet"), ""));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Add", () => Dialog(Add)), B("Remove", () => Dialog(Remove))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Add"), () => Dialog(Add)), B(Lang.T("Remove"), () => Dialog(Remove))));
             return l;
         }
 
         void Add()
         {
-            string t = RenameBox.Show("", "New snippet");
+            string t = RenameBox.Show("", Lang.T("New snippet"));
             if (t == null || t.Trim().Length == 0) return;
             Snippets.Add(t);
             if (list != null) WriteData("widget-snippets.txt", list.ToArray());
@@ -378,7 +378,7 @@ namespace MacDock
         void Remove()
         {
             int n;
-            string t = RenameBox.Show("", "Number of the snippet to remove");
+            string t = RenameBox.Show("", Lang.T("Number of the snippet to remove"));
             if (t == null || !int.TryParse(t.Trim(), out n) || n < 1 || n > Snippets.Count) return;
             Snippets.RemoveAt(n - 1);
             if (list != null) WriteData("widget-snippets.txt", list.ToArray());
@@ -389,8 +389,8 @@ namespace MacDock
     sealed class EmojiWidget : TextWidget
     {
         public override string Id { get { return "emoji"; } }
-        public override string Name { get { return "Emoji Picker"; } }
-        public override string Desc { get { return "Forty common emoji; click one to copy it."; } }
+        public override string Name { get { return Lang.T("Emoji Picker"); } }
+        public override string Desc { get { return Lang.T("Forty common emoji; click one to copy it."); } }
 
         static readonly int[] Codes =
         {
@@ -433,7 +433,7 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Emoji - click to copy") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Emoji - click to copy")) };
             for (int i = 0; i < Codes.Length; i += 8)
             {
                 var codes = Codes.Skip(i).Take(8).ToArray();
@@ -449,8 +449,8 @@ namespace MacDock
     sealed class PlannerWidget : TextWidget
     {
         public override string Id { get { return "planner"; } }
-        public override string Name { get { return "Meeting Planner"; } }
-        public override string Desc { get { return "Today's hours in three time zones, showing where working hours (9 to 18) overlap."; } }
+        public override string Name { get { return Lang.T("Meeting Planner"); } }
+        public override string Desc { get { return Lang.T("Today's hours in three time zones, showing where working hours (9 to 18) overlap."); } }
 
         static readonly string[][] Zones =
         {
@@ -502,20 +502,20 @@ namespace MacDock
             Func<int, bool> work = h => h >= 9 && h < 18;
             var all = Enumerable.Range(0, 24).Select(i => work(hours[0, i]) && work(hours[1, i]) && work(hours[2, i])).ToArray();
             int overlap = all.Count(x => x);
-            var l = new List<WidgetRow> { WidgetRow.Title(overlap == 0 ? "No shared working hours" : overlap + (overlap == 1 ? " hour" : " hours") + " work for all three") };
+            var l = new List<WidgetRow> { WidgetRow.Title(overlap == 0 ? Lang.T("No shared working hours") : string.Format(Lang.T(overlap == 1 ? "{0} hour work for all three" : "{0} hours work for all three"), overlap)) };
             for (int s = 0; s < 3; s++)
             {
                 var cells = new List<KeyValuePair<string, Color>>();
                 for (int i = 0; i < 24; i++)
                     cells.Add(new KeyValuePair<string, Color>(hours[s, i].ToString(),
                         all[i] ? Green : work(hours[s, i]) ? Color.FromArgb(40, 90, 150) : Color.FromArgb(52, 52, 58)));
-                l.Add(WidgetRow.Cells(names[s] + "  " + TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zones[s]).ToString("t", CultureInfo.CurrentCulture), cells));
+                l.Add(WidgetRow.Cells(Lang.T(names[s]) + "  " + TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zones[s]).ToString("t", CultureInfo.CurrentCulture), cells));
             }
             l.Add(WidgetRow.Gap());
             for (int s = 0; s < 3; s++)
             {
                 int slot = s;
-                l.Add(WidgetRow.Buttons(B("Change zone " + (slot + 1) + ": " + names[slot], () => SetCfg.Set("widget-tz-" + slot, Zones[(Pick(slot) + 1) % Zones.Length][0], true))));
+                l.Add(WidgetRow.Buttons(B(string.Format(Lang.T("Change zone {0}: {1}"), slot + 1, Lang.T(names[slot])), () => SetCfg.Set("widget-tz-" + slot, Zones[(Pick(slot) + 1) % Zones.Length][0], true))));
             }
             return l;
         }
@@ -525,8 +525,8 @@ namespace MacDock
     sealed class DisplayWidget : TextWidget
     {
         public override string Id { get { return "display"; } }
-        public override string Name { get { return "Display"; } }
-        public override string Desc { get { return "Brightness slider and Night Light switch."; } }
+        public override string Name { get { return Lang.T("Display"); } }
+        public override string Desc { get { return Lang.T("Brightness slider and Night Light switch."); } }
         public override string Category { get { return "System"; } }
 
         volatile int bright = -2; volatile bool reading; bool? night; DateTime readAt = DateTime.MinValue, hold = DateTime.MinValue;
@@ -564,12 +564,12 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Display") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Display")) };
             var screens = Displays.Shown();
             if (screens.Count > 1)
                 foreach (DisplayInfo d in screens)
                 {
-                    if (!d.Supported || d.Percent < 0) { l.Add(WidgetRow.Line(d.Name, "No DDC/CI")); continue; }
+                    if (!d.Supported || d.Percent < 0) { l.Add(WidgetRow.Line(d.Name, Lang.T("No DDC/CI"))); continue; }
                     string id = d.Id;
                     var each = WidgetRow.Bar(d.Name, d.Percent + "%", d.Percent / 100f, Color.White);
                     each.OnFrac = f => { hold = DateTime.UtcNow.AddSeconds(3); Displays.Set(id, (int)Math.Round(f * 100)); };
@@ -577,15 +577,15 @@ namespace MacDock
                 }
             else if (bright >= 0)
             {
-                var bar = WidgetRow.Bar("Brightness", bright + "%", bright / 100f, Color.White);
+                var bar = WidgetRow.Bar(Lang.T("Brightness"), bright + "%", bright / 100f, Color.White);
                 bar.OnFrac = f => { int v = (int)Math.Round(f * 100); bright = v; hold = DateTime.UtcNow.AddSeconds(3); Brightness.SetLatest(v); };
                 l.Add(bar);
             }
-            else l.Add(WidgetRow.Line("Brightness", bright == -2 ? "Reading..." : "Not adjustable"));
-            if (night == null) l.Add(WidgetRow.Line("Night Light", "Unavailable"));
+            else l.Add(WidgetRow.Line(Lang.T("Brightness"), bright == -2 ? Lang.T("Reading...") : Lang.T("Not adjustable")));
+            if (night == null) l.Add(WidgetRow.Line(Lang.T("Night Light"), Lang.T("Unavailable")));
             else
             {
-                var r = WidgetRow.Buttons(B("Night Light", ToggleNight));
+                var r = WidgetRow.Buttons(B(Lang.T("Night Light"), ToggleNight));
                 r.BtnOn = new List<bool> { night == true }; r.Col = Color.FromArgb(255, 159, 10);
                 l.Add(r);
             }

@@ -19,7 +19,7 @@ namespace MacDock
             Func<List<string>> values = () => { var l = presets().ToList(); if (!l.Contains(get())) l.Add(get()); return l; };
             return new ImageChoice
             {
-                Labels = () => values().Select(label).Concat(new[] { "Custom…" }).ToArray(),
+                Labels = () => values().Select(label).Concat(new[] { Lang.T("Custom…") }).ToArray(),
                 Index = () => values().IndexOf(get()),
                 Pick = (i, done) => { var l = values(); if (i < l.Count) { set(l[i]); done(); } else ask(done); }
             };
@@ -40,8 +40,8 @@ namespace MacDock
         {
             return new ImageChoice
             {
-                Labels = () => ImageTools.OutDir == null ? new[] { "Next to the original", "Choose folder…" }
-                    : new[] { "Next to the original", ImageToolUi.FolderName(ImageTools.OutDir), "Choose folder…" },
+                Labels = () => ImageTools.OutDir == null ? new[] { Lang.T("Next to the original"), Lang.T("Choose folder…") }
+                    : new[] { Lang.T("Next to the original"), ImageToolUi.FolderName(ImageTools.OutDir), Lang.T("Choose folder…") },
                 Index = () => ImageTools.OutDir == null ? 0 : 1,
                 Pick = (i, done) =>
                 {
@@ -69,14 +69,14 @@ namespace MacDock
 
         void ImageToolsSettings()
         {
-            Head("Image and PDF tools");
+            Head(Lang.T("Image and PDF tools"));
             SetCard c = NewCard();
-            HubToggle(c, "Reduce file size card", "island-imgreduce", false);
-            HubToggle(c, "Convert file card", "island-imgconvert", false);
-            ImageRow(c, "Size limit", ImageChoice.SizeLimit());
-            ImageRow(c, "Exact pixel size", ImageChoice.PixelSize());
-            ImageRow(c, "Save results to", ImageChoice.SaveTo());
-            Note("Drag images or PDFs onto the island; originals are kept.");
+            HubToggle(c, Lang.T("Reduce file size card"), "island-imgreduce", false);
+            HubToggle(c, Lang.T("Convert file card"), "island-imgconvert", false);
+            ImageRow(c, Lang.T("Size limit"), ImageChoice.SizeLimit());
+            ImageRow(c, Lang.T("Exact pixel size"), ImageChoice.PixelSize());
+            ImageRow(c, Lang.T("Save results to"), ImageChoice.SaveTo());
+            Note(Lang.T("Drag images or PDFs onto the island; originals are kept."));
         }
     }
 }

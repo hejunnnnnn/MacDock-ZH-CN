@@ -462,7 +462,7 @@ namespace MacDock
 
             if (tiles.Count == 0)
             {
-                string message = Typography.Safe(allTiles.Count == 0 ? "Loading apps..." : "No apps match \"" + search + "\"");
+                string message = Typography.Safe(allTiles.Count == 0 ? Lang.T("Loading apps...") : string.Format(Lang.T("No apps match \"{0}\""), search));
                 using (var b = new SolidBrush(Color.FromArgb(190, 255, 255, 255)))
                     g.DrawStringAA(message, Typography.FontFor(searchFont, message), b, new Rectangle(0, FullContent.Top + Px(60), Width, Px(30)), Typography.Format(StringAlignment.Center));
             }
@@ -494,7 +494,7 @@ namespace MacDock
                 g.DrawPath(rim, p);
             }
             bool empty = search.Length == 0;
-            string shown = empty ? "Search" : Typography.Safe(search);
+            string shown = empty ? Lang.T("Search") : Typography.Safe(search);
             Font font = Typography.FontFor(searchFont, shown);
             float textW = g.MeasureString(shown, font, 900, StringFormat.GenericTypographic).Width;
             float glass = Px(12), gap = Px(7);

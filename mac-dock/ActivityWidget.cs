@@ -218,9 +218,9 @@ namespace MacDock
         public void Menu(List<MenuEntry> list)
         {
             Point at = Widgets.LastAnchor;
-            list.Add(MenuEntry.Item("Open Task Manager", null, () => ActivityPanel.Open(at)));
-            var small = MenuEntry.Item("Small", null, () => { ActivityPanel.SetSmall(true); ActivityPanel.Open(at); });
-            var medium = MenuEntry.Item("Medium", null, () => { ActivityPanel.SetSmall(false); ActivityPanel.Open(at); });
+            list.Add(MenuEntry.Item(Lang.T("Open Task Manager"), null, () => ActivityPanel.Open(at)));
+            var small = MenuEntry.Item(Lang.T("Small"), null, () => { ActivityPanel.SetSmall(true); ActivityPanel.Open(at); });
+            var medium = MenuEntry.Item(Lang.T("Medium"), null, () => { ActivityPanel.SetSmall(false); ActivityPanel.Open(at); });
             small.Checked = ActivityPanel.Small; medium.Checked = !ActivityPanel.Small;
             list.Add(small); list.Add(medium);
             list.Add(MenuEntry.Sep());

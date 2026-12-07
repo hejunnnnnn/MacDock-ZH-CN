@@ -60,7 +60,7 @@ namespace MacDock
         {
             using (var b = new SolidBrush(c.Fade(color)))
             using (var sf = new StringFormat { Alignment = align, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-                c.G.DrawStringAA(text, font, b, new RectangleF(x, y, w, h), sf);
+                c.G.DrawStringAA(Lang.T(text), font, b, new RectangleF(x, y, w, h), sf);
         }
 
         static Color Secondary { get { return Color.FromArgb(160, 255, 255, 255); } }
@@ -148,7 +148,7 @@ namespace MacDock
             CardText(c, "↓ " + Rate(d.Down), nameFont, SysGreen, r.Right - 18 - 100 * s, cy - 18 * s, 100 * s, 18 * s, StringAlignment.Far);
             CardText(c, "↑ " + Rate(d.Up), nameFont, SysOrange, r.Right - 18 - 100 * s, cy, 100 * s, 18 * s, StringAlignment.Far);
             var bt = d.Bt;
-            string line = bt.Count == 0 ? "No Bluetooth battery devices connected" : "Bluetooth: " + Typography.Safe(string.Join(", ", bt.ConvertAll(x2 => x2.Name).ToArray()));
+            string line = bt.Count == 0 ? Lang.T("No Bluetooth battery devices connected") : string.Format(Lang.T("Bluetooth: {0}"), Typography.Safe(string.Join(", ", bt.ConvertAll(x2 => x2.Name).ToArray())));
             CardText(c, line, Typography.FontFor(nameFont, line), Secondary, r.Left + 18, r.Top + 68 * s, r.Width - 36, 18 * s);
         }
 
@@ -200,7 +200,7 @@ namespace MacDock
             Bar(c, x, r.Top + 64 * s, r.Width - 36, 5 * s, (now - rise).TotalSeconds / (set - rise).TotalSeconds, SysYellow);
             TimeSpan len = set - rise;
             CardText(c, "Sunrise", nameFont, Secondary, x, r.Top + 71 * s, 70 * s, 17 * s);
-            CardText(c, (int)len.TotalHours + " h " + len.Minutes + " min of daylight", nameFont, Secondary, x + 70 * s, r.Top + 71 * s, r.Width - 36 - 140 * s, 17 * s, StringAlignment.Center);
+            CardText(c, string.Format(Lang.T("{0} h {1} min of daylight"), (int)len.TotalHours, len.Minutes), nameFont, Secondary, x + 70 * s, r.Top + 71 * s, r.Width - 36 - 140 * s, 17 * s, StringAlignment.Center);
             CardText(c, "Sunset", nameFont, Secondary, r.Right - 18 - 70 * s, r.Top + 71 * s, 70 * s, 17 * s, StringAlignment.Far);
         }
 
@@ -219,9 +219,9 @@ namespace MacDock
             using (var lit = new SolidBrush(c.Fade(Color.FromArgb(235, 232, 218)))) c.G.FillPolygon(lit, pts.ToArray());
             float tx = x + d + 14, tw = r.Right - 18 - tx;
             CardText(c, SkyMaths.MoonName(phase), boldFont, Color.White, tx, y + 2 * s, tw, 18 * s);
-            CardText(c, (int)Math.Round((1 - k) * 50) + "% lit", nameFont, Secondary, tx, y + 20 * s, tw, 17 * s);
+            CardText(c, string.Format(Lang.T("{0}% lit"), (int)Math.Round((1 - k) * 50)), nameFont, Secondary, tx, y + 20 * s, tw, 17 * s);
             double toFull = (SkyMaths.Month / 2 - age + SkyMaths.Month) % SkyMaths.Month;
-            CardText(c, toFull < 1 || toFull > SkyMaths.Month - 1 ? "Full moon now" : "Full moon in " + (int)Math.Round(toFull) + " days", nameFont, Secondary, tx, y + 37 * s, tw, 17 * s);
+            CardText(c, toFull < 1 || toFull > SkyMaths.Month - 1 ? Lang.T("Full moon now") : string.Format(Lang.T("Full moon in {0} days"), (int)Math.Round(toFull)), nameFont, Secondary, tx, y + 37 * s, tw, 17 * s);
         }
 
         void DrawScreenTimeCard(IslandCardContext c, RectangleF r)
@@ -229,7 +229,7 @@ namespace MacDock
             float s = c.Scale;
             ScreenPeriod day = ScreenUse.Read(false);
             CardHeader(c, r, "hourglass", "Screen Time", SysIndigo);
-            CardText(c, ScreenUse.Span(day.Total) + " today", boldFont, Color.White, r.Right - 18 - 120 * s, r.Top + 6 * s, 120 * s, 18 * s, StringAlignment.Far);
+            CardText(c, string.Format(Lang.T("{0} today"), ScreenUse.Span(day.Total)), boldFont, Color.White, r.Right - 18 - 120 * s, r.Top + 6 * s, 120 * s, 18 * s, StringAlignment.Far);
             if (day.Apps.Count == 0) { CardText(c, "Counting app use…", bodyFont, Secondary, r.Left + 18, r.Top + 40 * s, r.Width - 36, 20 * s); return; }
             float y = r.Top + 29 * s, icon = 16 * s, nameX = r.Left + 18 + icon + 8 * s, nameW = r.Width * 0.42f, timeW = 56 * s;
             float bx = nameX + nameW + 8 * s, bw = r.Right - 18 - timeW - 8 * s - bx;

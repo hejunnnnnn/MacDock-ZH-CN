@@ -723,19 +723,19 @@ namespace MacDock
             for (int i = 0; i < 3; i++)
             {
                 int size = i;
-                MenuEntry m = MenuEntry.Item(names[i], null, () => DeskWidgets.Resize(this, size));
+                MenuEntry m = MenuEntry.Item(Lang.T(names[i]), null, () => DeskWidgets.Resize(this, size));
                 m.Checked = Item.Size == i;
                 list.Add(m);
             }
             list.Add(MenuEntry.Sep());
-            list.Add(MenuEntry.Item("Edit Widgets...", null, () => DeskWidgets.OpenGallery()));
+            list.Add(MenuEntry.Item(Lang.T("Edit Widgets..."), null, () => DeskWidgets.OpenGallery()));
             list.Add(DeskWidgets.HideEntry());
-            MenuEntry show = MenuEntry.Item("Show on Show Desktop", null, () => DeskWidgets.ToggleShowOnDesktop());
+            MenuEntry show = MenuEntry.Item(Lang.T("Show on Show Desktop"), null, () => DeskWidgets.ToggleShowOnDesktop());
             show.Checked = DeskWidgets.ShowOnDesktop;
             list.Add(show);
             list.Add(MenuEntry.Sep());
             StackMenu(list);
-            list.Add(MenuEntry.Item(Item.Cards == null ? "Remove Widget" : "Remove Stack", null, () => DeskWidgets.Remove(this)));
+            list.Add(MenuEntry.Item(Item.Cards == null ? Lang.T("Remove Widget") : Lang.T("Remove Stack"), null, () => DeskWidgets.Remove(this)));
             var menu = new MenuPopup(list, at, 0, () => { });
             menu.launchpadGlass = true;
             menu.Show();

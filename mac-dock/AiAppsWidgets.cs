@@ -23,7 +23,7 @@ namespace MacDock
         public void Menu(List<MenuEntry> list)
         {
             Point at = Widgets.LastAnchor;
-            list.Add(MenuEntry.Item("Open AI Apps", null, () => AiPanel.Toggle(null, at)));
+            list.Add(MenuEntry.Item(Lang.T("Open AI Apps"), null, () => AiPanel.Toggle(null, at)));
         }
 
         public override void DrawTile(Graphics g, int s)
@@ -58,7 +58,7 @@ namespace MacDock
         public void Menu(List<MenuEntry> list)
         {
             Point at = Widgets.LastAnchor;
-            list.Add(MenuEntry.Item("Ask " + e.Name + "...", null, () => AiPanel.Toggle(e.Id, at)));
+            list.Add(MenuEntry.Item(string.Format(Lang.T("Ask {0}..."), e.Name), null, () => AiPanel.Toggle(e.Id, at)));
         }
 
         public override bool KeepLook { get { return true; } } // StyledTile already applies the App icon style

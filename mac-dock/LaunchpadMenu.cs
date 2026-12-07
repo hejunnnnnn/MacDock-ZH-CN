@@ -12,41 +12,41 @@ namespace MacDock
             var list = new List<MenuEntry>();
             if (t.IsFile) // a search result: nothing to arrange
             {
-                list.Add(WithIcon("open", MenuEntry.Item("Open", null, () => LaunchTile(t))));
-                list.Add(WithIcon("eye", MenuEntry.Item("Quick Look", "Ctrl+Y", () => LookAt(t))));
+                list.Add(WithIcon("open", MenuEntry.Item(Lang.T("Open"), null, () => LaunchTile(t))));
+                list.Add(WithIcon("eye", MenuEntry.Item(Lang.T("Quick Look"), "Ctrl+Y", () => LookAt(t))));
                 return list;
             }
             bool topRow = LaunchpadPins.Contains(PinKey(t));
-            MenuEntry pinRow = WithIcon(topRow ? "pin.slash" : "pin", MenuEntry.Item(topRow ? "Unpin from Top Row" : "Pin to Top Row", null, () => TogglePinRow(t)));
+            MenuEntry pinRow = WithIcon(topRow ? "pin.slash" : "pin", MenuEntry.Item(topRow ? Lang.T("Unpin from Top Row") : Lang.T("Pin to Top Row"), null, () => TogglePinRow(t)));
             if (t.Folder != null)
             {
-                list.Add(WithIcon("folder.open", MenuEntry.Item("Open Folder", null, () => ShowFolder(t.Folder))));
+                list.Add(WithIcon("folder.open", MenuEntry.Item(Lang.T("Open Folder"), null, () => ShowFolder(t.Folder))));
                 list.Add(pinRow);
-                list.Add(WithIcon("pencil", MenuEntry.Item("Rename", null, () => { string n = t.Folder; ShowFolder(n); renaming = true; renameBuffer = n; })));
-                list.Add(WithIcon("eye.slash", MenuEntry.Item("Hide Folder", null, () => HideFolder(t))));
+                list.Add(WithIcon("pencil", MenuEntry.Item(Lang.T("Rename"), null, () => { string n = t.Folder; ShowFolder(n); renaming = true; renameBuffer = n; })));
+                list.Add(WithIcon("eye.slash", MenuEntry.Item(Lang.T("Hide Folder"), null, () => HideFolder(t))));
                 list.Add(MenuEntry.Sep());
-                list.Add(WithIcon("folder.minus", MenuEntry.Item("Dissolve Folder", null, () => DissolveFolder(t))));
+                list.Add(WithIcon("folder.minus", MenuEntry.Item(Lang.T("Dissolve Folder"), null, () => DissolveFolder(t))));
                 return list;
             }
 
-            list.Add(WithIcon("open", MenuEntry.Item("Open", null, () => LaunchTile(t))));
+            list.Add(WithIcon("open", MenuEntry.Item(Lang.T("Open"), null, () => LaunchTile(t))));
             if (Concealed(t)) // in the Hidden category or a search: unhide it, nothing to arrange
             {
                 string inside = LaunchpadFolders.Of(t.Target);
-                if (LaunchpadFolders.IsAppHidden(t.Target)) list.Add(WithIcon("eye", MenuEntry.Item("Unhide", null, () => SetAppHidden(t, false))));
-                if (LaunchpadFolders.IsHidden(inside)) list.Add(WithIcon("eye", MenuEntry.Item("Unhide Folder \u201c" + inside + "\u201d", null, () => SetFolderHidden(inside, false))));
+                if (LaunchpadFolders.IsAppHidden(t.Target)) list.Add(WithIcon("eye", MenuEntry.Item(Lang.T("Unhide"), null, () => SetAppHidden(t, false))));
+                if (LaunchpadFolders.IsHidden(inside)) list.Add(WithIcon("eye", MenuEntry.Item(string.Format(Lang.T("Unhide Folder \u201c{0}\u201d"), inside), null, () => SetFolderHidden(inside, false))));
                 list.Add(MenuEntry.Sep());
-                list.Add(WithIcon("trash", MenuEntry.Item("Uninstall", null, () => UninstallTile(t))));
+                list.Add(WithIcon("trash", MenuEntry.Item(Lang.T("Uninstall"), null, () => UninstallTile(t))));
                 return list;
             }
-            list.Add(WithIcon("pencil", MenuEntry.Item("Rename", null, () => StartAppRename(t))));
-            if (ItemNames.Get(t.Target) != null) list.Add(WithIcon("pencil", MenuEntry.Item("Reset Name", null, () => SetAppName(t, ""))));
+            list.Add(WithIcon("pencil", MenuEntry.Item(Lang.T("Rename"), null, () => StartAppRename(t))));
+            if (ItemNames.Get(t.Target) != null) list.Add(WithIcon("pencil", MenuEntry.Item(Lang.T("Reset Name"), null, () => SetAppName(t, ""))));
             list.Add(MenuEntry.Sep());
 
             bool docked = IsPinned(t);
-            list.Add(MenuEntry.Menu("Dock & Top Row", "dock", new List<MenuEntry>
+            list.Add(MenuEntry.Menu(Lang.T("Dock & Top Row"), "dock", new List<MenuEntry>
             {
-                WithIcon("dock", MenuEntry.Item(docked ? "Remove from Dock" : "Add to Dock", null, () => TogglePin(t))),
+                WithIcon("dock", MenuEntry.Item(docked ? Lang.T("Remove from Dock") : Lang.T("Add to Dock"), null, () => TogglePin(t))),
                 pinRow
             }));
 
@@ -59,10 +59,10 @@ namespace MacDock
                     move.Add(WithIcon("folder", MenuEntry.Item(folder, null, () => MoveToFolder(t, folder))));
             }
             if (move.Count > 0) move.Add(MenuEntry.Sep());
-            move.Add(WithIcon("folder.plus", MenuEntry.Item("New Folder", null, () => MoveToFolder(t, LaunchpadFolders.NewName()))));
-            if (current != null) move.Add(WithIcon("folder.minus", MenuEntry.Item("Remove from Folder", null, () => MoveToFolder(t, null))));
-            if (LaunchpadFolders.Shown) list.Add(MenuEntry.Menu("Move to Folder", "folder", move));
-            list.Add(WithIcon("eye.slash", MenuEntry.Item("Hide App", null, () => SetAppHidden(t, true))));
+            move.Add(WithIcon("folder.plus", MenuEntry.Item(Lang.T("New Folder"), null, () => MoveToFolder(t, LaunchpadFolders.NewName()))));
+            if (current != null) move.Add(WithIcon("folder.minus", MenuEntry.Item(Lang.T("Remove from Folder"), null, () => MoveToFolder(t, null))));
+            if (LaunchpadFolders.Shown) list.Add(MenuEntry.Menu(Lang.T("Move to Folder"), "folder", move));
+            list.Add(WithIcon("eye.slash", MenuEntry.Item(Lang.T("Hide App"), null, () => SetAppHidden(t, true))));
 
             if (panelStyle)
             {
@@ -71,9 +71,9 @@ namespace MacDock
                 foreach (string name in PanelCategories)
                 {
                     string next = name;
-                    kinds.Add(new MenuEntry { Text = next, Action = () => SetAppCategory(t, next), Checked = next == kind });
+                    kinds.Add(new MenuEntry { Text = Lang.T(next), Action = () => SetAppCategory(t, next), Checked = next == kind });
                 }
-                list.Add(MenuEntry.Menu("Category", "grid", kinds));
+                list.Add(MenuEntry.Menu(Lang.T("Category"), "grid", kinds));
             }
 
             // IconChoice lists its choices under a separator and an indented "Icon" header: keep just the choices.
@@ -81,10 +81,10 @@ namespace MacDock
             IconChoice.AddMenu(icons, t.Target, t.Name, this);
             icons.RemoveRange(0, 2);
             foreach (MenuEntry e in icons) e.Text = e.Text.Trim();
-            list.Add(MenuEntry.Menu("Icon", "photo", icons));
+            list.Add(MenuEntry.Menu(Lang.T("Icon"), "photo", icons));
 
             list.Add(MenuEntry.Sep());
-            list.Add(WithIcon("trash", MenuEntry.Item("Uninstall", null, () => UninstallTile(t))));
+            list.Add(WithIcon("trash", MenuEntry.Item(Lang.T("Uninstall"), null, () => UninstallTile(t))));
             return list;
         }
 

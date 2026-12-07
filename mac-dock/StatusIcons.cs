@@ -128,7 +128,7 @@ namespace MacDock
                     bool off = id == "pcmanager" ? !PCManagerApp.Enabled : id.StartsWith("app-") && !AppSurfaces.Shown(id);
                     bool on = cc != null ? !hidden.Contains("ccbar") && controls.Contains(cc)
                         : !off && !hidden.Contains(id) && (id != "screenshot" || ScreenCapture.BarShot) && (id != "record" || ScreenCapture.BarRec);
-                    sub.Add(new MenuEntry { Text = cc != null ? CcLayout.Info(cc).Name : BarLayout.Names[id], Checked = on, Disabled = off || (on && BarLayout.Locked), Action = () =>
+                    sub.Add(new MenuEntry { Text = Lang.T(cc != null ? CcLayout.Info(cc).Name : BarLayout.Names[id]), Checked = on, Disabled = off || (on && BarLayout.Locked), Action = () =>
                     {
                         if (cc != null) { if (on) CcLayout.RemoveFromBar(cc); else CcLayout.AddToBar(cc); }
                         else
@@ -140,7 +140,7 @@ namespace MacDock
                         CcRefresh();
                     } });
                 }
-                groups.Add(MenuEntry.Menu(group[0], null, sub));
+                groups.Add(MenuEntry.Menu(Lang.T(group[0]), null, sub));
             }
             return groups;
         }
@@ -154,17 +154,17 @@ namespace MacDock
             var m = new List<MenuEntry>();
             if (id != null)
             {
-                m.Add(MenuEntry.Item("Remove from Menu Bar", null, BarLayout.Locked ? null : (Action)(() => { BarLayout.SetHidden(id, true); Redraw(); })));
+                m.Add(MenuEntry.Item(Lang.T("Remove from Menu Bar"), null, BarLayout.Locked ? null : (Action)(() => { BarLayout.SetHidden(id, true); Redraw(); })));
                 m.Add(MenuEntry.Sep());
             }
-            m.Add(MenuEntry.Menu("Add Status Bar Icon", null, AddIconMenu()));
+            m.Add(MenuEntry.Menu(Lang.T("Add Status Bar Icon"), null, AddIconMenu()));
             // Same setting as Settings > Menu bar > "Automatically hide the status bar"; the item lock doesn't affect it.
             bool autoHide = SetCfg.GetBool("bar-autohide", false);
-            m.Add(new MenuEntry { Text = "Auto-Hide Menu Bar", Checked = autoHide, Action = () => { SetCfg.SetBool("bar-autohide", !autoHide); VisibilityNow(); } });
+            m.Add(new MenuEntry { Text = Lang.T("Auto-Hide Menu Bar"), Checked = autoHide, Action = () => { SetCfg.SetBool("bar-autohide", !autoHide); VisibilityNow(); } });
             bool locked = BarLayout.Locked;
-            m.Add(new MenuEntry { Text = "Lock Menu Bar Items",Checked = locked, Action = () => { BarLayout.Locked = !locked; Redraw(); } });
-            m.Add(MenuEntry.Item("Restore All Status Bar Icons", null, BarLayout.Hidden().Count == 0 ? null : (Action)(() => { BarLayout.RestoreAll(); Redraw(); })));
-            m.Add(MenuEntry.Item("Menu Bar Settings...", null, () => SettingsForm.ShowSettings("menubar")));
+            m.Add(new MenuEntry { Text = Lang.T("Lock Menu Bar Items"),Checked = locked, Action = () => { BarLayout.Locked = !locked; Redraw(); } });
+            m.Add(MenuEntry.Item(Lang.T("Restore All Status Bar Icons"), null, BarLayout.Hidden().Count == 0 ? null : (Action)(() => { BarLayout.RestoreAll(); Redraw(); })));
+            m.Add(MenuEntry.Item(Lang.T("Menu Bar Settings..."), null, () => SettingsForm.ShowSettings("menubar")));
             MenuPopup self = null;
             self = new MenuPopup(m, new Point(Left + Math.Min(x, Width - 260), Top + BarHeight + 2), BarHeight, () => { if (popup != self) return; popup = null; lastKey = null; });
             popup = self;
@@ -186,11 +186,11 @@ namespace MacDock
         {
             switch (id)
             {
-                case "screenshot": return "Screenshot";
-                case "record": return "Screen recording";
-                case "ccbar": return "Added controls";
-                case "stats": return "System readouts";
-                default: return BarLayout.Names[id];
+                case "screenshot": return Lang.T("Screenshot");
+                case "record": return Lang.T("Screen recording");
+                case "ccbar": return Lang.T("Added controls");
+                case "stats": return Lang.T("System readouts");
+                default: return Lang.T(BarLayout.Names[id]);
             }
         }
 
@@ -208,18 +208,18 @@ namespace MacDock
         void StatusIconsCard()
         {
             HashSet<string> hidden = BarLayout.Hidden();
-            Head("Icons");
+            Head(Lang.T("Icons"));
             SetCard c = NewCard();
             foreach (string[] group in SettingsIconGroups)
             {
                 string key = group[0];
                 List<string> ids = SettingsIconIds(group).ToList();
-                SetRow row = Link(c, TitleOf(key), ids.Count(i => SettingsIconOn(hidden, i)) + " of " + ids.Count + " on", () => BeginInvoke((Action)(() => GoTo(key, true))));
+                SetRow row = Link(c, TitleOf(key), string.Format(Lang.T("{0} of {1} on"), ids.Count(i => SettingsIconOn(hidden, i)), ids.Count), () => BeginInvoke((Action)(() => GoTo(key, true))));
                 row.Icon = key;
             }
             c = NewCard();
-            Toggle(c, "Lock menu bar items", BarLayout.Locked, v => BarLayout.Locked = v);
-            Link(c, "Restore all icons", null, () => { BarLayout.RestoreAll(); BeginInvoke((Action)(() => BuildPage("menubar"))); });
+            Toggle(c, Lang.T("Lock menu bar items"), BarLayout.Locked, v => BarLayout.Locked = v);
+            Link(c, Lang.T("Restore all icons"), null, () => { BarLayout.RestoreAll(); BeginInvoke((Action)(() => BuildPage("menubar"))); });
         }
 
         void StatusIconsPage(string key)
@@ -237,11 +237,11 @@ namespace MacDock
                 });
                 if (id == "battery")
                 {
-                    Toggle(c, "Show battery percentage", TopBar.BatteryPercentShown, v => TopBar.BatteryPercentShown = v);
-                    if (Lenovo.IsLenovoPc) Toggle(c, "Lenovo shortcuts in the battery menu", Panels.LenovoShortcutsOn, v => Panels.LenovoShortcutsOn = v);
+                    Toggle(c, Lang.T("Show battery percentage"), TopBar.BatteryPercentShown, v => TopBar.BatteryPercentShown = v);
+                    if (Lenovo.IsLenovoPc) Toggle(c, Lang.T("Lenovo shortcuts in the battery menu"), Panels.LenovoShortcutsOn, v => Panels.LenovoShortcutsOn = v);
                 }
             }
-            Note(key == "menubar-controls" ? "Added controls are the ones placed from Edit Controls." : "Switch an item off to remove it from the menu bar.");
+            Note(key == "menubar-controls" ? Lang.T("Added controls are the ones placed from Edit Controls.") : Lang.T("Switch an item off to remove it from the menu bar."));
         }
     }
 }

@@ -23,35 +23,35 @@ namespace MacDock
             }
             bool on = PhoneLink.On;
             SetCard c = NewCard();
-            Toggle(c, "Show phone notifications", on, v => { SetCfg.SetBool("phone-notifs", v); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
-            Note("Shown in the Dynamic Island. Stays on Wi-Fi or Bluetooth.");
+            Toggle(c, Lang.T("Show phone notifications"), on, v => { SetCfg.SetBool("phone-notifs", v); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
+            Note(Lang.T("Shown in the Dynamic Island. Stays on Wi-Fi or Bluetooth."));
             if (!on) return;
 
             Head("Android");
             c = NewCard();
-            Link(c, "Paired Android phone", PhoneLinkBt.DeviceName ?? "Choose...", ChooseAndroid);
+            Link(c, Lang.T("Paired Android phone"), PhoneLinkBt.DeviceName ?? Lang.T("Choose..."), ChooseAndroid);
             if (PhoneLinkBt.Address != null)
             {
                 bool link = SetCfg.GetBool("phone-notifs-android", false);
-                Info(c, "Status", PhoneLinkBt.Status);
-                Link(c, link ? "Disconnect" : "Connect", null, () => { SetCfg.SetBool("phone-notifs-android", !link); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
+                Info(c, Lang.T("Status"), PhoneLinkBt.Status);
+                Link(c, link ? Lang.T("Disconnect") : Lang.T("Connect"), null, () => { SetCfg.SetBool("phone-notifs-android", !link); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
             }
-            Link(c, "Pair in Windows", null, PairInWindows);
-            if (PhoneLinkBt.Address != null) Link(c, "Refresh", null, () => { PhoneLinkBt.Stop(); PhoneLink.Apply(); });
-            Note("Calls and SMS. No app: allow Message access on the phone.");
+            Link(c, Lang.T("Pair in Windows"), null, PairInWindows);
+            if (PhoneLinkBt.Address != null) Link(c, Lang.T("Refresh"), null, () => { PhoneLinkBt.Stop(); PhoneLink.Apply(); });
+            Note(Lang.T("Calls and SMS. No app: allow Message access on the phone."));
 
             Head("iPhone");
             c = NewCard();
-            Link(c, "Paired iPhone", PhoneLinkAncs.DeviceName ?? "Choose...", ChooseIPhone);
+            Link(c, Lang.T("Paired iPhone"), PhoneLinkAncs.DeviceName ?? Lang.T("Choose..."), ChooseIPhone);
             if (PhoneLinkAncs.DeviceId != null)
             {
                 bool connect = SetCfg.GetBool("phone-notifs-ios", false);
-                Info(c, "Status", PhoneLinkAncs.Status);
-                Link(c, connect ? "Disconnect" : "Connect", null, () => { SetCfg.SetBool("phone-notifs-ios", !connect); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
+                Info(c, Lang.T("Status"), PhoneLinkAncs.Status);
+                Link(c, connect ? Lang.T("Disconnect") : Lang.T("Connect"), null, () => { SetCfg.SetBool("phone-notifs-ios", !connect); PhoneLink.Apply(); BeginInvoke((Action)(() => BuildPage(current))); });
             }
-            Link(c, "Pair in Windows", null, PairInWindows);
-            if (PhoneLinkAncs.DeviceId != null) Link(c, "Refresh", null, () => { PhoneLinkAncs.Stop(); PhoneLink.Apply(); });
-            Note("iPhone: Bluetooth > (i) by this PC > Share System Notifications.");
+            Link(c, Lang.T("Pair in Windows"), null, PairInWindows);
+            if (PhoneLinkAncs.DeviceId != null) Link(c, Lang.T("Refresh"), null, () => { PhoneLinkAncs.Stop(); PhoneLink.Apply(); });
+            Note(Lang.T("iPhone: Bluetooth > (i) by this PC > Share System Notifications."));
         }
 
         void PairInWindows()
@@ -68,7 +68,7 @@ namespace MacDock
                 OnUi(() =>
                 {
                     var menu = new List<MenuEntry>();
-                    if (found.Count == 0) menu.Add(MenuEntry.Item("No paired phone found: use Pair in Windows", null, null));
+                    if (found.Count == 0) menu.Add(MenuEntry.Item(Lang.T("No paired phone found: use Pair in Windows"), null, null));
                     foreach (BtDevice d in found)
                     {
                         BtDevice pick = d;
@@ -98,7 +98,7 @@ namespace MacDock
                 OnUi(() =>
                 {
                     var menu = new List<MenuEntry>();
-                    if (found.Count == 0) menu.Add(MenuEntry.Item("No paired iPhone found: use Pair in Windows", null, null));
+                    if (found.Count == 0) menu.Add(MenuEntry.Item(Lang.T("No paired iPhone found: use Pair in Windows"), null, null));
                     foreach (var d in found)
                     {
                         var pick = d;

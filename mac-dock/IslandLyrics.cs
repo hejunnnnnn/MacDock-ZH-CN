@@ -126,10 +126,10 @@ namespace MacDock
                 if (l == null) return null;
                 switch (l.State)
                 {
-                    case Lyrics.Kind.Loading: return "Searching…";
-                    case Lyrics.Kind.None: return "No lyrics found for " + LyricsFeed.NameOf(m.Title);
-                    case Lyrics.Kind.Instrumental: return "Instrumental";
-                    case Lyrics.Kind.Error: return "Lyrics are unavailable right now";
+                    case Lyrics.Kind.Loading: return Lang.T("Searching…");
+                    case Lyrics.Kind.None: return string.Format(Lang.T("No lyrics found for {0}"), LyricsFeed.NameOf(m.Title));
+                    case Lyrics.Kind.Instrumental: return Lang.T("Instrumental");
+                    case Lyrics.Kind.Error: return Lang.T("Lyrics are unavailable right now");
                     default: return null;
                 }
             }

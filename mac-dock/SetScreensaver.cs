@@ -12,93 +12,93 @@ namespace MacDock
     {
         void ScreensaverPage()
         {
-            Head("Screensaver");
+            Head(Lang.T("Screensaver"));
             SetCard c = NewCard();
-            Toggle(c, "Screensaver", Saver.Enabled || Saver.StandBy, v =>
+            Toggle(c, Lang.T("Screensaver"), Saver.Enabled || Saver.StandBy, v =>
             {
                 if (!v) SetCfg.SetBool("screensaver-standby", false);
                 SetCfg.SetBool("screensaver", v);
                 BeginInvoke((Action)(() => BuildPage(current)));
             });
-            CycleRow(c, "Start after being idle for", "screensaver-delay", new[] { 1, 2, 3, 5, 10, 15, 20, 30, 60 }, 5, " min");
-            string[] styles = Saver.StyleNames.Concat(new[] { "StandBy" }).ToArray();
-            PickerRow(c, "Style", styles, Saver.StandBy ? styles.Length - 1 : Array.IndexOf(Saver.Styles, Saver.Style), i =>
+            CycleRow(c, Lang.T("Start after being idle for"), "screensaver-delay", new[] { 1, 2, 3, 5, 10, 15, 20, 30, 60 }, 5, Lang.T(" min"));
+            string[] styles = Saver.StyleNames.Concat(new[] { Lang.T("StandBy") }).ToArray();
+            PickerRow(c, Lang.T("Style"), styles, Saver.StandBy ? styles.Length - 1 : Array.IndexOf(Saver.Styles, Saver.Style), i =>
             {
                 bool standby = i == styles.Length - 1;
                 if (!standby) SetCfg.Set("screensaver-style", Saver.Styles[i], false);
                 if (standby || Saver.StandBy) SetCfg.SetBool("screensaver", true);
                 SetCfg.SetBool("screensaver-standby", standby);
                 return true;
-            }, "Couldn't save");
-            Toggle(c, "Show on every display", Saver.AllScreens, v => SetCfg.SetBool("screensaver-all-screens", v));
-            Link(c, "Preview", null, () => { if (Saver.StandBy) Saver.PreviewStandBy(); else Saver.Preview(); });
-            Note("Press a key or move the pointer to leave.");
+            }, Lang.T("Couldn't save"));
+            Toggle(c, Lang.T("Show on every display"), Saver.AllScreens, v => SetCfg.SetBool("screensaver-all-screens", v));
+            Link(c, Lang.T("Preview"), null, () => { if (Saver.StandBy) Saver.PreviewStandBy(); else Saver.Preview(); });
+            Note(Lang.T("Press a key or move the pointer to leave."));
 
-            Head("Home screen to lock screen");
+            Head(Lang.T("Home screen to lock screen"));
             c = NewCard();
-            Toggle(c, "Wallpaper transition", Saver.Transition, v => SetCfg.SetBool("screensaver-lock-transition", v));
-            Toggle(c, "Same picture on the Windows lock screen", Saver.LockSync, v => SetCfg.SetBool("screensaver-lock-sync", v));
-            Link(c, "Preview transition", null, Saver.PreviewTransition);
-            Note("The Wallpaper style plays your desktop's video or picture.");
-            Note("Lock Screen in MacDock animates first; Win + L locks at once.");
-            Note("Windows shows a still picture on its lock screen.");
+            Toggle(c, Lang.T("Wallpaper transition"), Saver.Transition, v => SetCfg.SetBool("screensaver-lock-transition", v));
+            Toggle(c, Lang.T("Same picture on the Windows lock screen"), Saver.LockSync, v => SetCfg.SetBool("screensaver-lock-sync", v));
+            Link(c, Lang.T("Preview transition"), null, Saver.PreviewTransition);
+            Note(Lang.T("The Wallpaper style plays your desktop's video or picture."));
+            Note(Lang.T("Lock Screen in MacDock animates first; Win + L locks at once."));
+            Note(Lang.T("Windows shows a still picture on its lock screen."));
 
-            Head("More settings");
+            Head(Lang.T("More settings"));
             SubPageCard("screensaver-standby", "screensaver-media");
         }
 
         void StandByPage()
         {
-            Head("StandBy screens");
-            Note("Click a picture to include or remove that screen.");
+            Head(Lang.T("StandBy screens"));
+            Note(Lang.T("Click a picture to include or remove that screen."));
             StandByGalleryOnPage();
 
-            Head("StandBy options");
+            Head(Lang.T("StandBy options"));
             SetCard c = NewCard();
-            PickerRow(c, "Clock colour", StandByState.ColourNames, Math.Max(0, Array.IndexOf(StandByState.Colours, Saver.StandByColour)),
-                i => { SetCfg.Set("standby-colour", StandByState.Colours[i], false); return true; }, "Couldn't save");
+            PickerRow(c, Lang.T("Clock colour"), StandByState.ColourNames, Math.Max(0, Array.IndexOf(StandByState.Colours, Saver.StandByColour)),
+                i => { SetCfg.Set("standby-colour", StandByState.Colours[i], false); return true; }, Lang.T("Couldn't save"));
             string[] night = { "off", "auto", "on" };
-            PickerRow(c, "Red night mode", new[] { "Off", "10 PM to 6 AM", "Always" }, Math.Max(0, Array.IndexOf(night, Saver.StandByNight)),
-                i => { SetCfg.Set("standby-night", night[i], false); return true; }, "Couldn't save");
-            Toggle(c, "Weather on StandBy screens", Saver.StandByWeather, v => { SetCfg.SetBool("standby-weather", v); BeginInvoke((Action)(() => BuildPage(current))); });
-            Link(c, "Preview StandBy", null, Saver.PreviewStandBy);
+            PickerRow(c, Lang.T("Red night mode"), new[] { Lang.T("Off"), Lang.T("10 PM to 6 AM"), Lang.T("Always") }, Math.Max(0, Array.IndexOf(night, Saver.StandByNight)),
+                i => { SetCfg.Set("standby-night", night[i], false); return true; }, Lang.T("Couldn't save"));
+            Toggle(c, Lang.T("Weather on StandBy screens"), Saver.StandByWeather, v => { SetCfg.SetBool("standby-weather", v); BeginInvoke((Action)(() => BuildPage(current))); });
+            Link(c, Lang.T("Preview StandBy"), null, Saver.PreviewStandBy);
 
-            Head("Widget stacks");
+            Head(Lang.T("Widget stacks"));
             c = NewCard();
-            Toggle(c, "Smart Rotate stacks", SetCfg.GetBool("standby-rotate", false), v => SetCfg.SetBool("standby-rotate", v));
-            StandBySwitch(c, "Widget Suggestions", "standby-suggest");
-            Link(c, "Restore removed widgets", null, () => { SetCfg.Set("standby-stack-left", null, false); SetCfg.Set("standby-stack-right", null, false); SetStatus("Widget stacks restored"); });
+            Toggle(c, Lang.T("Smart Rotate stacks"), SetCfg.GetBool("standby-rotate", false), v => SetCfg.SetBool("standby-rotate", v));
+            StandBySwitch(c, Lang.T("Widget Suggestions"), "standby-suggest");
+            Link(c, Lang.T("Restore removed widgets"), null, () => { SetCfg.Set("standby-stack-left", null, false); SetCfg.Set("standby-stack-right", null, false); SetStatus(Lang.T("Widget stacks restored")); });
 
-            Head("StandBy extras");
+            Head(Lang.T("StandBy extras"));
             c = NewCard();
-            StandBySwitch(c, "Animations (rolling digits, page slides, jiggle)", "standby-animations");
-            StandBySwitch(c, "Sweeping second hand", "standby-sweep");
-            StandBySwitch(c, "Next alarm line", "standby-alarm");
-            StandBySwitch(c, "Battery ring", "standby-battery");
-            StandBySwitch(c, "Charging ring when plugged in", "standby-charging");
-            StandBySwitch(c, "Photo captions (time, date, folder)", "standby-captions");
-            Note("Hold on a widget stack to edit it.");
-            Note("Drag sideways or use the arrow keys to change screens.");
+            StandBySwitch(c, Lang.T("Animations (rolling digits, page slides, jiggle)"), "standby-animations");
+            StandBySwitch(c, Lang.T("Sweeping second hand"), "standby-sweep");
+            StandBySwitch(c, Lang.T("Next alarm line"), "standby-alarm");
+            StandBySwitch(c, Lang.T("Battery ring"), "standby-battery");
+            StandBySwitch(c, Lang.T("Charging ring when plugged in"), "standby-charging");
+            StandBySwitch(c, Lang.T("Photo captions (time, date, folder)"), "standby-captions");
+            Note(Lang.T("Hold on a widget stack to edit it."));
+            Note(Lang.T("Drag sideways or use the arrow keys to change screens."));
 
         }
 
         void SaverMediaPage()
         {
-            Head("Photos");
+            Head(Lang.T("Photos"));
             SetCard c = NewCard();
-            Info(c, "Folder", Saver.PhotoFolder ?? "Not chosen");
-            Link(c, "Choose photo folder...", null, () => PickSaverFolder("screensaver-photos", Saver.PhotoFolder, "Choose the folder of photos to show"));
+            Info(c, Lang.T("Folder"), Saver.PhotoFolder ?? Lang.T("Not chosen"));
+            Link(c, Lang.T("Choose photo folder..."), null, () => PickSaverFolder("screensaver-photos", Saver.PhotoFolder, Lang.T("Choose the folder of photos to show")));
 
-            Head("My video");
+            Head(Lang.T("My video"));
             c = NewCard();
-            Info(c, "Source", Saver.VideoPath ?? "Not chosen");
-            Link(c, "Choose a video file...", null, () =>
+            Info(c, Lang.T("Source"), Saver.VideoPath ?? Lang.T("Not chosen"));
+            Link(c, Lang.T("Choose a video file..."), null, () =>
             {
-                using (var d = new MacOpenDialog { Title = "Choose a video for the screensaver", Filter = "Videos|*.mp4;*.mov;*.m4v;*.wmv;*.mkv;*.avi;*.webm|All files|*.*" })
+                using (var d = new MacOpenDialog { Title = Lang.T("Choose a video for the screensaver"), Filter = Lang.T("Videos|*.mp4;*.mov;*.m4v;*.wmv;*.mkv;*.avi;*.webm|All files|*.*") })
                     if (d.ShowDialog(this) == DialogResult.OK) { SetCfg.Set("screensaver-video", d.FileName, false); BeginInvoke((Action)(() => BuildPage(current))); }
             });
-            Link(c, "Choose a video folder...", null, () => PickSaverFolder("screensaver-video", Saver.VideoPath, "Choose a folder of videos; they play in turn"));
-            Note("Your own videos; they play muted.");
+            Link(c, Lang.T("Choose a video folder..."), null, () => PickSaverFolder("screensaver-video", Saver.VideoPath, Lang.T("Choose a folder of videos; they play in turn")));
+            Note(Lang.T("Your own videos; they play muted."));
         }
 
         // Preview tiles of every StandBy screen. Missing or outdated pictures are drawn by a second MacDock process.
@@ -108,7 +108,7 @@ namespace MacDock
             string start = StandByScreens.Start();
             List<string> chosen = StandByScreens.Chosen();
             foreach (var s in StandByScreens.All)
-                grid.Cells.Add(new StandByGallery.Cell { Id = s.Id, Title = s.Name + (s.Weather && !Saver.StandByWeather ? " (weather off)" : ""), Thumb = LoadThumb(s.Id), On = chosen.Contains(s.Id), First = s.Id == start });
+                grid.Cells.Add(new StandByGallery.Cell { Id = s.Id, Title = s.Name + (s.Weather && !Saver.StandByWeather ? Lang.T(" (weather off)") : ""), Thumb = LoadThumb(s.Id), On = chosen.Contains(s.Id), First = s.Id == start });
             Action rebuild = () => BeginInvoke((Action)(() => BuildPage(current)));
             grid.Toggled += id => { StandByScreens.Toggle(id); rebuild(); };
             grid.Started += id => { StandByScreens.SetStart(id); rebuild(); };
@@ -231,7 +231,7 @@ namespace MacDock
                     if (c.First) using (var b = new System.Drawing.SolidBrush(SetUi.Accent)) g.FillPath(b, path);
                     else using (var p = new System.Drawing.Pen(SetUi.CardLine, 1f)) g.DrawPath(p, path);
                 }
-                SetText.DrawText(g, c.First ? "First" : "Start", Typography.Caption(), pill, c.First ? System.Drawing.Color.White : SetUi.Dim, centred);
+                SetText.DrawText(g, c.First ? Lang.T("First") : Lang.T("Start"), Typography.Caption(), pill, c.First ? System.Drawing.Color.White : SetUi.Dim, centred);
             }
         }
     }

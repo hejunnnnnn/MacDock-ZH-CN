@@ -261,9 +261,9 @@ namespace MacDock
             if (w == null) return;
             LastAnchor = anchor;
             if (w is IWidgetMenu) ((IWidgetMenu)w).Menu(list);
-            if (w.HasPanel) list.Add(MenuEntry.Item("Open " + w.Name, null, () => OpenPanel(w, anchor)));
-            list.Add(MenuEntry.Item("Remove Widget from Dock", null, () => SetOn(w, false)));
-            list.Add(MenuEntry.Item("Widget Settings...", null, () => SettingsForm.ShowSettings("widgets")));
+            if (w.HasPanel) list.Add(MenuEntry.Item(string.Format(Lang.T("Open {0}"), w.Name), null, () => OpenPanel(w, anchor)));
+            list.Add(MenuEntry.Item(Lang.T("Remove Widget from Dock"), null, () => SetOn(w, false)));
+            list.Add(MenuEntry.Item(Lang.T("Widget Settings..."), null, () => SettingsForm.ShowSettings("widgets")));
         }
     }
 
@@ -561,8 +561,8 @@ namespace MacDock
     {
         public override string Id { get { return "clock"; } }
         public override string Category { get { return "System"; } }
-        public override string Name { get { return "Clock"; } }
-        public override string Desc { get { return "Analog clock tile. Click for the digital time and world clocks."; } }
+        public override string Name { get { return Lang.T("Clock"); } }
+        public override string Desc { get { return Lang.T("Analog clock tile. Click for the digital time and world clocks."); } }
         public override string Sig() { return DateTime.Now.ToString("HHmmss"); }
 
         public override void DrawTile(Graphics g, int s)
@@ -596,14 +596,14 @@ namespace MacDock
             var l = new List<WidgetRow>();
             DateTime n = DateTime.Now;
             l.Add(WidgetRow.Big(n.ToString("T", CultureInfo.CurrentCulture), n.ToString("dddd, d MMMM", CultureInfo.CurrentCulture)));
-            l.Add(WidgetRow.Title("World clocks"));
+            l.Add(WidgetRow.Title(Lang.T("World clocks")));
             foreach (string[] z in Zones)
                 try
                 {
                     TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(z[1]);
                     DateTime t = TimeZoneInfo.ConvertTime(DateTime.UtcNow, tz);
                     int days = (t.Date - n.Date).Days;
-                    l.Add(WidgetRow.Line(z[0], t.ToString("t", CultureInfo.CurrentCulture) + (days > 0 ? "  +1d" : days < 0 ? "  -1d" : "")));
+                    l.Add(WidgetRow.Line(Lang.T(z[0]), t.ToString("t", CultureInfo.CurrentCulture) + (days > 0 ? Lang.T("  +1d") : days < 0 ? Lang.T("  -1d") : "")));
                 }
                 catch { }
             return l;
@@ -615,8 +615,8 @@ namespace MacDock
     {
         public override string Id { get { return "calendar"; } }
         public override string Category { get { return "System"; } }
-        public override string Name { get { return "Calendar"; } }
-        public override string Desc { get { return "Today's date as a tile. Click for the month."; } }
+        public override string Name { get { return Lang.T("Calendar"); } }
+        public override string Desc { get { return Lang.T("Today's date as a tile. Click for the month."); } }
         public override string Sig() { return DateTime.Now.ToString("yyyyMMdd"); }
         public override void DrawTile(Graphics g, int s)
         {
@@ -643,8 +643,8 @@ namespace MacDock
 
         public override string Id { get { return "system"; } }
         public override string Category { get { return "System"; } }
-        public override string Name { get { return "System Monitor"; } }
-        public override string Desc { get { return "Live CPU, memory and disk bars, with a CPU graph and network speed in the panel."; } }
+        public override string Name { get { return Lang.T("System Monitor"); } }
+        public override string Desc { get { return Lang.T("Live CPU, memory and disk bars, with a CPU graph and network speed in the panel."); } }
 
         long pi, pk, pu, pNet; DateTime pNetAt = DateTime.MinValue;
         float cpu, ram, disk; double down, up; long pDown, pUp;
@@ -666,7 +666,7 @@ namespace MacDock
             {
                 var d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
                 disk = 1f - (float)d.TotalFreeSpace / d.TotalSize;
-                diskText = Gb(d.TotalSize - d.TotalFreeSpace) + " of " + Gb(d.TotalSize);
+                diskText = string.Format(Lang.T("{0} of {1}"), Gb(d.TotalSize - d.TotalFreeSpace), Gb(d.TotalSize));
             }
             catch { }
             try
@@ -709,14 +709,14 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             var l = new List<WidgetRow>();
-            l.Add(WidgetRow.Title("System"));
+            l.Add(WidgetRow.Title(Lang.T("System")));
             l.Add(WidgetRow.Bar("CPU", (int)(cpu * 100) + "%", cpu, Ramp(cpu)));
             l.Add(WidgetRow.Graph((float[])hist.Clone(), Color.FromArgb(10, 132, 255)));
-            l.Add(WidgetRow.Bar("Memory", (int)(ram * 100) + "%", ram, Ramp(ram)));
-            l.Add(WidgetRow.Bar("Disk", diskText, disk, Ramp(disk)));
+            l.Add(WidgetRow.Bar(Lang.T("Memory"), (int)(ram * 100) + "%", ram, Ramp(ram)));
+            l.Add(WidgetRow.Bar(Lang.T("Disk"), diskText, disk, Ramp(disk)));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Line("Download", Rate(down)));
-            l.Add(WidgetRow.Line("Upload", Rate(up)));
+            l.Add(WidgetRow.Line(Lang.T("Download"), Rate(down)));
+            l.Add(WidgetRow.Line(Lang.T("Upload"), Rate(up)));
             return l;
         }
     }
@@ -726,8 +726,8 @@ namespace MacDock
     {
         public override string Id { get { return "battery"; } }
         public override string Category { get { return "System"; } }
-        public override string Name { get { return "Battery"; } }
-        public override string Desc { get { return "Battery level ring with charging state. Shows AC on desktops."; } }
+        public override string Name { get { return Lang.T("Battery"); } }
+        public override string Desc { get { return Lang.T("Battery level ring with charging state. Shows AC on desktops."); } }
         PowerStatus P { get { return SystemInformation.PowerStatus; } }
         bool Has { get { return (P.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) == 0; } }
         float Pct { get { float f = P.BatteryLifePercent; return f > 1 ? 1 : f < 0 ? 0 : f; } }
@@ -749,12 +749,12 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             var l = new List<WidgetRow>();
-            if (!Has) { l.Add(WidgetRow.Title("Battery")); l.Add(WidgetRow.Line("No battery", "Plugged in")); return l; }
-            l.Add(WidgetRow.Big((int)(Pct * 100) + "%", Charging ? "Charging" : "On battery"));
-            l.Add(WidgetRow.Bar("Charge", "", Pct, Charging ? Color.FromArgb(48, 209, 88) : Ramp(1 - Pct)));
+            if (!Has) { l.Add(WidgetRow.Title(Lang.T("Battery"))); l.Add(WidgetRow.Line(Lang.T("No battery"), Lang.T("Plugged in"))); return l; }
+            l.Add(WidgetRow.Big((int)(Pct * 100) + "%", Charging ? Lang.T("Charging") : Lang.T("On battery")));
+            l.Add(WidgetRow.Bar(Lang.T("Charge"), "", Pct, Charging ? Color.FromArgb(48, 209, 88) : Ramp(1 - Pct)));
             int secs = P.BatteryLifeRemaining;
-            if (!Charging && secs > 0) l.Add(WidgetRow.Line("Time left", (secs / 3600) + " h " + ((secs % 3600) / 60) + " min"));
-            l.Add(WidgetRow.Buttons(WidgetRow.B("Power & battery settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:batterysaver") { UseShellExecute = true }); } catch { } })));
+            if (!Charging && secs > 0) l.Add(WidgetRow.Line(Lang.T("Time left"), string.Format(Lang.T("{0} h {1} min"), secs / 3600, (secs % 3600) / 60)));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(Lang.T("Power & battery settings"), () => { try { Process.Start(new ProcessStartInfo("ms-settings:batterysaver") { UseShellExecute = true }); } catch { } })));
             return l;
         }
     }
@@ -763,8 +763,8 @@ namespace MacDock
     sealed class ScreenshotWidget : DockWidget
     {
         public override string Id { get { return "screenshot"; } }
-        public override string Name { get { return "Screenshot"; } }
-        public override string Desc { get { return "One click takes a screenshot of this monitor: saved to your screenshot folder, copied, with a preview you can click or drag out. Right-click for region, window, timer and recording."; } }
+        public override string Name { get { return Lang.T("Screenshot"); } }
+        public override string Desc { get { return Lang.T("One click takes a screenshot of this monitor: saved to your screenshot folder, copied, with a preview you can click or drag out. Right-click for region, window, timer and recording."); } }
         public override bool DefaultOn { get { return true; } }
         static int delayLeft { get { return ScreenCapture.CountdownLeft; } }
         public override string Sig() { return ScreenCapture.Recording + "|" + delayLeft + "|" + (ScreenCapture.Recording ? (Environment.TickCount / 500) % 2 : 0); }
@@ -793,14 +793,14 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             var l = new List<WidgetRow>();
-            l.Add(WidgetRow.Title("Screenshot"));
-            l.Add(WidgetRow.Buttons(WidgetRow.B("Screen", () => Shoot(ShotKind.Monitor, 0)), WidgetRow.B("Window", () => Shoot(ShotKind.Window, 0)), WidgetRow.B("Region", () => Shoot(ShotKind.Region, 0))));
-            l.Add(WidgetRow.Buttons(WidgetRow.B("Repeat last region", () => Shoot(ShotKind.Repeat, 0))));
-            l.Add(WidgetRow.Buttons(WidgetRow.B("3 s", () => Shoot(ShotKind.Monitor, 3)), WidgetRow.B("5 s", () => Shoot(ShotKind.Monitor, 5)), WidgetRow.B("10 s", () => Shoot(ShotKind.Monitor, 10))));
-            var rec = WidgetRow.Buttons(WidgetRow.B(ScreenCapture.Recording ? "Stop recording" : "Record screen", () => { Widgets.ClosePopover(); ScreenCapture.ToggleRecord(); }));
+            l.Add(WidgetRow.Title(Lang.T("Screenshot")));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(Lang.T("Screen"), () => Shoot(ShotKind.Monitor, 0)), WidgetRow.B(Lang.T("Window"), () => Shoot(ShotKind.Window, 0)), WidgetRow.B(Lang.TC("shot:Region", "Region"), () => Shoot(ShotKind.Region, 0))));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(Lang.T("Repeat last region"), () => Shoot(ShotKind.Repeat, 0))));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(Lang.T("3 s"), () => Shoot(ShotKind.Monitor, 3)), WidgetRow.B(Lang.T("5 s"), () => Shoot(ShotKind.Monitor, 5)), WidgetRow.B(Lang.T("10 s"), () => Shoot(ShotKind.Monitor, 10))));
+            var rec = WidgetRow.Buttons(WidgetRow.B(ScreenCapture.Recording ? Lang.T("Stop recording") : Lang.T("Record screen"), () => { Widgets.ClosePopover(); ScreenCapture.ToggleRecord(); }));
             rec.Col = Color.FromArgb(255, 69, 58); rec.BtnOn = new List<bool> { ScreenCapture.Recording };
             l.Add(rec);
-            l.Add(WidgetRow.Buttons(WidgetRow.B("Open Screenshots folder", ShotFolder.Open)));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(Lang.T("Open Screenshots folder"), ShotFolder.Open)));
             return l;
         }
 
@@ -826,8 +826,8 @@ namespace MacDock
     {
         public override string Id { get { return "quick"; } }
         public override string Category { get { return "System"; } }
-        public override string Name { get { return "Quick Actions"; } }
-        public override string Desc { get { return "Wi-Fi, Bluetooth, Night Light, Battery Saver and volume in one panel."; } }
+        public override string Name { get { return Lang.T("Quick Actions"); } }
+        public override string Desc { get { return Lang.T("Wi-Fi, Bluetooth, Night Light, Battery Saver and volume in one panel."); } }
 
         bool? wifi, bt, night; float vol; bool muted; volatile bool reading; DateTime readAt = DateTime.MinValue, hold = DateTime.MinValue;
 
@@ -881,17 +881,17 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             var l = new List<WidgetRow>();
-            l.Add(WidgetRow.Title("Quick Actions"));
-            var r = WidgetRow.Buttons(WidgetRow.B("Wi-Fi", () => Flip(0)), WidgetRow.B("Bluetooth", () => Flip(1)), WidgetRow.B("Night Light", () => Flip(2)));
+            l.Add(WidgetRow.Title(Lang.T("Quick Actions")));
+            var r = WidgetRow.Buttons(WidgetRow.B(Lang.T("Wi-Fi"), () => Flip(0)), WidgetRow.B(Lang.T("Bluetooth"), () => Flip(1)), WidgetRow.B(Lang.T("Night Light"), () => Flip(2)));
             r.BtnOn = new List<bool> { wifi == true, bt == true, night == true };
             l.Add(r);
-            var sr = WidgetRow.Buttons(WidgetRow.B("Battery Saver", () => { bool want = !saver; saver = want; hold = DateTime.Now.AddSeconds(3); Task.Run(() => BatterySaver.Set(want)); }));
+            var sr = WidgetRow.Buttons(WidgetRow.B(Lang.T("Battery Saver"), () => { bool want = !saver; saver = want; hold = DateTime.Now.AddSeconds(3); Task.Run(() => BatterySaver.Set(want)); }));
             sr.BtnOn = new List<bool> { saver };
             l.Add(sr);
-            var vr = WidgetRow.Bar("Volume", muted ? "Muted" : (int)(vol * 100) + "%", muted ? 0 : vol, Color.White);
+            var vr = WidgetRow.Bar(Lang.T("Volume"), muted ? Lang.T("Muted") : (int)(vol * 100) + "%", muted ? 0 : vol, Color.White);
             vr.OnFrac = f => { try { Audio.SetLatest(f); vol = f; muted = false; hold = DateTime.Now.AddSeconds(2); } catch { } };
             l.Add(vr);
-            l.Add(WidgetRow.Buttons(WidgetRow.B(muted ? "Unmute" : "Mute", () => { try { Audio.Muted = !Audio.Muted; muted = !muted; hold = DateTime.Now.AddSeconds(2); } catch { } })));
+            l.Add(WidgetRow.Buttons(WidgetRow.B(muted ? Lang.T("Unmute") : Lang.T("Mute"), () => { try { Audio.Muted = !Audio.Muted; muted = !muted; hold = DateTime.Now.AddSeconds(2); } catch { } })));
             return l;
         }
     }

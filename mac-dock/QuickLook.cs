@@ -256,15 +256,15 @@ namespace MacDock
             string ext = Path.GetExtension(file).ToLowerInvariant();
             try
             {
-                if (ext == ".svg") { info = "Loading…"; want = new Size(P(800), P(640)); LoadSvg(); }
+                if (ext == ".svg") { info = Lang.T("Loading…"); want = new Size(P(800), P(640)); LoadSvg(); }
                 else if (Array.IndexOf(images, ext) >= 0)
                 {
                     try { picture = (ext == ".gif" ? LoadAnimation(file) : null) ?? LoadPicture(file); }
-                    catch (Exception) { problem = "Windows can't decode this image."; throw; }
+                    catch (Exception) { problem = Lang.T("Windows can't decode this image."); throw; }
                     float k = Math.Min(1f, Math.Min(wa.Width * 0.7f / picture.Width, wa.Height * 0.72f / picture.Height));
                     want = new Size((int)(picture.Width * k), (int)(picture.Height * k));
                 }
-                else if (ext == ".pdf") { isPdf = true; info = "Loading…"; want = new Size(P(720), (int)(wa.Height * 0.8)); LoadPdf(); }
+                else if (ext == ".pdf") { isPdf = true; info = Lang.T("Loading…"); want = new Size(P(720), (int)(wa.Height * 0.8)); LoadPdf(); }
                 else if (Array.IndexOf(videos, ext) >= 0) { isMedia = isVideo = true; want = new Size(P(860), P(540)); }
                 else if (Array.IndexOf(sounds, ext) >= 0) { isMedia = true; want = new Size(P(560), P(300)); }
                 else if (Directory.Exists(file)) { want = new Size(P(620), P(520)); ListFolder(); }
@@ -378,7 +378,7 @@ namespace MacDock
                         Post(() => { pages.Add(copy); info = ""; Invalidate(); }, copy);
                     });
                 }
-                catch (Exception ex) { Program.Log(ex); Post(() => { info = "This PDF can't be previewed."; Invalidate(); }, null); }
+                catch (Exception ex) { Program.Log(ex); Post(() => { info = Lang.T("This PDF can't be previewed."); Invalidate(); }, null); }
             }) { IsBackground = true };
             t.Start();
         }
@@ -395,7 +395,7 @@ namespace MacDock
         {
             try
             {
-                if (Directory.Exists(path)) info = "Folder\n" + Directory.GetLastWriteTime(path).ToString("g");
+                if (Directory.Exists(path)) info = string.Format(Lang.T("Folder\n{0}"), Directory.GetLastWriteTime(path).ToString("g"));
                 else
                 {
                     var f = new FileInfo(path);
@@ -415,7 +415,7 @@ namespace MacDock
             media = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual, ScrubbingEnabled = true, Volume = 0.8 };
             media.MediaOpened += (s, e) => { length = media.NaturalDuration.HasTimeSpan ? media.NaturalDuration.TimeSpan.TotalSeconds : 0; Invalidate(); };
             media.MediaEnded += (s, e) => { playing = false; media.Pause(); Invalidate(); };
-            media.MediaFailed += (s, e) => { Program.Log("Quick Look media: " + e.ErrorException.Message); info = "Windows can't play this " + (isVideo ? "video" : "audio") + ".\nIts format or codec isn't supported."; playing = false; stage.Visible = false; Invalidate(); };
+            media.MediaFailed += (s, e) => { Program.Log("Quick Look media: " + e.ErrorException.Message); info = string.Format(Lang.T("Windows can't play this {0}.\nIts format or codec isn't supported."), Lang.T(isVideo ? "video" : "audio")); playing = false; stage.Visible = false; Invalidate(); };
             beat.Tick += (s, e) => { if (!seeking) at = media.Position.TotalSeconds; Invalidate(new Rectangle(0, ClientSize.Height - P(56), ClientSize.Width, P(56))); };
         }
 
@@ -433,7 +433,7 @@ namespace MacDock
                 host.RootVisual = media;
                 PlayMedia();
             }
-            catch (Exception ex) { Program.Log(ex); info = "This file can't be played."; }
+            catch (Exception ex) { Program.Log(ex); info = Lang.T("This file can't be played."); }
         }
 
         void TogglePlay()
@@ -483,7 +483,7 @@ namespace MacDock
                 if (openLabel != null) return openLabel;
                 var s = new StringBuilder(260); uint n = 260;
                 string ext = Path.GetExtension(path);
-                openLabel = ext.Length > 0 && AssocQueryString(0, 4, ext, null, s, ref n) == 0 && s.Length > 0 ? "Open with " + s : "Open"; // ASSOCSTR_FRIENDLYAPPNAME
+                openLabel = ext.Length > 0 && AssocQueryString(0, 4, ext, null, s, ref n) == 0 && s.Length > 0 ? string.Format(Lang.T("Open with {0}"), s) : Lang.T("Open"); // ASSOCSTR_FRIENDLYAPPNAME
                 return openLabel;
             }
         }

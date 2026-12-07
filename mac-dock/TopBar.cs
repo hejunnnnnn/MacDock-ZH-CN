@@ -477,7 +477,7 @@ namespace MacDock
 
         IntPtr target = IntPtr.Zero;
         string targetExe;
-        string appName = "Desktop";
+        string appName = Lang.T("Desktop");
         bool appBarRegistered;
 
         public event Action BellClicked;
@@ -789,7 +789,7 @@ namespace MacDock
             {
                 target = IntPtr.Zero;
                 targetExe = null;
-                appName = "Desktop";
+                appName = Lang.T("Desktop");
                 return;
             }
 
@@ -800,7 +800,7 @@ namespace MacDock
 
         string FriendlyName(string exe)
         {
-            if (exe == null) return "App";
+            if (exe == null) return Lang.T("App");
             string name;
             if (appNames.TryGetValue(exe, out name)) return name;
 
@@ -862,7 +862,7 @@ namespace MacDock
             g.TranslateTransform(0, dy);
 
             // Left: logo + menu titles.
-            string[] names = { null, appName, "File", "Edit", "View", "Window", "Help" };
+            string[] names = { null, appName, Lang.T("File"), Lang.T("Edit"), Lang.T("View"), Lang.T("Window"), Lang.T("Help") };
             float x = 10 + px;
             for (int i = 0; i < names.Length; i++)
             {
@@ -1087,7 +1087,7 @@ namespace MacDock
             var parts = new List<string>();
             if (showCpu) parts.Add("CPU " + SystemInfo.Cpu + "%");
             if (showRam) parts.Add("RAM " + SystemInfo.Ram + "%");
-            if (SetCfg.GetBool("stats-disk", false)) parts.Add("Disk " + SystemInfo.DiskPct + "%");
+            if (SetCfg.GetBool("stats-disk", false)) parts.Add(Lang.T("Disk ") + SystemInfo.DiskPct + "%");
             if (SetCfg.GetBool("stats-temp", false) && SystemInfo.TempC > 0) parts.Add(SystemInfo.TempC + "°C");
             if (SetCfg.GetBool("stats-weather", false) && SystemInfo.Weather.Length > 0) parts.Add(SystemInfo.Weather);
             readouts("stats", parts);
@@ -1413,90 +1413,90 @@ namespace MacDock
             switch (index)
             {
                 case LogoMenu:
-                    m.Add(MenuEntry.Item("About This PC", null, Open("ms-settings:about")));
+                    m.Add(MenuEntry.Item(Lang.T("About This PC"), null, Open("ms-settings:about")));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("All Apps", null, () => MissionControl.Toggle(true)));
+                    m.Add(MenuEntry.Item(Lang.T("All Apps"), null, () => MissionControl.Toggle(true)));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("MacDock Settings...", null, () => SettingsForm.ShowSettings()));
-                    m.Add(MenuEntry.Item("Edit Widgets...", null, () => DeskWidgets.OpenGallery()));
+                    m.Add(MenuEntry.Item(Lang.T("MacDock Settings..."), null, () => SettingsForm.ShowSettings()));
+                    m.Add(MenuEntry.Item(Lang.T("Edit Widgets..."), null, () => DeskWidgets.OpenGallery()));
                     m.Add(DeskWidgets.HideEntry());
                     Wallpapers.AddNext(m, false);
-                    m.Add(MenuEntry.Item("Check for Updates...", null, () => Updater.Run()));
-                    m.Add(MenuEntry.Item((DockForm.AutoHideOn ? "✓ " : "    ") + "Auto-hide Dock", null, () =>
+                    m.Add(MenuEntry.Item(Lang.T("Check for Updates..."), null, () => Updater.Run()));
+                    m.Add(MenuEntry.Item((DockForm.AutoHideOn ? "✓ " : "    ") + Lang.T("Auto-hide Dock"), null, () =>
                     {
                         SetCfg.SetBool("auto-hide-dock", !DockForm.AutoHideOn);
                         if (DockForm.Instance != null) DockForm.Instance.ApplyDockMode();
                     }));
-                    if (BarLayout.Hidden().Count > 0) m.Add(MenuEntry.Item("Restore All Status Bar Icons", null, () => { BarLayout.RestoreAll(); Redraw(); }));
-                    m.Add(MenuEntry.Item("System Settings...", null, Open("ms-settings:")));
-                    m.Add(MenuEntry.Item("Task Manager...", "Ctrl+Shift+Esc", () => Process.Start("taskmgr.exe")));
+                    if (BarLayout.Hidden().Count > 0) m.Add(MenuEntry.Item(Lang.T("Restore All Status Bar Icons"), null, () => { BarLayout.RestoreAll(); Redraw(); }));
+                    m.Add(MenuEntry.Item(Lang.T("System Settings..."), null, Open("ms-settings:")));
+                    m.Add(MenuEntry.Item(Lang.T("Task Manager..."), "Ctrl+Shift+Esc", () => Process.Start("taskmgr.exe")));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Add Folder to Dock...", null, () => DockForm.Instance.PromptAddFolder()));
-                    m.Add(MenuEntry.Item("Add App or File to Dock...", null, () => DockForm.Instance.PromptAddApp()));
-                    m.Add(MenuEntry.Item("Add Website to Dock...", null, () => DockForm.Instance.PromptAddWebsite()));
-                    m.Add(MenuEntry.Item("Find macOS Icons for Dock Apps...", null, () => IconFetcher.FindIcons(DockForm.Instance.AppsWithoutMacIcon())));
+                    m.Add(MenuEntry.Item(Lang.T("Add Folder to Dock..."), null, () => DockForm.Instance.PromptAddFolder()));
+                    m.Add(MenuEntry.Item(Lang.T("Add App or File to Dock..."), null, () => DockForm.Instance.PromptAddApp()));
+                    m.Add(MenuEntry.Item(Lang.T("Add Website to Dock..."), null, () => DockForm.Instance.PromptAddWebsite()));
+                    m.Add(MenuEntry.Item(Lang.T("Find macOS Icons for Dock Apps..."), null, () => IconFetcher.FindIcons(DockForm.Instance.AppsWithoutMacIcon())));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Sleep", null, () => Application.SetSuspendState(PowerState.Suspend, false, false)));
-                    m.Add(MenuEntry.Item("Restart...", null, Confirm("Restart this PC now?", () => Process.Start("shutdown", "/r /t 0"))));
-                    m.Add(MenuEntry.Item("Shut Down...", null, Confirm("Shut down this PC now?", () => Process.Start("shutdown", "/s /t 0"))));
+                    m.Add(MenuEntry.Item(Lang.T("Sleep"), null, () => Application.SetSuspendState(PowerState.Suspend, false, false)));
+                    m.Add(MenuEntry.Item(Lang.T("Restart..."), null, Confirm(Lang.T("Restart this PC now?"), () => Process.Start("shutdown", "/r /t 0"))));
+                    m.Add(MenuEntry.Item(Lang.T("Shut Down..."), null, Confirm(Lang.T("Shut down this PC now?"), () => Process.Start("shutdown", "/s /t 0"))));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Lock Screen", "Win+L", Saver.Lock));
-                    m.Add(MenuEntry.Item("Log Out...", null, Confirm("Sign out of Windows now?", () => Process.Start("shutdown", "/l"))));
+                    m.Add(MenuEntry.Item(Lang.T("Lock Screen"), "Win+L", Saver.Lock));
+                    m.Add(MenuEntry.Item(Lang.T("Log Out..."), null, Confirm(Lang.T("Sign out of Windows now?"), () => Process.Start("shutdown", "/l"))));
                     break;
 
                 case AppMenu:
                     bool hasApp = target != IntPtr.Zero;
                     IntPtr win = target;
                     string exe = targetExe;
-                    m.Add(MenuEntry.Item("Show " + appName + " in Folder", null, !hasApp || exe == null ? null : (Action)(() => Process.Start("explorer.exe", "/select,\"" + exe + "\""))));
+                    m.Add(MenuEntry.Item(string.Format(Lang.T("Show {0} in Folder"), appName), null, !hasApp || exe == null ? null : (Action)(() => Process.Start("explorer.exe", "/select,\"" + exe + "\""))));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Hide " + appName, "Win+Down", !hasApp ? null : (Action)(() => MinimizeOne(win))));
-                    m.Add(MenuEntry.Item("Hide Others", null, !hasApp ? null : (Action)(() => HideOthers(exe))));
-                    m.Add(MenuEntry.Item("Show All", null, ShowAll));
+                    m.Add(MenuEntry.Item(string.Format(Lang.T("Hide {0}"), appName), "Win+Down", !hasApp ? null : (Action)(() => MinimizeOne(win))));
+                    m.Add(MenuEntry.Item(Lang.T("Hide Others"), null, !hasApp ? null : (Action)(() => HideOthers(exe))));
+                    m.Add(MenuEntry.Item(Lang.T("Show All"), null, ShowAll));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Quit " + appName, "Alt+F4", !hasApp ? null : (Action)(() => Quit(exe))));
+                    m.Add(MenuEntry.Item(string.Format(Lang.T("Quit {0}"), appName), "Alt+F4", !hasApp ? null : (Action)(() => Quit(exe))));
                     break;
 
                 case 2:
-                    m.Add(MenuEntry.Item("New Window", "Ctrl+N", Keys(CTRL, (byte)'N')));
-                    m.Add(MenuEntry.Item("New Tab", "Ctrl+T", Keys(CTRL, (byte)'T')));
-                    m.Add(MenuEntry.Item("Open...", "Ctrl+O", Keys(CTRL, (byte)'O')));
+                    m.Add(MenuEntry.Item(Lang.T("New Window"), "Ctrl+N", Keys(CTRL, (byte)'N')));
+                    m.Add(MenuEntry.Item(Lang.T("New Tab"), "Ctrl+T", Keys(CTRL, (byte)'T')));
+                    m.Add(MenuEntry.Item(Lang.T("Open..."), "Ctrl+O", Keys(CTRL, (byte)'O')));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Close Window", "Ctrl+W", Keys(CTRL, (byte)'W')));
-                    m.Add(MenuEntry.Item("Save", "Ctrl+S", Keys(CTRL, (byte)'S')));
+                    m.Add(MenuEntry.Item(Lang.T("Close Window"), "Ctrl+W", Keys(CTRL, (byte)'W')));
+                    m.Add(MenuEntry.Item(Lang.T("Save"), "Ctrl+S", Keys(CTRL, (byte)'S')));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Print...", "Ctrl+P", Keys(CTRL, (byte)'P')));
+                    m.Add(MenuEntry.Item(Lang.T("Print..."), "Ctrl+P", Keys(CTRL, (byte)'P')));
                     break;
 
                 case 3:
-                    m.Add(MenuEntry.Item("Undo", "Ctrl+Z", Keys(CTRL, (byte)'Z')));
-                    m.Add(MenuEntry.Item("Redo", "Ctrl+Y", Keys(CTRL, (byte)'Y')));
+                    m.Add(MenuEntry.Item(Lang.T("Undo"), "Ctrl+Z", Keys(CTRL, (byte)'Z')));
+                    m.Add(MenuEntry.Item(Lang.T("Redo"), "Ctrl+Y", Keys(CTRL, (byte)'Y')));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Cut", "Ctrl+X", Keys(CTRL, (byte)'X')));
-                    m.Add(MenuEntry.Item("Copy", "Ctrl+C", Keys(CTRL, (byte)'C')));
-                    m.Add(MenuEntry.Item("Paste", "Ctrl+V", Keys(CTRL, (byte)'V')));
-                    m.Add(MenuEntry.Item("Select All", "Ctrl+A", Keys(CTRL, (byte)'A')));
+                    m.Add(MenuEntry.Item(Lang.T("Cut"), "Ctrl+X", Keys(CTRL, (byte)'X')));
+                    m.Add(MenuEntry.Item(Lang.T("Copy"), "Ctrl+C", Keys(CTRL, (byte)'C')));
+                    m.Add(MenuEntry.Item(Lang.T("Paste"), "Ctrl+V", Keys(CTRL, (byte)'V')));
+                    m.Add(MenuEntry.Item(Lang.T("Select All"), "Ctrl+A", Keys(CTRL, (byte)'A')));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Find...", "Ctrl+F", Keys(CTRL, (byte)'F')));
+                    m.Add(MenuEntry.Item(Lang.T("Find..."), "Ctrl+F", Keys(CTRL, (byte)'F')));
                     break;
 
                 case 4:
-                    m.Add(MenuEntry.Item("Enter Full Screen", "F11", Keys(0x7A)));
+                    m.Add(MenuEntry.Item(Lang.T("Enter Full Screen"), "F11", Keys(0x7A)));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Zoom In", "Ctrl++", Keys(CTRL, 0xBB)));
-                    m.Add(MenuEntry.Item("Zoom Out", "Ctrl+-", Keys(CTRL, 0xBD)));
-                    m.Add(MenuEntry.Item("Actual Size", "Ctrl+0", Keys(CTRL, (byte)'0')));
+                    m.Add(MenuEntry.Item(Lang.T("Zoom In"), "Ctrl++", Keys(CTRL, 0xBB)));
+                    m.Add(MenuEntry.Item(Lang.T("Zoom Out"), "Ctrl+-", Keys(CTRL, 0xBD)));
+                    m.Add(MenuEntry.Item(Lang.T("Actual Size"), "Ctrl+0", Keys(CTRL, (byte)'0')));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("Reload", "F5", Keys(0x74)));
+                    m.Add(MenuEntry.Item(Lang.T("Reload"), "F5", Keys(0x74)));
                     break;
 
                 case 5:
                     IntPtr w = target;
                     bool any = w != IntPtr.Zero;
-                    m.Add(MenuEntry.Item("Minimize", "Win+Down", !any ? null : (Action)(() => MinimizeOne(w))));
-                    m.Add(MenuEntry.Item(any && Win32.IsZoomed(w) ? "Restore" : "Zoom", "Win+Up",
+                    m.Add(MenuEntry.Item(Lang.T("Minimize"), "Win+Down", !any ? null : (Action)(() => MinimizeOne(w))));
+                    m.Add(MenuEntry.Item(any && Win32.IsZoomed(w) ? Lang.T("Restore") : Lang.T("Zoom"), "Win+Up",
                         !any ? null : (Action)(() => NativeMethods.ShowWindowAsync(w, Win32.IsZoomed(w) ? 9 : 3))));
-                    m.Add(MenuEntry.Item("Close Window", "Alt+F4", !any ? null : (Action)(() => Win32.PostMessage(w, WinUtil.WM_CLOSE, IntPtr.Zero, IntPtr.Zero))));
+                    m.Add(MenuEntry.Item(Lang.T("Close Window"), "Alt+F4", !any ? null : (Action)(() => Win32.PostMessage(w, WinUtil.WM_CLOSE, IntPtr.Zero, IntPtr.Zero))));
                     m.Add(MenuEntry.Sep());
                     int listed = 0;
                     foreach (KeyValuePair<string, List<IntPtr>> app in DockForm.EnumerateRunningWindows())
@@ -1513,15 +1513,15 @@ namespace MacDock
                             listed++;
                         }
                     }
-                    if (listed == 0) m.Add(MenuEntry.Item("No open windows", null, null));
+                    if (listed == 0) m.Add(MenuEntry.Item(Lang.T("No open windows"), null, null));
                     break;
 
                 default:
-                    m.Add(MenuEntry.Item("Search", "Win+Space", () => { if (SearchClicked != null) SearchClicked(); }));
-                    m.Add(MenuEntry.Item("Windows Help", null, Open("https://support.microsoft.com/windows")));
+                    m.Add(MenuEntry.Item(Lang.T("Search"), "Win+Space", () => { if (SearchClicked != null) SearchClicked(); }));
+                    m.Add(MenuEntry.Item(Lang.T("Windows Help"), null, Open("https://support.microsoft.com/windows")));
                     m.Add(MenuEntry.Sep());
-                    m.Add(MenuEntry.Item("MacDock Settings...", null, () => SettingsForm.ShowSettings()));
-                    m.Add(MenuEntry.Item("Edit Dock Items...", null, () => Process.Start("notepad.exe", AppPaths.Config)));
+                    m.Add(MenuEntry.Item(Lang.T("MacDock Settings..."), null, () => SettingsForm.ShowSettings()));
+                    m.Add(MenuEntry.Item(Lang.T("Edit Dock Items..."), null, () => Process.Start("notepad.exe", AppPaths.Config)));
                     break;
             }
             return m;

@@ -135,10 +135,10 @@ namespace MacDock
             float cy = pill.Top + 14 + d / 2f;
             using (var well = new SolidBrush(A(IslandTheme.Button, alpha))) g.FillEllipse(well, left, cy - d / 2, d, d);
             IslandSharp.Cc(g, "bluetooth", left + d / 2, cy, 0.8f, A(IslandTheme.Accent, alpha));
-            string sub = a.Kind == "ConfirmOnly" ? "Wants to pair with this PC"
-                : a.Kind == "ConfirmPinMatch" ? "Check this code matches the device"
-                : a.Kind == "DisplayPin" ? "Type this code on the device"
-                : "Enter the PIN for the device";
+            string sub = a.Kind == "ConfirmOnly" ? Lang.T("Wants to pair with this PC")
+                : a.Kind == "ConfirmPinMatch" ? Lang.T("Check this code matches the device")
+                : a.Kind == "DisplayPin" ? Lang.T("Type this code on the device")
+                : Lang.T("Enter the PIN for the device");
             float x = left + d + IslandTheme.PopGap;
             float ca = PopCap(g, boldFont), cb = PopCap(g, nameFont), top = cy - (ca + IslandTheme.PopLineGap + cb) / 2;
             float first = (float)Math.Round(top + ca), second = (float)Math.Round(first + IslandTheme.PopLineGap + cb);
@@ -161,12 +161,12 @@ namespace MacDock
                         PopLine(g, shown, btCodeFont, ink, left, inner, (float)Math.Round(mid + PopCap(g, btCodeFont) / 2), StringAlignment.Center);
                 }
                 if (a.Kind == "DisplayPin")
-                    BtPill(g, new RectangleF(left, row, inner, rowH), "Close", 0, alpha, delegate { BtAnswer(false); }, boldFont);
+                    BtPill(g, new RectangleF(left, row, inner, rowH), Lang.T("Close"), 0, alpha, delegate { BtAnswer(false); }, boldFont);
                 else
                 {
                     float w = (inner - 8) / 2;
-                    BtPill(g, new RectangleF(left, row, w, rowH), "Decline", 0, alpha, delegate { BtAnswer(false); }, boldFont);
-                    BtPill(g, new RectangleF(left + w + 8, row, w, rowH), "Pair", 1, alpha, delegate { BtAnswer(true); }, boldFont);
+                    BtPill(g, new RectangleF(left, row, w, rowH), Lang.T("Decline"), 0, alpha, delegate { BtAnswer(false); }, boldFont);
+                    BtPill(g, new RectangleF(left + w + 8, row, w, rowH), Lang.T("Pair"), 1, alpha, delegate { BtAnswer(true); }, boldFont);
                 }
                 return;
             }
@@ -176,7 +176,7 @@ namespace MacDock
             float dotsY = pill.Top + 68;
             if (typed.Length == 0)
                 using (var dim = new SolidBrush(A(IslandTheme.TextSecondary, alpha)))
-                    PopLine(g, "Enter PIN", nameFont, dim, left, inner, (float)Math.Round(dotsY + PopCap(g, nameFont) / 2), StringAlignment.Center);
+                    PopLine(g, Lang.T("Enter PIN"), nameFont, dim, left, inner, (float)Math.Round(dotsY + PopCap(g, nameFont) / 2), StringAlignment.Center);
             else
             {
                 float step = 14, start = pill.Left + pill.Width / 2f - (typed.Length - 1) * step / 2f;
@@ -190,10 +190,10 @@ namespace MacDock
                 BtPill(g, new RectangleF(left + i * (kw + 4), ky, kw, 30), digit, 0, alpha, delegate { if (btAsk != null && btAsk.Typed.Length < 16) { btAsk.Typed += digit; Redraw(); } }, boldFont);
             }
             float tw = (inner - 16) / 3;
-            BtPill(g, new RectangleF(left, row, tw, rowH), "Cancel", 0, alpha, delegate { BtAnswer(false); }, boldFont);
-            BtPill(g, new RectangleF(left + tw + 8, row, tw, rowH), "Delete", typed.Length == 0 ? 2 : 0, alpha,
+            BtPill(g, new RectangleF(left, row, tw, rowH), Lang.T("Cancel"), 0, alpha, delegate { BtAnswer(false); }, boldFont);
+            BtPill(g, new RectangleF(left + tw + 8, row, tw, rowH), Lang.T("Delete"), typed.Length == 0 ? 2 : 0, alpha,
                 delegate { if (btAsk != null && btAsk.Typed.Length > 0) { btAsk.Typed = btAsk.Typed.Substring(0, btAsk.Typed.Length - 1); Redraw(); } }, boldFont);
-            BtPill(g, new RectangleF(left + 2 * (tw + 8), row, tw, rowH), "Pair", typed.Length == 0 ? 2 : 1, alpha, delegate { BtAnswer(true); }, boldFont);
+            BtPill(g, new RectangleF(left + 2 * (tw + 8), row, tw, rowH), Lang.T("Pair"), typed.Length == 0 ? 2 : 1, alpha, delegate { BtAnswer(true); }, boldFont);
         }
     }
 }

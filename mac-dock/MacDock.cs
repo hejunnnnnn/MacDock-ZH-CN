@@ -122,6 +122,7 @@ namespace MacDock
             // Before any window exists, test modes included: errors go to the log, never to the .NET "Unhandled exception" dialog.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => Log(e.Exception);
+            Lang.Init(); // the interface language is fixed for the run; read it before any window exists
 
             // Safety net: "MacDock.exe /restore" brings the Windows taskbar back if the dock was killed while it was hidden.
             if (args.Any(a => a.Equals("/restore", StringComparison.OrdinalIgnoreCase)))
@@ -1168,7 +1169,7 @@ Typography.Configure(AppPaths.Config); Program.T("typo");
         {
             readonly DockForm dock;
             public DockAccessible(DockForm d) : base(d) { dock = d; }
-            public override string Name { get { return "Dock"; } set { } }
+            public override string Name { get { return Lang.T("Dock"); } set { } }
             public override AccessibleRole Role { get { return AccessibleRole.ToolBar; } }
             public override int GetChildCount() { return dock.items.Count; }
             public override AccessibleObject GetChild(int i) { return i >= 0 && i < dock.items.Count ? new ItemAccessible(this, dock, i) : null; }
@@ -1179,10 +1180,10 @@ Typography.Configure(AppPaths.Config); Program.T("typo");
             readonly DockAccessible parent; readonly DockForm dock; readonly int index;
             public ItemAccessible(DockAccessible p, DockForm d, int i) { parent = p; dock = d; index = i; }
             Item It { get { return index < dock.items.Count ? dock.items[index] : null; } }
-            public override string Name { get { Item it = It; return it == null ? "" : ItemNames.Display(it.Target, it.Label) + (it.Handles.Count > 0 ? ", running" : ""); } set { } }
+            public override string Name { get { Item it = It; return it == null ? "" : ItemNames.Display(it.Target, it.Label) + (it.Handles.Count > 0 ? Lang.T(", running") : ""); } set { } }
             public override AccessibleRole Role { get { return AccessibleRole.PushButton; } }
             public override AccessibleObject Parent { get { return parent; } }
-            public override string DefaultAction { get { return "Open"; } }
+            public override string DefaultAction { get { return Lang.T("Open"); } }
             public override void DoDefaultAction() { Item it = It; if (it != null) dock.BeginInvoke(new Action(() => dock.Activate(it))); }
             public override Rectangle Bounds
             {
@@ -2154,7 +2155,7 @@ Typography.Configure(AppPaths.Config); Program.T("typo");
                             Item owner = list.FirstOrDefault(x => x.Kind == Kind.App && x.Handles.Contains(h));
                             var ttl = new System.Text.StringBuilder(256); Win32.GetWindowText(h, ttl, ttl.Capacity);
                             var mi = new Item { Kind = Kind.Minimized, Section = 3, Target = "min|" + h.ToInt64(), Handles = new List<IntPtr> { h },
-                                Label = ttl.Length > 0 ? ttl.ToString() : (owner != null ? owner.Label : "Window") };
+                                Label = ttl.Length > 0 ? ttl.ToString() : (owner != null ? owner.Label : Lang.T("Window")) };
                             mi.Icon = MinimizedDock.Tile(h, owner != null ? owner.Icon : null) ?? Logo();
                             list.Add(mi);
                         }
@@ -2434,15 +2435,15 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
 
         static string DefaultLabel(Kind kind, string target)
         {
-            if (target == UacTarget) return "User Account Control";
-            if (target == ActivityTarget) return "Activity Monitor";
+            if (target == UacTarget) return Lang.T("User Account Control");
+            if (target == ActivityTarget) return Lang.T("Activity Monitor");
             if (target != null && MacWindow.NameOf(target) != null) return MacWindow.NameOf(target);
             switch (kind)
             {
-                case Kind.Start: return "Start";
-                case Kind.Mission: return "Mission Control";
-                case Kind.Launchpad: return "All Apps";
-                case Kind.Trash: return "Recycle Bin";
+                case Kind.Start: return Lang.T("Start");
+                case Kind.Mission: return Lang.T("Mission Control");
+                case Kind.Launchpad: return Lang.T("All Apps");
+                case Kind.Trash: return Lang.T("Recycle Bin");
                 case Kind.Url:
                     Uri uri;
                     return Uri.TryCreate(target, UriKind.Absolute, out uri) && uri.Host.Length > 0 ? uri.Host : target;
@@ -2851,19 +2852,19 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
         // The three "add to Dock" prompts. Also reachable from the top bar's logo menu.
         public void PromptAddFolder()
         {
-            using (var d = new MacFolderDialog { Description = "Choose a folder to add to the Dock" })
+            using (var d = new MacFolderDialog { Description = Lang.T("Choose a folder to add to the Dock") })
                 if (d.ShowDialog() == DialogResult.OK) AddPin(d.SelectedPath, d.SelectedPath, 2);
         }
 
         public void PromptAddApp()
         {
-            using (var d = new MacOpenDialog { Title = "Add an app or file to the Dock", DereferenceLinks = false })
+            using (var d = new MacOpenDialog { Title = Lang.T("Add an app or file to the Dock"), DereferenceLinks = false })
                 if (d.ShowDialog() == DialogResult.OK) AddPath(d.FileName);
         }
 
         public void PromptAddWebsite()
         {
-            AddWebsite(MacBox.Input("Website address:", "Add website to the Dock", "https://"));
+            AddWebsite(MacBox.Input(Lang.T("Website address:"), Lang.T("Add website to the Dock"), "https://"));
         }
 
         // Used by Mission Control's All Apps view (drag an app onto the dock, or press its + button).
@@ -2978,58 +2979,58 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
 
             if (it != null && it.Kind == Kind.Trash)
             {
-                list.Add(MenuEntry.Item("Open", null, () => RecycleBin.Open()));
-                list.Add(MenuEntry.Item("Empty Recycle Bin", null, DockScan.TrashFull() ? (Action)(() => RecycleBin.Empty()) : null));
+                list.Add(MenuEntry.Item(Lang.T("Open"), null, () => RecycleBin.Open()));
+                list.Add(MenuEntry.Item(Lang.T("Empty Recycle Bin"), null, DockScan.TrashFull() ? (Action)(() => RecycleBin.Empty()) : null));
                 list.Add(MenuEntry.Sep());
             }
             else if (it == null && !SetCfg.GetBool("show-start-icon", true))
             {
-                list.Add(MenuEntry.Item("Show Start Icon", null, () => SetStartIcon(true)));
+                list.Add(MenuEntry.Item(Lang.T("Show Start Icon"), null, () => SetStartIcon(true)));
                 list.Add(MenuEntry.Sep());
             }
             else if (it != null)
             {
                 list.Add(MenuEntry.Item(ItemNames.Display(it.Target, it.Label), null, null)); // header, greyed out
-                if (IsSettingsGear(it)) list.Add(MenuEntry.Item("Open Windows Settings", null, () => { try { Process.Start("ms-settings:"); } catch (Exception ex) { Program.Log(ex); } }));
+                if (IsSettingsGear(it)) list.Add(MenuEntry.Item(Lang.T("Open Windows Settings"), null, () => { try { Process.Start("ms-settings:"); } catch (Exception ex) { Program.Log(ex); } }));
 
                 if (it.Handles != null && it.Handles.Count > 0)
                 {
                     Item targetItem = it;
-                    list.Add(MenuEntry.Item("Close", null, () => CloseItem(targetItem)));
-                    if (it.Handles.Count >= 2) list.Add(MenuEntry.Item("Close all windows", null, () => CloseItem(targetItem))); // WM_CLOSE to each window only; never touches MacDock
-                    if (it.Kind != Kind.Split && it.Kind != Kind.Minimized) list.Add(MenuEntry.Item("Force Close", null, () => ForceCloseItem(targetItem)));
+                    list.Add(MenuEntry.Item(Lang.T("Close"), null, () => CloseItem(targetItem)));
+                    if (it.Handles.Count >= 2) list.Add(MenuEntry.Item(Lang.T("Close all windows"), null, () => CloseItem(targetItem))); // WM_CLOSE to each window only; never touches MacDock
+                    if (it.Kind != Kind.Split && it.Kind != Kind.Minimized) list.Add(MenuEntry.Item(Lang.T("Force Close"), null, () => ForceCloseItem(targetItem)));
                     list.Add(MenuEntry.Sep());
                 }
 
                 if (it.Kind == Kind.Widget) Widgets.AddMenu(list, it, PointToScreen(new Point((int)(it.Rect.Left + it.Rect.Width / 2), CardAnchorY(it))));
                 if (it.Kind == Kind.Start)
-                    list.Add(MenuEntry.Item("Hide Start Icon", null, () => SetStartIcon(false)));
+                    list.Add(MenuEntry.Item(Lang.T("Hide Start Icon"), null, () => SetStartIcon(false)));
                 if (it.Kind == Kind.Split && it.Members != null)
                 {
                     var toPin = it.Members.Where(m => m.Entry == null && m.Kind == Kind.App).Select(m => m.Target).ToList();
-                    if (toPin.Count > 0) list.Add(MenuEntry.Item("Keep Group Apps in Dock", null, () => { foreach (string p in toPin) AddPin(p, p, 0); }));
-                    else list.Add(MenuEntry.Item("Group Apps Are in Dock", null, null)); // greyed: every app in the group is already pinned
+                    if (toPin.Count > 0) list.Add(MenuEntry.Item(Lang.T("Keep Group Apps in Dock"), null, () => { foreach (string p in toPin) AddPin(p, p, 0); }));
+                    else list.Add(MenuEntry.Item(Lang.T("Group Apps Are in Dock"), null, null)); // greyed: every app in the group is already pinned
                 }
                 if (it.Entry != null && it.Kind != Kind.Start)
                 {
                     Entry entry = it.Entry;
                     Item lockItem = it;
                     if (it.Kind == Kind.AppFolder) AddFolderMenu(list, it);
-                    else list.Add(MenuEntry.Item("Remove from Dock", null, LockAll || IsLocked(it) ? null : (Action)(() => RemovePin(entry.Raw)))); // greyed while locked
+                    else list.Add(MenuEntry.Item(Lang.T("Remove from Dock"), null, LockAll || IsLocked(it) ? null : (Action)(() => RemovePin(entry.Raw)))); // greyed while locked
                     var place = new List<MenuEntry>();
-                    if (LockAll) place.Add(MenuEntry.Item("Dock Positions Are Locked", null, null)); // switched in Settings > Dock
-                    else place.Add(MenuEntry.Item(IsLocked(it) ? "Unlock Position" : "Lock Position", null, () => SetLocked(entry.Target, !IsLocked(lockItem))));
+                    if (LockAll) place.Add(MenuEntry.Item(Lang.T("Dock Positions Are Locked"), null, null)); // switched in Settings > Dock
+                    else place.Add(MenuEntry.Item(IsLocked(it) ? Lang.T("Unlock Position") : Lang.T("Lock Position"), null, () => SetLocked(entry.Target, !IsLocked(lockItem))));
                     place.Add(MenuEntry.Sep());
-                    place.Add(MenuEntry.Item("Add Separator After", null, () => AddSeparatorAfter(entry)));
+                    place.Add(MenuEntry.Item(Lang.T("Add Separator After"), null, () => AddSeparatorAfter(entry)));
                     int ix = items.IndexOf(it);
                     Entry sepFor = entry.SepBefore ? entry : (ix >= 0 && ix + 1 < items.Count && items[ix + 1].Entry != null && items[ix + 1].Entry.SepBefore ? items[ix + 1].Entry : null);
-                    if (sepFor != null) place.Add(MenuEntry.Item("Remove Separator", null, () => RemoveSeparatorBefore(sepFor)));
-                    list.Add(MenuEntry.Menu("Position", "pin", place));
+                    if (sepFor != null) place.Add(MenuEntry.Item(Lang.T("Remove Separator"), null, () => RemoveSeparatorBefore(sepFor)));
+                    list.Add(MenuEntry.Menu(Lang.T("Position"), "pin", place));
                 }
                 else if (it.Entry == null && it.Kind == Kind.App)
                 {
                     string path = it.Target;
-                    list.Add(MenuEntry.Item("Keep in Dock", null, () => AddPin(path, path, 0)));
+                    list.Add(MenuEntry.Item(Lang.T("Keep in Dock"), null, () => AddPin(path, path, 0)));
                 }
             }
 
@@ -3038,7 +3039,7 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
             if (it != null && (it.Kind == Kind.App || it.Kind == Kind.Folder || it.Kind == Kind.Url || it.Kind == Kind.File))
             {
                 Item rn = it;
-                looks.Add(MenuEntry.Item("Rename...", null, () => BeginInvoke((Action)(() =>
+                looks.Add(MenuEntry.Item(Lang.T("Rename..."), null, () => BeginInvoke((Action)(() =>
                 {
                     string curName = ItemNames.Display(rn.Target, rn.Label);
                     string r = RenameBox.Show(curName);
@@ -3047,7 +3048,7 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
                     Invalidate();
                 }))));
                 if (ItemNames.Get(rn.Target) != null)
-                    looks.Add(MenuEntry.Item("Reset Name", null, () => { ItemNames.Set(rn.Target, null); Invalidate(); }));
+                    looks.Add(MenuEntry.Item(Lang.T("Reset Name"), null, () => { ItemNames.Set(rn.Target, null); Invalidate(); }));
             }
             if (it != null && it.Kind == Kind.App)
             {
@@ -3055,7 +3056,7 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
                 IconChoice.AddMenu(icons, it.Target, ItemNames.Display(it.Target, it.Label), this);
                 icons.RemoveRange(0, 2); // its separator and "Icon" heading: the submenu says that already
                 foreach (MenuEntry m in icons) m.Text = m.Text.TrimStart();
-                looks.Add(MenuEntry.Menu("Icon", "photo", icons));
+                looks.Add(MenuEntry.Menu(Lang.T("Icon"), "photo", icons));
             }
             if (it != null && it.Kind == Kind.Folder)
             {
@@ -3065,14 +3066,14 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
                 foreach (var fc in FolderColor.Choices)
                 {
                     string cname = fc.Key;
-                    var me = MenuEntry.Item(cname, null, () => { FolderColor.Set(folderPath, cname); RefreshIcons(); });
+                    var me = MenuEntry.Item(Lang.T(cname), null, () => { FolderColor.Set(folderPath, cname); RefreshIcons(); });
                     me.Checked = curColor == cname;
                     me.Dot = fc.Value;
                     colors.Add(me);
                 }
                 colors.Add(MenuEntry.Sep());
-                colors.Add(MenuEntry.Item("Reset", null, () => { FolderColor.Set(folderPath, null); RefreshIcons(); }));
-                looks.Add(MenuEntry.Menu("Folder Color", "folder", colors));
+                colors.Add(MenuEntry.Item(Lang.T("Reset"), null, () => { FolderColor.Set(folderPath, null); RefreshIcons(); }));
+                looks.Add(MenuEntry.Menu(Lang.T("Folder Color"), "folder", colors));
             }
             if (it != null && list.Count > 0 && !list[list.Count - 1].Separator) list.Add(MenuEntry.Sep());
             if (it != null && it.Kind == Kind.Folder)
@@ -3082,28 +3083,28 @@ Program.Mark = "RebuildItems:layout"; items = list; Program.Slow("RebuildItems.A
                 foreach (string style in new[] { "fan", "grid", "list" })
                 {
                     string st = style;
-                    var me = MenuEntry.Item(char.ToUpper(st[0]) + st.Substring(1), null, () => DownloadsFan.SetStyle(st));
+                    var me = MenuEntry.Item(Lang.T(char.ToUpper(st[0]) + st.Substring(1)), null, () => DownloadsFan.SetStyle(st));
                     me.Checked = cur == st;
                     view.Add(me);
                 }
                 view.Add(MenuEntry.Sep());
-                var click = MenuEntry.Item("Open on Click (not Hover)", null, () => SetCfg.SetBool("fan-click", !SetCfg.GetBool("fan-click", false)));
+                var click = MenuEntry.Item(Lang.T("Open on Click (not Hover)"), null, () => SetCfg.SetBool("fan-click", !SetCfg.GetBool("fan-click", false)));
                 click.Checked = SetCfg.GetBool("fan-click", false);
                 view.Add(click);
-                list.Add(MenuEntry.Menu("View As", "grid", view));
+                list.Add(MenuEntry.Menu(Lang.T("View As"), "grid", view));
             }
-            if (looks.Count > 0) list.Add(MenuEntry.Menu("Customize", "pencil", looks));
+            if (looks.Count > 0) list.Add(MenuEntry.Menu(Lang.T("Customize"), "pencil", looks));
             Wallpapers.AddNext(list);
-            list.Add(MenuEntry.Item("Edit Widgets...", null, () => DeskWidgets.OpenGallery()));
+            list.Add(MenuEntry.Item(Lang.T("Edit Widgets..."), null, () => DeskWidgets.OpenGallery()));
             list.Add(DeskWidgets.HideEntry());
-            var lockIcons = MenuEntry.Item(LockAll ? "Unlock Icon Positions" : "Lock Icon Positions", null, () => SetCfg.SetBool("dock-lock-all", !LockAll));
+            var lockIcons = MenuEntry.Item(LockAll ? Lang.T("Unlock Icon Positions") : Lang.T("Lock Icon Positions"), null, () => SetCfg.SetBool("dock-lock-all", !LockAll));
             lockIcons.Icon = LockAll ? "lock.open" : "lock";
             list.Add(lockIcons);
-            list.Add(MenuEntry.Menu("Add to Dock", "dock", new List<MenuEntry>
+            list.Add(MenuEntry.Menu(Lang.T("Add to Dock"), "dock", new List<MenuEntry>
             {
-                MenuEntry.Item("Folder...", null, () => PromptAddFolder()),
-                MenuEntry.Item("App or File...", null, () => PromptAddApp()),
-                MenuEntry.Item("Website...", null, () => PromptAddWebsite())
+                MenuEntry.Item(Lang.T("Folder..."), null, () => PromptAddFolder()),
+                MenuEntry.Item(Lang.T("App or File..."), null, () => PromptAddApp()),
+                MenuEntry.Item(Lang.T("Website..."), null, () => PromptAddWebsite())
             }));
 
             // The same frosted popup as the top bar's menus; it opens upward from the click, above the dock.

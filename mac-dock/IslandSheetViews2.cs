@@ -121,7 +121,7 @@ namespace MacDock
                 if (SystemInfo.HasBattery)
                 {
                     int left_ = SystemInfo.BatterySecondsLeft;
-                    string state = SystemInfo.Charging ? "Charging" : SystemInfo.OnAc ? "Plugged in" : left_ > 0 ? left_ / 3600 + " h " + left_ / 60 % 60 + " min left" : "On battery";
+                    string state = SystemInfo.Charging ? "Charging" : SystemInfo.OnAc ? "Plugged in" : left_ > 0 ? string.Format(Lang.T("{0} h {1} min left"), left_ / 3600, left_ / 60 % 60) : "On battery";
                     rows.Add(new[] { "This PC", state, SystemInfo.BatteryPercent.ToString() });
                 }
                 foreach (BtBattery b in GlanceSampler.Data.Bt) rows.Add(new[] { b.Name, "Bluetooth", b.Percent.ToString() });
@@ -235,7 +235,7 @@ namespace MacDock
                 y += 92 * s;
                 float bw = (w - 16) / 3;
                 int delay = ShotDelay;
-                S.Button(g, new RectangleF(left, y, bw, 28 * s), delay == 0 ? "No delay" : "Delay " + delay + " s", SysBlue, a, () =>
+                S.Button(g, new RectangleF(left, y, bw, 28 * s), delay == 0 ? "No delay" : string.Format(Lang.T("Delay {0} s"), delay), SysBlue, a, () =>
                 {
                     SetCfg.Set("capture-delay", (delay == 0 ? 3 : delay < 5 ? 5 : delay < 10 ? 10 : 0).ToString(), false);
                     S.Changed();

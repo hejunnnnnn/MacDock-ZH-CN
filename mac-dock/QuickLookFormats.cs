@@ -74,7 +74,7 @@ namespace MacDock
                     if (b == null) throw new IOException("Edge made no picture");
                     Post(() => { picture = b; info = ""; Invalidate(); }, b);
                 }
-                catch (Exception ex) { Program.Log("Quick Look SVG: " + ex.Message); Post(() => { info = "This SVG can't be previewed."; Invalidate(); }, null); }
+                catch (Exception ex) { Program.Log("Quick Look SVG: " + ex.Message); Post(() => { info = Lang.T("This SVG can't be previewed."); Invalidate(); }, null); }
                 finally
                 {
                     if (stem != null) { Drop(stem + ".html"); Drop(stem + ".png"); }
@@ -100,7 +100,7 @@ namespace MacDock
                     if (gone) { Drop(made); return; }
                     Post(() => Play(made), null);
                 }
-                catch (Exception ex) { Program.Log("Quick Look WebM: " + ex.Message); Post(() => { info = "This video can't be played."; stage.Visible = false; Invalidate(); }, null); }
+                catch (Exception ex) { Program.Log("Quick Look WebM: " + ex.Message); Post(() => { info = Lang.T("This video can't be played."); stage.Visible = false; Invalidate(); }, null); }
             }) { IsBackground = true };
             t.Start();
         }

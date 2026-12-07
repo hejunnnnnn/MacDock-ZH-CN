@@ -301,21 +301,21 @@ namespace MacDock
             if (SystemInfo.OnAc != lastOnAc)
             {
                 lastOnAc = SystemInfo.OnAc;
-                if (IslandCfg.PowerPopOn) ShowPower(SystemInfo.OnAc ? "Charging  " + SystemInfo.BatteryPercent + "%" : "On Battery  " + SystemInfo.BatteryPercent + "%",
+                if (IslandCfg.PowerPopOn) ShowPower(SystemInfo.OnAc ? string.Format(Lang.T("Charging  {0}%"), SystemInfo.BatteryPercent) : string.Format(Lang.T("On Battery  {0}%"), SystemInfo.BatteryPercent),
                     SystemInfo.OnAc ? Color.FromArgb(48, 209, 88) : Color.White, 3);
             }
 
             if (!SystemInfo.OnAc && SystemInfo.BatteryPercent <= 20 && !lowShown)
             {
                 lowShown = true;
-                if (IslandCfg.LowBatteryOn) ShowPower("Battery Low  " + SystemInfo.BatteryPercent + "%", Color.FromArgb(255, 69, 58), 4);
+                if (IslandCfg.LowBatteryOn) ShowPower(string.Format(Lang.T("Battery Low  {0}%"), SystemInfo.BatteryPercent), Color.FromArgb(255, 69, 58), 4);
             }
             else if (SystemInfo.OnAc || SystemInfo.BatteryPercent > 25) lowShown = false;
 
             if (!SystemInfo.OnAc && SystemInfo.BatteryPercent <= 10 && !veryLowShown)
             {
                 veryLowShown = true;
-                if (PlusCfg.On("battery-10")) ShowPower("Battery Very Low  " + SystemInfo.BatteryPercent + "%", Color.FromArgb(255, 69, 58), 6);
+                if (PlusCfg.On("battery-10")) ShowPower(string.Format(Lang.T("Battery Very Low  {0}%"), SystemInfo.BatteryPercent), Color.FromArgb(255, 69, 58), 6);
             }
             else if (SystemInfo.OnAc || SystemInfo.BatteryPercent > 15) veryLowShown = false;
         }
@@ -1056,7 +1056,7 @@ namespace MacDock
                 DrawTile(g, new RectangleF(pill.Left + IslandTheme.CardInset - (float)gestureX.Value, pill.Top + y, pill.Width - 2 * IslandTheme.CardInset, Math.Max(28, BodyH - 2 - HubHomeHeight())), alpha);
                 y += Math.Max(0, (BodyH - HubHomeHeight() - 28) / 2);
                 var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawStringAA(NotifsOn ? "No notifications" : "Notifications are off", bodyFont, gray, new RectangleF(pill.Left, pill.Top + y, pill.Width, 28), center);
+                g.DrawStringAA(NotifsOn ? Lang.T("No notifications") : Lang.T("Notifications are off"), bodyFont, gray, new RectangleF(pill.Left, pill.Top + y, pill.Width, 28), center);
                 return;
             }
 
@@ -1092,7 +1092,7 @@ namespace MacDock
             bool less = openGroup != null;
             hits.Add(new Hit { Rect = clear, Click = less ? (Action)(() => openGroup = null) : Feed.ClearAll });
             var mid = new StringFormat(left) { Alignment = StringAlignment.Center };
-            g.DrawStringAA(less ? "Show less" : "Clear", nameFont, gray, new RectangleF(clear.Left, clear.Top, clear.Width, clear.Height), mid);
+            g.DrawStringAA(less ? Lang.T("Show less") : Lang.T("Clear"), nameFont, gray, new RectangleF(clear.Left, clear.Top, clear.Width, clear.Height), mid);
         }
 
         // One plain line: title on the left, time on the right.
@@ -1119,7 +1119,7 @@ namespace MacDock
             if (shot != null) NotifPhotos.Draw(g, shot, new RectangleF(edge - d, iy, d, d), 7 * Ds, ((SolidBrush)white).Color.A);
             float tx = ix + d + 10, tw = end - 70 * Ds - tx;
             bool photo = NotifPhotos.IsPhotoOnly(n);
-            string sub = photo ? "Photo" : OneLine(string.IsNullOrEmpty(n.Body) ? n.App : n.App + ": " + n.Body);
+            string sub = photo ? Lang.T("Photo") : OneLine(string.IsNullOrEmpty(n.Body) ? n.App : n.App + ": " + n.Body);
             // Line boxes come from the fonts themselves, so neither line is ever clipped at any DPI.
             float th = (float)Math.Ceiling(bodyFont.GetHeight(g)) + 2, sh = (float)Math.Ceiling(nameFont.GetHeight(g)) + 2, ly = top + (RowH - IslandTheme.CardInset - th - sh) / 2f;
             RowText wrapped = RowWrap(n);
@@ -1153,7 +1153,7 @@ namespace MacDock
             if (w < (snooze ? 62 : 46) * Ds) return;
             using (var wb = new SolidBrush(A(Color.White, (int)(alpha * Math.Min(1, (w - 46 * Ds) / (20 * Ds))))))
             using (var mid = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
-                g.DrawStringAA(snooze ? "Snooze" : "Clear", boldFont, wb, r, mid);
+                g.DrawStringAA(snooze ? Lang.T("Snooze") : Lang.T("Clear"), boldFont, wb, r, mid);
         }
 
         // A message with line breaks would otherwise draw as several lines inside a one-line box.

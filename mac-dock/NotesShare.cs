@@ -26,26 +26,26 @@ namespace MacDock
             string[] links = Regex.Matches(doc.Text, @"https?://[^\s<>""]+").Cast<Match>().Select(m => m.Value.TrimEnd('.', ',', ';', ':', ')', ']', '!', '?')).Distinct().ToArray();
             Func<string, string, Action, MenuEntry> row = (text, icon, run) => { MenuEntry m = Row(text, some ? () => Shared_(run) : (Action)null); m.Icon = icon; return m; };
 
-            var list = new List<MenuEntry> { row(part ? "Copy Selection" : "Copy Note", "doc.on.doc", () => Clipboard.SetText(plain)) };
-            if (links.Length > 0) list.Add(row(links.Length == 1 ? "Copy Link" : "Copy Links", "link", () => Clipboard.SetText(string.Join("\r\n", links))));
+            var list = new List<MenuEntry> { row(part ? Lang.T("Copy Selection") : Lang.T("Copy Note"), "doc.on.doc", () => Clipboard.SetText(plain)) };
+            if (links.Length > 0) list.Add(row(links.Length == 1 ? Lang.T("Copy Link") : Lang.T("Copy Links"), "link", () => Clipboard.SetText(string.Join("\r\n", links))));
             list.Add(MenuEntry.Sep());
-            list.Add(row("Mail", "envelope", () => Mail(title, plain)));
-            if (ShareSheet.On) list.Add(row("Messages, Nearby Share…", "square.and.arrow.up", () => ShareSheet.ShowText(this, title, plain, Tell)));
+            list.Add(row(Lang.T("Mail"), "envelope", () => Mail(title, plain)));
+            if (ShareSheet.On) list.Add(row(Lang.T("Messages, Nearby Share…"), "square.and.arrow.up", () => ShareSheet.ShowText(this, title, plain, Tell)));
             list.Add(MenuEntry.Sep());
-            list.Add(row("Export as Markdown…", "doc", () => Export(title, "Markdown|*.md", path => File.WriteAllText(path, NoteExport.Markdown(doc), new UTF8Encoding(false)))));
-            list.Add(row("Export as Plain Text…", "doc", () => Export(title, "Plain Text|*.txt", path => File.WriteAllText(path, plain, new UTF8Encoding(true)))));
-            list.Add(row("Export as PDF…", "doc", () => Export(title, "PDF|*.pdf", path => NoteExport.Print(doc, title, path))));
-            list.Add(row("Print…", "printer", () => PrintNote(doc, title)));
+            list.Add(row(Lang.T("Export as Markdown…"), "doc", () => Export(title, "Markdown|*.md", path => File.WriteAllText(path, NoteExport.Markdown(doc), new UTF8Encoding(false)))));
+            list.Add(row(Lang.T("Export as Plain Text…"), "doc", () => Export(title, Lang.T("Plain Text") + "|*.txt", path => File.WriteAllText(path, plain, new UTF8Encoding(true)))));
+            list.Add(row(Lang.T("Export as PDF…"), "doc", () => Export(title, "PDF|*.pdf", path => NoteExport.Print(doc, title, path))));
+            list.Add(row(Lang.T("Print…"), "printer", () => PrintNote(doc, title)));
             ShowMenu(list, screen);
         }
 
         void Shared_(Action run)
         {
             try { run(); }
-            catch (Exception ex) { Program.Log("Note share: " + ex); Tell("Couldn't share this note"); }
+            catch (Exception ex) { Program.Log("Note share: " + ex); Tell(Lang.T("Couldn't share this note")); }
         }
 
-        void Tell(string message) { if (!IsDisposed) MacSheet.Show(this, message, "", "OK"); }
+        void Tell(string message) { if (!IsDisposed) MacSheet.Show(this, message, "", Lang.T("OK")); }
 
         void Mail(string title, string body)
         {
@@ -54,7 +54,7 @@ namespace MacDock
             bool tooLong = escaped == null || url.Length + escaped.Length > 1900; // mail links have a length limit
             if (tooLong) Clipboard.SetText(body);
             using (Process.Start(new ProcessStartInfo(tooLong ? url : url + escaped) { UseShellExecute = true })) { }
-            if (tooLong) MacSheet.Show(this, "Note copied", "It is too long for a mail link. Paste it into the draft.", "OK");
+            if (tooLong) MacSheet.Show(this, Lang.T("Note copied"), Lang.T("It is too long for a mail link. Paste it into the draft."), Lang.T("OK"));
         }
 
         void Export(string title, string filter, Action<string> write)

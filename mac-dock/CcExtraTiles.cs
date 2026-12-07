@@ -45,13 +45,13 @@ namespace MacDock
         static PanelRow AccessTile(AccessTool tool)
         {
             bool on = Running(tool.Process);
-            PanelRow tile = PanelRow.Tile(tool.Name, on ? "On" : "Off", tool.Glyph, on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T(tool.Name), on ? Lang.T("On") : Lang.T("Off"), tool.Glyph, on, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 tool.Toggle();
                 if (tool.Id == "voice") tile.Active = true; else tile.Active = !tile.Active;
-                tile.Sub = tile.Active ? "On" : "Off";
+                tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off");
             };
             return tile;
         }
@@ -65,42 +65,42 @@ namespace MacDock
             }
             Action<string, string, Action> add = (id, title, click) =>
                 l.Add(new CcTile { Id = id, Build = s => new[] { PanelRow.Tile(title, "", id, false, false, click) } });
-            l.Add(new CcTile { Id = "airdrop", Build = s => new[] { PanelRow.Tile("AirDrop", AirDropSub(), "airdrop", false, false, Go("airdrop")) } });
-            add("iphone", "File Share", () => ShareCard.Open(null));
-            add("accessibility", "Accessibility", Go("accessibility"));
-            add("hearing", "Hearing", Go("hearing"));
-            add("timer", "Timer", IslandForm.OpenTimerFromTile);
-            add("dictation", "Dictation", Dictation.FromTile);
-            add("calculator", "Calculator", () => { if (CalculatorApp.Enabled) CalculatorApp.OpenWindow(); else Open("calc.exe")(); });
-            add("reminders", "Reminders", RemindersApp.OpenWindow);
-            add("calendar", "Calendar", CalendarApp.OpenWindow);
-            add("activity", "Activity Monitor", () => TaskMgr.Open(0));
-            add("quicklook", "Quick Look", () => { if (QuickLook.Enabled) AppSurfaces.PreviewLatest(); });
-            add("quicknote", "Quick Note", IslandForm.OpenQuickNoteFromTile);
-            add("pcmanager", "PC Manager", PCManagerApp.OpenWindow);
+            l.Add(new CcTile { Id = "airdrop", Build = s => new[] { PanelRow.Tile(Lang.T("AirDrop"), AirDropSub(), "airdrop", false, false, Go("airdrop")) } });
+            add("iphone", Lang.T("File Share"), () => ShareCard.Open(null));
+            add("accessibility", Lang.T("Accessibility"), Go("accessibility"));
+            add("hearing", Lang.T("Hearing"), Go("hearing"));
+            add("timer", Lang.T("Timer"), IslandForm.OpenTimerFromTile);
+            add("dictation", Lang.T("Dictation"), Dictation.FromTile);
+            add("calculator", Lang.T("Calculator"), () => { if (CalculatorApp.Enabled) CalculatorApp.OpenWindow(); else Open("calc.exe")(); });
+            add("reminders", Lang.T("Reminders"), RemindersApp.OpenWindow);
+            add("calendar", Lang.T("Calendar"), CalendarApp.OpenWindow);
+            add("activity", Lang.T("Activity Monitor"), () => TaskMgr.Open(0));
+            add("quicklook", Lang.T("Quick Look"), () => { if (QuickLook.Enabled) AppSurfaces.PreviewLatest(); });
+            add("quicknote", Lang.T("Quick Note"), IslandForm.OpenQuickNoteFromTile);
+            add("pcmanager", Lang.T("PC Manager"), PCManagerApp.OpenWindow);
             l.Add(new CcTile { Id = "gameboost", Build = s => new[] { GameTile() } });
             l.Add(new CcTile { Id = "hidewidgets", Build = s => new[] { HideWidgetsTile() } });
-            l.Add(new CcTile { Id = "settings", Build = s => new[] { PanelRow.Tile("System", "Settings", "gear", false, false, Open("ms-settings:")) } });
+            l.Add(new CcTile { Id = "settings", Build = s => new[] { PanelRow.Tile(Lang.T("System"), Lang.T("Settings"), "gear", false, false, Open("ms-settings:")) } });
         }
 
         static PanelRow HideWidgetsTile()
         {
             bool on = DeskWidgets.Hidden;
-            PanelRow tile = PanelRow.Tile("Hide Widgets", on ? "On" : "Off", "hidewidgets", on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Hide Widgets"), on ? Lang.T("On") : Lang.T("Off"), "hidewidgets", on, true, null);
             tile.KeepOpen = true;
-            tile.Click = () => { DeskWidgets.SetHidden(!DeskWidgets.Hidden); tile.Active = DeskWidgets.Hidden; tile.Sub = tile.Active ? "On" : "Off"; };
+            tile.Click = () => { DeskWidgets.SetHidden(!DeskWidgets.Hidden); tile.Active = DeskWidgets.Hidden; tile.Sub = tile.Active ? Lang.T("On") : Lang.T("Off"); };
             return tile;
         }
 
         static PanelRow GameTile()
         {
             bool on = PcGame.On;
-            PanelRow tile = PanelRow.Tile("Game Boost", on ? "On" : "Off", "gameboost", on, true, null);
+            PanelRow tile = PanelRow.Tile(Lang.T("Game Boost"), on ? Lang.T("On") : Lang.T("Off"), "gameboost", on, true, null);
             tile.KeepOpen = true;
             tile.Click = () =>
             {
                 bool start = !tile.Active;
-                tile.Active = start; tile.Sub = start ? "On" : "Off";
+                tile.Active = start; tile.Sub = start ? Lang.T("On") : Lang.T("Off");
                 System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { if (start) PcGame.Start(); else PcGame.Stop(); } catch (Exception ex) { Program.Log(ex); } });
             };
             return tile;
@@ -109,7 +109,7 @@ namespace MacDock
         static string AirDropSub()
         {
             AirDropState s = AirDrop.Service.State;
-            return s == AirDropState.Unsupported ? "Not set up" : s == AirDropState.Discoverable ? "Everyone" : s == AirDropState.Error ? "Error" : "Off";
+            return s == AirDropState.Unsupported ? Lang.T("Not set up") : s == AirDropState.Discoverable ? Lang.T("Everyone") : s == AirDropState.Error ? Lang.T("Error") : Lang.T("Off");
         }
 
         static List<PanelRow> AirDropRows()
@@ -118,24 +118,24 @@ namespace MacDock
             if (!c.Ready)
                 return new List<PanelRow>
                 {
-                    PanelRow.Title("AirDrop"),
-                    PanelRow.Info("Status", "Not set up"),
-                    PanelRow.Info("Wi-Fi", c.BuiltIn ?? c.Adapter ?? "Not supported"),
-                    PanelRow.Info("Radio driver", NekoDrop.Installed ? "Installed" : "Not installed"),
+                    PanelRow.Title(Lang.T("AirDrop")),
+                    PanelRow.Info(Lang.T("Status"), Lang.T("Not set up")),
+                    PanelRow.Info(Lang.T("Wi-Fi"), c.BuiltIn ?? c.Adapter ?? Lang.T("Not supported")),
+                    PanelRow.Info(Lang.T("Radio driver"), NekoDrop.Installed ? Lang.T("Installed") : Lang.T("Not installed")),
                     PanelRow.Separator(),
-                    PanelRow.Button("Use LocalSend instead", Go("localsend")),
+                    PanelRow.Button(Lang.T("Use LocalSend instead"), Go("localsend")),
                 };
             if (!NekoDrop.Allowed)
             {
-                PanelRow allow = PanelRow.Button("Turn On AirDrop Engine", () => { SetCfg.SetBool("airdrop-engine", true); });
+                PanelRow allow = PanelRow.Button(Lang.T("Turn On AirDrop Engine"), () => { SetCfg.SetBool("airdrop-engine", true); });
                 return new List<PanelRow>
                 {
-                    PanelRow.Title("AirDrop"),
-                    PanelRow.Info("Engine", "Off"),
-                    PanelRow.Info("Runs", "nekodrop, in its own window"),
+                    PanelRow.Title(Lang.T("AirDrop")),
+                    PanelRow.Info(Lang.T("Engine"), Lang.T("Off")),
+                    PanelRow.Info(Lang.T("Runs"), Lang.T("nekodrop, in its own window")),
                     PanelRow.Separator(),
                     allow,
-                    PanelRow.Button("Use LocalSend instead", Go("localsend")),
+                    PanelRow.Button(Lang.T("Use LocalSend instead"), Go("localsend")),
                 };
             }
             lock (NekoDrop.Instance.State) return AirDropRows(NekoDrop.Instance.State, AirDrop.Service.State, AirDrop.Service.Remaining);
@@ -146,32 +146,32 @@ namespace MacDock
         {
             NekoDrop drop = NekoDrop.Instance;
             bool on = mode == AirDropState.Discoverable;
-            var rows = new List<PanelRow> { PanelRow.Title("AirDrop", on, want => { if (want) AirDrop.Service.ReceiveForEveryone(); else AirDrop.Service.TurnOff(); }) };
-            rows.Add(PanelRow.Info("Receiving", on ? "Everyone, " + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00") + " left" : "Off"));
-            if (s.Problem != null) rows.Add(PanelRow.Info("Problem", NekoDrop.Clean(s.Problem)));
-            rows.Add(PanelRow.Header("Nearby"));
+            var rows = new List<PanelRow> { PanelRow.Title(Lang.T("AirDrop"), on, want => { if (want) AirDrop.Service.ReceiveForEveryone(); else AirDrop.Service.TurnOff(); }) };
+            rows.Add(PanelRow.Info(Lang.T("Receiving"), on ? string.Format(Lang.T("Everyone, {0}:{1} left"), (int)left.TotalMinutes, left.Seconds.ToString("00")) : Lang.T("Off")));
+            if (s.Problem != null) rows.Add(PanelRow.Info(Lang.T("Problem"), NekoDrop.Clean(s.Problem)));
+            rows.Add(PanelRow.Header(Lang.T("Nearby")));
             foreach (NekoPeer p in s.Peers.Values.Take(8))
             {
                 string peer = p.Id;
-                rows.Add(PanelRow.Item(NekoDrop.Clean(p.Name), "Send files...", false, () => AirDropPick(peer)));
+                rows.Add(PanelRow.Item(NekoDrop.Clean(p.Name), Lang.T("Send files..."), false, () => AirDropPick(peer)));
             }
-            if (s.Peers.Count == 0) rows.Add(PanelRow.Info(s.Looking ? "Looking..." : "Starting...", "Open AirDrop on your iPhone"));
+            if (s.Peers.Count == 0) rows.Add(PanelRow.Info(s.Looking ? Lang.T("Looking...") : Lang.T("Starting..."), Lang.T("Open AirDrop on your iPhone")));
             foreach (NekoOffer o in s.Outgoing.Values.Concat(s.Incoming.Values).Where(o => !NekoDrop.Finished(o.State)).Take(4))
             {
                 string id = o.Id;
                 string how = o.Total > 0 && o.Done > 0 ? (o.Done * 100 / o.Total.Value) + "%" : o.State;
-                PanelRow row = PanelRow.Item(NekoDrop.Clean(o.Sender), how + ", click to cancel", false, () => drop.Cancel(id));
+                PanelRow row = PanelRow.Item(NekoDrop.Clean(o.Sender), how + Lang.T(", click to cancel"), false, () => drop.Cancel(id));
                 row.KeepOpen = true;
                 rows.Add(row);
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Open AirDrop folder", () => { Directory.CreateDirectory(NekoDrop.Folder); Process.Start("explorer.exe", "\"" + NekoDrop.Folder + "\""); }));
+            rows.Add(PanelRow.Button(Lang.T("Open AirDrop folder"), () => { Directory.CreateDirectory(NekoDrop.Folder); Process.Start("explorer.exe", "\"" + NekoDrop.Folder + "\""); }));
             return rows;
         }
 
         static void AirDropPick(string peer)
         {
-            using (var d = new MacOpenDialog { Multiselect = true, Title = "Send with AirDrop" })
+            using (var d = new MacOpenDialog { Multiselect = true, Title = Lang.T("Send with AirDrop") })
                 if (d.ShowDialog() == DialogResult.OK) NekoDrop.Instance.SendFiles(peer, d.FileNames);
         }
 
@@ -195,14 +195,14 @@ namespace MacDock
         // Accessibility Shortcuts: every tool with its state, as one list.
         static List<PanelRow> AccessibilityRows()
         {
-            var rows = new List<PanelRow> { PanelRow.Title("Accessibility Shortcuts") };
+            var rows = new List<PanelRow> { PanelRow.Title(Lang.T("Accessibility Shortcuts")) };
             foreach (AccessTool tool in AccessTools)
             {
                 bool on = Running(tool.Process);
-                rows.Add(PanelRow.Item(tool.Name, on ? "On" : "", on, tool.Toggle));
+                rows.Add(PanelRow.Item(Lang.T(tool.Name), on ? Lang.T("On") : "", on, tool.Toggle));
             }
             rows.Add(PanelRow.Separator());
-            rows.Add(PanelRow.Button("Accessibility Settings...", Open("ms-settings:easeofaccess")));
+            rows.Add(PanelRow.Button(Lang.T("Accessibility Settings..."), Open("ms-settings:easeofaccess")));
             return rows;
         }
 
@@ -212,11 +212,11 @@ namespace MacDock
             AccessTool captions = Array.Find(AccessTools, t => t.Id == "captions");
             return new List<PanelRow>
             {
-                PanelRow.Title("Hearing"),
-                PanelRow.Item("Live Captions", on ? "On" : "", on, captions.Toggle),
+                PanelRow.Title(Lang.T("Hearing")),
+                PanelRow.Item(Lang.T("Live Captions"), on ? Lang.T("On") : "", on, captions.Toggle),
                 PanelRow.Separator(),
-                PanelRow.Button("Mono Audio Settings...", Open("ms-settings:easeofaccess-audio")),
-                PanelRow.Button("Hearing Devices...", Open("ms-settings:easeofaccess-hearingaids"))
+                PanelRow.Button(Lang.T("Mono Audio Settings..."), Open("ms-settings:easeofaccess-audio")),
+                PanelRow.Button(Lang.T("Hearing Devices..."), Open("ms-settings:easeofaccess-hearingaids"))
             };
         }
     }

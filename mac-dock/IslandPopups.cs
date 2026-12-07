@@ -71,7 +71,7 @@ namespace MacDock
             float x = PopWell(g, pill, alpha, out c), right = pill.Right - IslandTheme.PopInset;
             IslandTheme.DocOnDoc(g, c.X, c.Y, A(IslandTheme.Accent, alpha));
             using (var detail = new SolidBrush(A(IslandTheme.TextSecondary, alpha)))
-                PopRow(g, "Copied", white, copyText, bodyFont, detail, x, right, pill.Top + pill.Height / 2f);
+                PopRow(g, Lang.T("Copied"), white, copyText, bodyFont, detail, x, right, pill.Top + pill.Height / 2f);
         }
 
         void DrawPower(Graphics g, RectangleF pill, int alpha, StringFormat left)
@@ -84,7 +84,7 @@ namespace MacDock
             {
                 // The percentage has its own column on the right; the title does not repeat it.
                 string text = (powerText ?? "").Replace("  " + SystemInfo.BatteryPercent + "%", "");
-                PopRow(g, text, title, SystemInfo.BatteryPercent + "%", boldFont, level, x, pill.Right - IslandTheme.PopInset, pill.Top + pill.Height / 2f);
+                PopRow(g, Lang.T(text), title, SystemInfo.BatteryPercent + "%", boldFont, level, x, pill.Right - IslandTheme.PopInset, pill.Top + pill.Height / 2f);
             }
         }
 
@@ -100,9 +100,9 @@ namespace MacDock
             DrawToastIcon(g, c.X, c.Y, A(toastColor, alpha));
             using (var detail = new SolidBrush(A(IslandTheme.TextSecondary, alpha)))
             {
-                if (toastBar < 0) { PopRow(g, toastText, white, toastSub, bodyFont, detail, x, right, cy); return; }
-                float label = Math.Max(104, PopWidth(g, toastText, boldFont) + IslandTheme.PopGap);
-                PopLine(g, toastText, boldFont, white, x, label, (float)Math.Round(cy + PopCap(g, boldFont) / 2));
+                if (toastBar < 0) { PopRow(g, Lang.T(toastText), white, Lang.T(toastSub), bodyFont, detail, x, right, cy); return; }
+                float label = Math.Max(104, PopWidth(g, Lang.T(toastText), boldFont) + IslandTheme.PopGap);
+                PopLine(g, Lang.T(toastText), boldFont, white, x, label, (float)Math.Round(cy + PopCap(g, boldFont) / 2));
                 var track = new RectangleF(x + label, cy - 3, right - (x + label), 6);
                 using (var empty = new SolidBrush(A(IslandTheme.Button, alpha)))
                 using (var path = Layered.RoundedRect(track, 3)) g.FillPath(empty, path);

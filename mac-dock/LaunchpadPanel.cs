@@ -138,7 +138,7 @@ namespace MacDock
             format.Alignment = StringAlignment.Near; format.LineAlignment = StringAlignment.Center;
             int x = icon.Right + Px(18), side = Px(230);
             g.DrawStringAA(shown, font, white, new Rectangle(x, cell.Top, cell.Right - x - side, cell.Height), format);
-            string kind = t.Folder != null ? "Folder" : t.IsFile ? "File" : AppCategories.Of(t.Target, t.Name);
+            string kind = t.Folder != null ? Lang.T("Folder") : t.IsFile ? Lang.T("File") : Lang.T(AppCategories.Of(t.Target, t.Name));
             using (var dim = new SolidBrush(Color.FromArgb(150, 255, 255, 255)))
             {
                 format.Alignment = StringAlignment.Far;
@@ -204,7 +204,7 @@ namespace MacDock
                 }
             }
             int tx = h.Left + Px(66), right = h.Right - Px(70);
-            string shown = empty ? "Applications" : Typography.Safe(search);
+            string shown = empty ? Lang.T("Applications") : Typography.Safe(search);
             Font font = Typography.FontFor(HeadFont, shown);
             var line = new RectangleF(tx, h.Top, right - tx, h.Height);
             using (var fmt = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center })
@@ -220,7 +220,7 @@ namespace MacDock
                 {
                     string name = Typography.Safe(top.Shown);
                     bool prefix = name.StartsWith(shown, StringComparison.CurrentCultureIgnoreCase);
-                    string rest = (prefix ? name.Substring(shown.Length) : " – " + name) + " — Open";
+                    string rest = (prefix ? name.Substring(shown.Length) : " – " + name) + Lang.T(" — Open");
                     Font rf = Typography.FontFor(HeadFont, rest);
                     float x = tx + typed + 3 * s, w = Math.Min(right - x, g.MeasureString(rest, rf, 2000, fmt).Width);
                     if (w > 30 * s)
@@ -264,16 +264,16 @@ namespace MacDock
             string mode = LaunchpadOrder.Mode;
             var entries = new List<MenuEntry>
             {
-                MenuEntry.Item("View content as", null, null),
-                new MenuEntry { Text = "Grid", Action = () => SetView("grid"), Checked = !list },
-                new MenuEntry { Text = "List", Action = () => SetView("list"), Checked = list },
+                MenuEntry.Item(Lang.T("View content as"), null, null),
+                new MenuEntry { Text = Lang.T("Grid"), Action = () => SetView("grid"), Checked = !list },
+                new MenuEntry { Text = Lang.T("List"), Action = () => SetView("list"), Checked = list },
                 MenuEntry.Sep(),
-                MenuEntry.Item("Sort by", null, null),
-                new MenuEntry { Text = "Name A–Z", Action = () => SetSort("name-asc"), Checked = mode == "name-asc" },
-                new MenuEntry { Text = "Name Z–A", Action = () => SetSort("name-desc"), Checked = mode == "name-desc" },
-                new MenuEntry { Text = "Newest first", Action = () => SetSort("date-new"), Checked = mode == "date-new" },
-                new MenuEntry { Text = "Oldest first", Action = () => SetSort("date-old"), Checked = mode == "date-old" },
-                new MenuEntry { Text = "Custom order", Action = () => SetSort("custom"), Checked = mode == "custom" }
+                MenuEntry.Item(Lang.T("Sort by"), null, null),
+                new MenuEntry { Text = Lang.T("Name A–Z"), Action = () => SetSort("name-asc"), Checked = mode == "name-asc" },
+                new MenuEntry { Text = Lang.T("Name Z–A"), Action = () => SetSort("name-desc"), Checked = mode == "name-desc" },
+                new MenuEntry { Text = Lang.T("Newest first"), Action = () => SetSort("date-new"), Checked = mode == "date-new" },
+                new MenuEntry { Text = Lang.T("Oldest first"), Action = () => SetSort("date-old"), Checked = mode == "date-old" },
+                new MenuEntry { Text = Lang.T("Custom order"), Action = () => SetSort("custom"), Checked = mode == "custom" }
             };
             Rectangle r = SortRect;
             MenuPopup menu = null;

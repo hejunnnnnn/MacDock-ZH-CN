@@ -88,7 +88,7 @@ namespace MacDock
 
         CalendarApp() : base(Target)
         {
-            Text = "Calendar";
+            Text = Lang.T("Calendar");
             AutoScaleMode = AutoScaleMode.None;
             MinimumSize = new Size(P(900), P(560));
             Size = new Size(P(1100), P(700));
@@ -211,7 +211,7 @@ namespace MacDock
             DateTime s, t;
             if (!DateTime.TryParse(fields[2].Text, CultureInfo.CurrentCulture, DateTimeStyles.None, out s) || !DateTime.TryParse(fields[3].Text, CultureInfo.CurrentCulture, DateTimeStyles.None, out t))
             {
-                MacSheet.Show(this, "Check the dates", "Write them like 2026-12-31 18:00.", "OK");
+                MacSheet.Show(this, Lang.T("Check the dates"), Lang.T("Write them like 2026-12-31 18:00."), Lang.T("OK"));
                 return;
             }
             if (editing.AllDay) { s = s.Date; t = (t.Date < s ? s : t.Date).AddDays(1); }
@@ -230,7 +230,7 @@ namespace MacDock
             Cross();
             LocalEvent e = LocalEvents.Find(id);
             if (e == null) return;
-            if (MacSheet.Show(this, "Delete “" + e.Title + "”?", e.Repeat != 0 ? "All its repeats are deleted too." : "", "Delete", null, true) == null) return;
+            if (MacSheet.Show(this, string.Format(Lang.T("Delete “{0}”?"), e.Title), e.Repeat != 0 ? Lang.T("All its repeats are deleted too.") : "", Lang.T("Delete"), null, true) == null) return;
             LocalEvents.Remove(id);
             CloseEditor(); Load_();
         }
@@ -240,7 +240,7 @@ namespace MacDock
             picked = Key(e); day = e.Start.Date;
             LocalEvent local = e.LocalId == null ? null : LocalEvents.Find(e.LocalId);
             if (local != null) Open(local, false);
-            else { CloseEditor(); MacSheet.Show(this, e.Title ?? "Event", e.Start.ToString(e.AllDay ? "D" : "f") + "\n" + sourceNames[Math.Max(0, Math.Min(2, e.Source))] + " calendar (read only)", "OK"); }
+            else { CloseEditor(); MacSheet.Show(this, e.Title ?? Lang.T("Event"), e.Start.ToString(e.AllDay ? "D" : "f") + "\n" + string.Format(Lang.T("{0} calendar (read only)"), Lang.T(sourceNames[Math.Max(0, Math.Min(2, e.Source))])), Lang.T("OK")); }
         }
 
         // Dragging an event of this PC to another day (month) or time (day and week) moves it.
@@ -430,15 +430,15 @@ namespace MacDock
             CalEvent ev = e;
             Hot h = Hit("e" + Key(ev), r, () => Pick(ev), null, ev.LocalId == null ? (Action)null : () => ShowMenu(new List<MenuEntry>
             {
-                Row("Edit…", () => Pick(ev)),
-                Row("Duplicate", () =>
+                Row(Lang.T("Edit…"), () => Pick(ev)),
+                Row(Lang.T("Duplicate"), () =>
                 {
                     LocalEvent copy = LocalEvents.Find(ev.LocalId);
                     if (copy == null) return;
                     Open(copy, true); editing.Id = Guid.NewGuid().ToString("N"); editing.Alerted = null; Done();
                 }),
                 MenuEntry.Sep(),
-                Row("Delete", () => Delete(ev.LocalId))
+                Row(Lang.T("Delete"), () => Delete(ev.LocalId))
             }, Cursor.Position));
             h.Event = ev;
         }
@@ -453,7 +453,7 @@ namespace MacDock
 
             // sidebar: calendars and a small month
             using (var pen = new Pen(Wash(24, 28))) g.DrawLine(pen, Side, 0, Side, h);
-            Say(g, "Calendars", Typography.Label(), Soft, new Rectangle(P(14), P(12), Side - P(28), P(22)));
+            Say(g, Lang.T("Calendars"), Typography.Label(), Soft, new Rectangle(P(14), P(12), Side - P(28), P(22)));
             int y = P(38);
             for (int i = 0; i < 5; i++, y += P(28))
             {
@@ -463,7 +463,7 @@ namespace MacDock
                 var box = new Rectangle(P(16), y + P(6), P(15), P(15));
                 Pill(g, box, on ? c : Wash(30, 40), P(4));
                 if (on) using (var pen = new Pen(Color.White, 1.7f * S) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawLines(pen, new[] { new PointF(box.X + P(3), box.Y + P(8)), new PointF(box.X + P(6), box.Y + P(11)), new PointF(box.X + P(12), box.Y + P(4)) });
-                Say(g, i == 4 ? "Holidays" : sourceNames[i], Typography.Secondary(), Ink, new Rectangle(P(40), y, Side - P(50), P(27)));
+                Say(g, i == 4 ? Lang.T("Holidays") : Lang.T(sourceNames[i]), Typography.Secondary(), Ink, new Rectangle(P(40), y, Side - P(50), P(27)));
                 Hit("c" + i, new Rectangle(P(8), y, Side - P(16), P(27)), () => { if (k == 4) showHolidays = !showHolidays; else shown[k] = !shown[k]; Invalidate(); });
             }
             MiniMonth(g, day, new Rectangle(P(8), h - P(196), Side - P(16), P(186)), true);
@@ -471,7 +471,7 @@ namespace MacDock
             // toolbar
             Button_(g, "add", "+", new Rectangle(Side + P(12), P(12), P(32), P(28)), false, () => New(day.AddHours(Math.Min(23, DateTime.Now.Hour + 1)), false));
             int segment = P(64), left = Side + (w - Side - 4 * segment) / 2;
-            for (int i = 0; i < 4; i++) { int v = i; Button_(g, "v" + i, views[i], new Rectangle(left + i * segment, P(12), segment - P(2), P(28)), view == i, () => Show_(v)); }
+            for (int i = 0; i < 4; i++) { int v = i; Button_(g, "v" + i, Lang.T(views[i]), new Rectangle(left + i * segment, P(12), segment - P(2), P(28)), view == i, () => Show_(v)); }
             Pill(g, new Rectangle(w - P(200), P(12), P(188), P(28)), search.BackColor, P(8));
             using (var pen = new Pen(Soft, 1.4f * S)) { g.DrawEllipse(pen, w - P(194), P(20), P(8), P(8)); g.DrawLine(pen, w - P(187), P(27), w - P(183), P(31)); }
             string title = view == 3 ? day.Year.ToString() : view == 0 ? day.ToString("d MMMM yyyy") : day.ToString("MMMM yyyy");
@@ -483,7 +483,7 @@ namespace MacDock
             }
             int right = w - Pane - P(12);
             Button_(g, "next", "›", new Rectangle(right - P(28), P(56), P(28), P(28)), false, () => Go(1));
-            Button_(g, "today", "Today", new Rectangle(right - P(98), P(56), P(68), P(28)), false, () => { day = DateTime.Today; Load_(); Invalidate(); });
+            Button_(g, "today", Lang.T("Today"), new Rectangle(right - P(98), P(56), P(68), P(28)), false, () => { day = DateTime.Today; Load_(); Invalidate(); });
             Button_(g, "prev", "‹", new Rectangle(right - P(128), P(56), P(28), P(28)), false, () => Go(-1));
 
             Rectangle body = Body;
@@ -538,7 +538,7 @@ namespace MacDock
                     Say(g, (ev.AllDay ? "" : ev.Start.ToString("H:mm") + " ") + ev.Title, Typography.Label(), sel ? Color.White : Ink, new Rectangle(r.X + P(9), r.Y, r.Width - P(10), r.Height));
                     EventHit(ev, r);
                 }
-                if (lines.Count > fits) { var more = new Rectangle(cell.X + P(8), y, cell.Width - P(12), P(18)); Say(g, (lines.Count - fits) + " more", Typography.Label(), Soft, more); Hit("m" + n, more, () => { day = d; Show_(0); }); }
+                if (lines.Count > fits) { var more = new Rectangle(cell.X + P(8), y, cell.Width - P(12), P(18)); Say(g, string.Format(Lang.T("{0} more"), lines.Count - fits), Typography.Label(), Soft, more); Hit("m" + n, more, () => { day = d; Show_(0); }); }
             }
         }
 
@@ -552,7 +552,7 @@ namespace MacDock
                 if (hourScroll == -1) hourScroll = 7 * hour;
                 hourScroll = Math.Max(0, Math.Min(24 * hour - (b.Bottom - top), hourScroll));
             }
-            Say(g, "all-day", Typography.Label(), Soft, new Rectangle(b.X, b.Y + P(28), gutter - P(6), P(22)), TextFormatFlags.Right);
+            Say(g, Lang.T("all-day"), Typography.Label(), Soft, new Rectangle(b.X, b.Y + P(28), gutter - P(6), P(22)), TextFormatFlags.Right);
             for (int c = 0; c < cols; c++)
             {
                 DateTime d = first.AddDays(c);
@@ -663,14 +663,14 @@ namespace MacDock
             using (var pen = new Pen(Wash(24, 28))) g.DrawLine(pen, x, top, x, ClientSize.Height);
             x += P(16); w -= P(32);
             Func<int, int> at = v => Bar + P(v - 40);
-            Say(g, isNew ? "New Event" : "Event", Typography.Label(), Soft, new Rectangle(x, at(16), w, P(22)));
+            Say(g, isNew ? Lang.T("New Event") : Lang.T("Event"), Typography.Label(), Soft, new Rectangle(x, at(16), w, P(22)));
             int[] ys = { 44, 82, 164, 202, 332 };
             for (int i = 0; i < 5; i++)
             {
                 int left = i == 2 || i == 3 ? P(56) : 0;
-                if (left > 0 || i == 4 || i == 1) { if (left > 0) Say(g, fieldNames[i], Typography.Secondary(), Soft, new Rectangle(x, at(ys[i]), left, P(30))); }
+                if (left > 0 || i == 4 || i == 1) { if (left > 0) Say(g, i == 2 ? Lang.TC("apps:Starts", "Starts") : Lang.TC("apps:Ends", "Ends"), Typography.Secondary(), Soft, new Rectangle(x, at(ys[i]), left, P(30))); }
                 Pill(g, new Rectangle(x + left, at(ys[i]), w - left, i == 4 ? P(82) : P(30)), fields[i].BackColor, P(8));
-                if ((i == 1 || i == 4) && fields[i].Text.Length == 0) Say(g, fieldNames[i], Typography.Label(), Soft, new Rectangle(x + w - P(70), at(ys[i]), P(62), P(30)), TextFormatFlags.Right);
+                if ((i == 1 || i == 4) && fields[i].Text.Length == 0) Say(g, i == 4 ? Lang.TC("apps:Notes", "Notes") : Lang.T(fieldNames[i]), Typography.Label(), Soft, new Rectangle(x + w - P(70), at(ys[i]), P(62), P(30)), TextFormatFlags.Right);
             }
             for (int i = 2; i <= 3; i++)
             {
@@ -687,19 +687,19 @@ namespace MacDock
                 }));
             }
 
-            Say(g, "All-day", Typography.Secondary(), Ink, new Rectangle(x, at(124), w - P(50), P(30)));
+            Say(g, Lang.T("All-day"), Typography.Secondary(), Ink, new Rectangle(x, at(124), w - P(50), P(30)));
             var sw = new Rectangle(x + w - P(40), at(129), P(40), P(21));
             Pill(g, sw, editing.AllDay ? Color.FromArgb(52, 199, 89) : Wash(40, 50), sw.Height / 2f);
             Pill(g, new Rectangle(editing.AllDay ? sw.Right - P(25) : sw.X + P(2), sw.Y + P(2), P(23), P(17)), Color.White, P(8.5f));
             Hit("allday", sw, () => { editing.AllDay = !editing.AllDay; Invalidate(); });
 
             var rep = new Rectangle(x, at(240), w, P(28));
-            Button_(g, "repeat", "Repeat: " + LocalEvents.RepeatNames[Math.Max(0, Math.Min(4, editing.Repeat))] + "  ▾", rep, false,
-                () => ShowMenu(LocalEvents.RepeatNames.Select((n, i) => Row(n, () => { if (editing != null) { editing.Repeat = i; Invalidate(); } })).ToList(), PointToScreen(new Point(rep.X, rep.Bottom))));
+            Button_(g, "repeat", string.Format(Lang.T("Repeat: {0}  ▾"), Lang.T(LocalEvents.RepeatNames[Math.Max(0, Math.Min(4, editing.Repeat))])), rep, false,
+                () => ShowMenu(LocalEvents.RepeatNames.Select((n, i) => Row(Lang.T(n), () => { if (editing != null) { editing.Repeat = i; Invalidate(); } })).ToList(), PointToScreen(new Point(rep.X, rep.Bottom))));
             var al = new Rectangle(x, at(272), w, P(28));
             int a = Math.Max(0, Array.IndexOf(LocalEvents.Alerts, editing.Alert));
-            Button_(g, "alert", "Alert: " + LocalEvents.AlertNames[a] + "  ▾", al, false,
-                () => ShowMenu(LocalEvents.AlertNames.Select((n, i) => Row(n, () => { if (editing != null) { editing.Alert = LocalEvents.Alerts[i]; editing.Alerted = null; Invalidate(); } })).ToList(), PointToScreen(new Point(al.X, al.Bottom))));
+            Button_(g, "alert", string.Format(Lang.T("Alert: {0}  ▾"), Lang.T(LocalEvents.AlertNames[a])), al, false,
+                () => ShowMenu(LocalEvents.AlertNames.Select((n, i) => Row(Lang.T(n), () => { if (editing != null) { editing.Alert = LocalEvents.Alerts[i]; editing.Alerted = null; Invalidate(); } })).ToList(), PointToScreen(new Point(al.X, al.Bottom))));
             for (int i = 0; i < LocalEvents.Colours.Length; i++)
             {
                 int k = i;
@@ -709,12 +709,12 @@ namespace MacDock
                 Hit("col" + i, Rectangle.Inflate(dot, P(5), P(5)), () => { editing.Colour = k; Invalidate(); });
             }
             int half = (w - P(8)) / 2, foot = at(430);
-            Button_(g, "cancel", "Cancel", new Rectangle(x, foot, half, P(30)), false, CloseEditor);
+            Button_(g, "cancel", Lang.T("Cancel"), new Rectangle(x, foot, half, P(30)), false, CloseEditor);
             var ok = new Rectangle(x + half + P(8), foot, half, P(30));
             Pill(g, ok, Accent, P(7));
-            Say(g, "Done", Typography.Heading(), Color.White, ok, TextFormatFlags.HorizontalCenter);
+            Say(g, Lang.T("Done"), Typography.Heading(), Color.White, ok, TextFormatFlags.HorizontalCenter);
             Hit("done", ok, Done);
-            if (!isNew) { string id = editing.Id; var del = new Rectangle(x, foot + P(36), w, P(30)); Button_(g, "delete", "Delete Event", del, false, () => Delete(id)); }
+            if (!isNew) { string id = editing.Id; var del = new Rectangle(x, foot + P(36), w, P(30)); Button_(g, "delete", Lang.T("Delete Event"), del, false, () => Delete(id)); }
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

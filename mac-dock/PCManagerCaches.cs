@@ -27,7 +27,7 @@ namespace MacDock
                 bool open = Running(running);
                 kinds.Add(new PcJunk
                 {
-                    Name = name, Note = open ? "Quit " + running[0] + " first. Skipped while it is open" : note, Folders = there,
+                    Name = name, Note = open ? string.Format(Lang.T("Quit {0} first. Skipped while it is open"), running[0]) : note, Folders = there,
                     MinAgeHours = 24, Apps = running, Cache = true, Picked = ticked, Recommended = ticked
                 });
             };
@@ -40,22 +40,22 @@ namespace MacDock
             other.AddRange(profiles(Path.Combine(local, @"Opera Software"), "Opera*").SelectMany(p => under(p, new[] { "Cache", @"Cache\Cache_Data", "Code Cache", "GPUCache" })));
             foreach (string p in profiles(Path.Combine(local, @"Vivaldi\User Data"), "*"))
                 if (File.Exists(Path.Combine(p, "Preferences"))) other.AddRange(under(p, new[] { @"Cache\Cache_Data", "Code Cache", "GPUCache" }));
-            add("Firefox, Opera and Vivaldi caches", "Sign-ins, bookmarks and history stay", new[] { "firefox", "opera", "vivaldi" }, true, other);
+            add(Lang.T("Firefox, Opera and Vivaldi caches"), Lang.T("Sign-ins, bookmarks and history stay"), new[] { "firefox", "opera", "vivaldi" }, true, other);
 
             // chat and editor apps: caches, crash reports and logs only
-            add("Discord cache", "Cached images and web data. Messages and sign-in stay", new[] { "Discord" }, true, under(Path.Combine(roaming, "Discord"), web));
-            add("Slack cache", "Cached web data. Messages and sign-in stay", new[] { "slack" }, true, under(Path.Combine(roaming, "Slack"), web));
-            add("Teams cache", "Cached web data and logs. Chats and sign-in stay", new[] { "Teams", "ms-teams" },
+            add(Lang.T("Discord cache"), Lang.T("Cached images and web data. Messages and sign-in stay"), new[] { "Discord" }, true, under(Path.Combine(roaming, "Discord"), web));
+            add(Lang.T("Slack cache"), Lang.T("Cached web data. Messages and sign-in stay"), new[] { "slack" }, true, under(Path.Combine(roaming, "Slack"), web));
+            add(Lang.T("Teams cache"), Lang.T("Cached web data and logs. Chats and sign-in stay"), new[] { "Teams", "ms-teams" },
                 true, under(Path.Combine(roaming, @"Microsoft\Teams"), web).Concat(profiles(Path.Combine(local, "Packages"), "MSTeams_*").Select(p => Path.Combine(p, @"LocalCache\Microsoft\MSTeams\Logs"))));
-            add("VS Code cache", "Cached data, extension downloads and logs. Settings and extensions stay", new[] { "Code" }, true,
+            add(Lang.T("VS Code cache"), Lang.T("Cached data, extension downloads and logs. Settings and extensions stay"), new[] { "Code" }, true,
                 under(Path.Combine(roaming, "Code"), web.Concat(new[] { "CachedData", "CachedExtensionVSIXs", "logs", @"Crashpad\reports" }).ToArray()));
 
             // package manager caches: downloaded again when a project needs them
-            add("npm, pip, Yarn and NuGet caches", "Downloaded packages. Projects fetch them again when needed", null, true,
+            add(Lang.T("npm, pip, Yarn and NuGet caches"), Lang.T("Downloaded packages. Projects fetch them again when needed"), null, true,
                 new[] { Path.Combine(local, "npm-cache"), Path.Combine(local, @"pip\Cache"), Path.Combine(local, @"Yarn\Cache"), Path.Combine(local, @"NuGet\v3-cache"), Path.Combine(local, @"NuGet\plugins-cache") });
 
             // GPU shader caches: games and apps rebuild them, so the first start afterwards is a little slower. Not ticked.
-            add("GPU shader caches", "NVIDIA, AMD, Intel and Steam. Games rebuild them on next start", null, false,
+            add(Lang.T("GPU shader caches"), Lang.T("NVIDIA, AMD, Intel and Steam. Games rebuild them on next start"), null, false,
                 new[] { @"NVIDIA\DXCache", @"NVIDIA\GLCache", @"AMD\DxCache", @"AMD\DxcCache", @"AMD\GLCache", @"Intel\ShaderCache", @"Steam\htmlcache" }.Select(s => Path.Combine(local, s)));
         }
     }

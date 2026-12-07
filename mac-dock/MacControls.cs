@@ -57,11 +57,11 @@ namespace MacDock
                 bool some = box.SelectionLength > 0, write = !box.ReadOnly;
                 var list = new List<MenuEntry>
                 {
-                    row("Cut", some && write, box.Cut),
-                    row("Copy", some, box.Copy),
-                    row("Paste", write, box.Paste),
+                    row(Lang.T("Cut"), some && write, box.Cut),
+                    row(Lang.T("Copy"), some, box.Copy),
+                    row(Lang.T("Paste"), write, box.Paste),
                     MenuEntry.Sep(),
-                    row("Select All", box.TextLength > 0, box.SelectAll)
+                    row(Lang.T("Select All"), box.TextLength > 0, box.SelectAll)
                 };
                 Point at = Cursor.Position;
                 owner.BeginInvoke((Action)(() =>

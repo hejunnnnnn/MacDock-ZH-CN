@@ -116,32 +116,32 @@ namespace MacDock
 
         void CardColourSettings()
         {
-            Head("Card colours");
+            Head(Lang.T("Card colours"));
             SetCard c = NewCard();
             ChoiceRow(c, "All cards", "island-tint", IslandTints.Values, IslandTints.Names);
             string[] ids = { "media", "activities", "calendar", "weather", "worldclock", "controls", "battery", "system", "storage", "network", "month", "liveactivity", "multitimer", "shotstrip", "note", "countdown", "converter", "ai-apps", "tools" };
             int at = Math.Max(0, Array.IndexOf(ids, tintCard));
-            Link(c, "Colour one card", IslandCardOrder.Name(ids[at]), () => { tintCard = ids[(at + 1) % ids.Length]; BuildPage(current); });
-            ChoiceRow(c, IslandCardOrder.Name(ids[at]) + " colour", "island-tint-" + ids[at], IslandTints.Values, IslandTints.Names);
+            Link(c, Lang.T("Colour one card"), Lang.T(IslandCardOrder.Name(ids[at])), () => { tintCard = ids[(at + 1) % ids.Length]; BuildPage(current); });
+            ChoiceRow(c, string.Format(Lang.T("{0} colour"), Lang.T(IslandCardOrder.Name(ids[at]))), "island-tint-" + ids[at], IslandTints.Values, IslandTints.Names);
         }
 
         void ControlsCardToggle(SetCard c) { HubToggle(c, "Controls card (toggles, brightness, volume, hotspot)", "island-controls", true); }
 
         void PlaceCardSettings()
         {
-            Head("Places");
+            Head(Lang.T("Places"));
             string net = IslandPlaces.Network();
-            if (net.Length == 0) { Note("Reopen this page while connected to a network."); return; }
+            if (net.Length == 0) { Note(Lang.T("Reopen this page while connected to a network.")); return; }
             SetCard c = NewCard();
             string[] places = { "calendar", "reminders", "weather", "media", "controls", "multitimer", "rings", "countdown", "note", "recentfiles" };
             string cur = IslandPlaces.CardFor(net);
             int p = Array.IndexOf(places, cur);
-            Link(c, "Card to show on " + Typography.Safe(net), p < 0 ? "None" : IslandCardOrder.Name(places[p]), () =>
+            Link(c, string.Format(Lang.T("Card to show on {0}"), Typography.Safe(net)), p < 0 ? Lang.T("None") : Lang.T(IslandCardOrder.Name(places[p])), () =>
             {
                 IslandPlaces.Set(net, p + 1 < places.Length ? places[p + 1] : null);
                 BuildPage(current);
             });
-            Note("Used by Smart Rotate, after music and meetings.");
+            Note(Lang.T("Used by Smart Rotate, after music and meetings."));
         }
     }
 }

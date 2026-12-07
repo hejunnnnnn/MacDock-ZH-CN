@@ -70,8 +70,8 @@ namespace MacDock
     sealed class FocusWidget : MoreWidget
     {
         public override string Id { get { return "focus"; } }
-        public override string Name { get { return "Focus Timer"; } }
-        public override string Desc { get { return "Pomodoro: 25 minutes of focus, 5 minute break, with a soft beep at the end."; } }
+        public override string Name { get { return Lang.T("Focus Timer"); } }
+        public override string Desc { get { return Lang.T("Pomodoro: 25 minutes of focus, 5 minute break, with a soft beep at the end."); } }
         public override string Category { get { return "Productivity"; } }
 
         // The Island's focus session: starting, pausing or resetting here or there shows in both.
@@ -101,9 +101,9 @@ namespace MacDock
             int l = Left;
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Focus Timer"),
-                WidgetRow.Big((l / 60).ToString("00") + ":" + (l % 60).ToString("00"), (rest ? "Break" : "Focus") + (running ? "" : " - paused")),
-                WidgetRow.Buttons(B(running ? "Pause" : "Start", Toggle), B("Reset", IslandForm.FocusClock.Stop))
+                WidgetRow.Title(Lang.T("Focus Timer")),
+                WidgetRow.Big((l / 60).ToString("00") + ":" + (l % 60).ToString("00"), (rest ? Lang.T("Break") : Lang.T("Focus")) + (running ? "" : Lang.T(" - paused"))),
+                WidgetRow.Buttons(B(running ? Lang.T("Pause") : Lang.T("Start"), Toggle), B(Lang.T("Reset"), IslandForm.FocusClock.Stop))
             };
         }
 
@@ -117,8 +117,8 @@ namespace MacDock
     sealed class TaskWidget : MoreWidget
     {
         public override string Id { get { return "tasks"; } }
-        public override string Name { get { return "Task List"; } }
-        public override string Desc { get { return "A small local to-do list. Click a task to mark it done."; } }
+        public override string Name { get { return Lang.T("Task List"); } }
+        public override string Desc { get { return Lang.T("A small local to-do list. Click a task to mark it done."); } }
         public override string Category { get { return "Productivity"; } }
 
         sealed class Job { public bool Done; public string Text; }
@@ -156,30 +156,30 @@ namespace MacDock
         {
             Plate(g, s, Color.FromArgb(254, 254, 255), Color.FromArgb(232, 232, 238));
             D(g, Open.ToString(), s * 0.42f, FontStyle.Bold, Blue, new RectangleF(0, s * 0.08f, s, s * 0.58f), StringAlignment.Center, false);
-            D(g, Open == 1 ? "task" : "tasks", s * 0.15f, FontStyle.Regular, Color.FromArgb(90, 90, 96), new RectangleF(0, s * 0.64f, s, s * 0.24f), StringAlignment.Center, false);
+            D(g, Open == 1 ? Lang.T("task") : Lang.T("tasks"), s * 0.15f, FontStyle.Regular, Color.FromArgb(90, 90, 96), new RectangleF(0, s * 0.64f, s, s * 0.24f), StringAlignment.Center, false);
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Tasks - " + Open + " open") };
-            if (Items.Count == 0) l.Add(WidgetRow.Line("Nothing to do", ""));
+            var l = new List<WidgetRow> { WidgetRow.Title(string.Format(Lang.T("Tasks - {0} open"), Open)) };
+            if (Items.Count == 0) l.Add(WidgetRow.Line(Lang.T("Nothing to do"), ""));
             var shown = Items.OrderBy(j => j.Done).Take(10).ToList();
             foreach (Job each in shown)
             {
                 Job j = each;
-                var r = WidgetRow.Buttons(B((j.Done ? "Done: " : "") + Clean(j.Text), () => { j.Done = !j.Done; Save(); }));
+                var r = WidgetRow.Buttons(B((j.Done ? Lang.T("Done: ") : "") + Clean(j.Text), () => { j.Done = !j.Done; Save(); }));
                 r.BtnOn = new List<bool> { j.Done }; r.Col = Color.FromArgb(40, 140, 70);
                 l.Add(r);
             }
-            if (Items.Count > shown.Count) l.Add(WidgetRow.Line("+ " + (Items.Count - shown.Count) + " more", ""));
+            if (Items.Count > shown.Count) l.Add(WidgetRow.Line(string.Format(Lang.T("+ {0} more"), Items.Count - shown.Count), ""));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Add", () => Dialog(Add)), B("Clear done", () => { Items.RemoveAll(j => j.Done); Save(); })));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Add"), () => Dialog(Add)), B(Lang.T("Clear done"), () => { Items.RemoveAll(j => j.Done); Save(); })));
             return l;
         }
 
         void Add()
         {
-            string t = RenameBox.Show("", "New task");
+            string t = RenameBox.Show("", Lang.T("New task"));
             if (t == null || t.Trim().Length == 0) return;
             Items.Add(new Job { Text = t.Trim() }); Save();
         }
@@ -189,8 +189,8 @@ namespace MacDock
     sealed class NoteWidget : MoreWidget
     {
         public override string Id { get { return "note"; } }
-        public override string Name { get { return "Quick Note"; } }
-        public override string Desc { get { return "Your latest Quick Note, saved on this PC, with a copy button."; } }
+        public override string Name { get { return Lang.T("Quick Note"); } }
+        public override string Desc { get { return Lang.T("Your latest Quick Note, saved on this PC, with a copy button."); } }
         public override string Category { get { return "Productivity"; } }
 
         static string Note { get { return QuickNote.Text; } }
@@ -199,13 +199,13 @@ namespace MacDock
         public override void DrawTile(Graphics g, int s)
         {
             Plate(g, s, Color.FromArgb(255, 232, 120), Color.FromArgb(250, 206, 60));
-            string t = Note.Length == 0 ? "Note" : Clean(Note.Length > 40 ? Note.Substring(0, 40) : Note);
+            string t = Note.Length == 0 ? Lang.T("Note") : Clean(Note.Length > 40 ? Note.Substring(0, 40) : Note);
             D(g, t, s * 0.16f, FontStyle.Bold, Color.FromArgb(70, 54, 10), new RectangleF(s * 0.09f, s * 0.1f, s * 0.82f, s * 0.8f), StringAlignment.Near, true);
         }
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Quick Note") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Quick Note")) };
             var lines = new List<string>(); string cur = "";
             foreach (string word in Clean(Note).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -215,17 +215,17 @@ namespace MacDock
                 cur = cur.Length == 0 ? w : cur + " " + w;
             }
             if (cur.Length > 0) lines.Add(cur);
-            if (lines.Count == 0) lines.Add("Empty note");
+            if (lines.Count == 0) lines.Add(Lang.T("Empty note"));
             foreach (string s in lines.Take(10)) l.Add(WidgetRow.Line(s, ""));
             if (lines.Count > 10) l.Add(WidgetRow.Line("...", ""));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Edit", () => Dialog(Edit)), B("Copy", () => Copy(Note))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Edit"), () => Dialog(Edit)), B(Lang.T("Copy"), () => Copy(Note))));
             return l;
         }
 
         void Edit()
         {
-            string t = RenameBox.Show(Note, "Quick note");
+            string t = RenameBox.Show(Note, Lang.T("Quick note"));
             if (t != null) QuickNote.Text = t;
         }
     }
@@ -234,13 +234,13 @@ namespace MacDock
     sealed class DiceWidget : MoreWidget
     {
         public override string Id { get { return "dice"; } }
-        public override string Name { get { return "Dice and Coin"; } }
-        public override string Desc { get { return "Roll a d6 or d20, flip a coin or ask the Magic 8-ball."; } }
+        public override string Name { get { return Lang.T("Dice and Coin"); } }
+        public override string Desc { get { return Lang.T("Roll a d6 or d20, flip a coin or ask the Magic 8-ball."); } }
         public override string Category { get { return "Media and fun"; } }
 
         static readonly string[] Ball = { "Yes", "No", "Maybe", "For sure", "Ask again", "Not now", "Likely", "Doubtful", "Go for it", "Better not" };
         readonly Random rnd = new Random();
-        string result = "?", kind = "Pick one below"; DateTime until = DateTime.MinValue;
+        string result = "?", kind = Lang.T("Pick one below"); DateTime until = DateTime.MinValue;
         bool Spinning { get { return DateTime.UtcNow < until; } }
 
         void Roll(string what, Func<string> f) { kind = what; result = f(); until = DateTime.UtcNow.AddSeconds(1.5); }
@@ -258,10 +258,10 @@ namespace MacDock
         {
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Dice and Coin"),
+                WidgetRow.Title(Lang.T("Dice and Coin")),
                 WidgetRow.Big(Spinning ? "..." : result, kind),
-                WidgetRow.Buttons(B("Roll d6", () => Roll("d6", () => rnd.Next(1, 7).ToString())), B("Roll d20", () => Roll("d20", () => rnd.Next(1, 21).ToString()))),
-                WidgetRow.Buttons(B("Flip coin", () => Roll("Coin", () => rnd.Next(2) == 0 ? "Heads" : "Tails")), B("Magic 8-ball", () => Roll("Magic 8-ball", () => Ball[rnd.Next(Ball.Length)])))
+                WidgetRow.Buttons(B(Lang.T("Roll d6"), () => Roll("d6", () => rnd.Next(1, 7).ToString())), B(Lang.T("Roll d20"), () => Roll("d20", () => rnd.Next(1, 21).ToString()))),
+                WidgetRow.Buttons(B(Lang.T("Flip coin"), () => Roll(Lang.T("Coin"), () => rnd.Next(2) == 0 ? Lang.T("Heads") : Lang.T("Tails"))), B(Lang.T("Magic 8-ball"), () => Roll(Lang.T("Magic 8-ball"), () => Lang.T(Ball[rnd.Next(Ball.Length)]))))
             };
         }
     }
@@ -270,8 +270,8 @@ namespace MacDock
     sealed class PasswordWidget : MoreWidget
     {
         public override string Id { get { return "password"; } }
-        public override string Name { get { return "Password Generator"; } }
-        public override string Desc { get { return "Strong random passwords of 12, 16 or 24 characters. Never saved to disk."; } }
+        public override string Name { get { return Lang.T("Password Generator"); } }
+        public override string Desc { get { return Lang.T("Strong random passwords of 12, 16 or 24 characters. Never saved to disk."); } }
 
         const string Chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?";
         int length = 16; string password = "";
@@ -297,10 +297,10 @@ namespace MacDock
             lens.BtnOn = new List<bool> { length == 12, length == 16, length == 24 };
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Password Generator"),
-                WidgetRow.Title(password.Length == 0 ? "Press Generate" : password),
+                WidgetRow.Title(Lang.T("Password Generator")),
+                WidgetRow.Title(password.Length == 0 ? Lang.T("Press Generate") : password),
                 lens,
-                WidgetRow.Buttons(B("Generate", Generate), B("Copy", () => Copy(password)))
+                WidgetRow.Buttons(B(Lang.T("Generate"), Generate), B(Lang.T("Copy"), () => Copy(password)))
             };
         }
     }
@@ -309,8 +309,8 @@ namespace MacDock
     sealed class ColorWidget : MoreWidget
     {
         public override string Id { get { return "color"; } }
-        public override string Name { get { return "Color Picker"; } }
-        public override string Desc { get { return "Point at anything: after 3 seconds the color under the cursor is picked, with HEX and RGB."; } }
+        public override string Name { get { return Lang.T("Color Picker"); } }
+        public override string Desc { get { return Lang.T("Point at anything: after 3 seconds the color under the cursor is picked, with HEX and RGB."); } }
 
         Color picked = Color.FromArgb(10, 132, 255); DateTime at = DateTime.MinValue;
         int Wait { get { return at == DateTime.MinValue ? 0 : Math.Max(1, (int)Math.Ceiling((at - DateTime.UtcNow).TotalSeconds)); } }
@@ -346,10 +346,10 @@ namespace MacDock
         {
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Color Picker"),
+                WidgetRow.Title(Lang.T("Color Picker")),
                 WidgetRow.Big(Hex, "RGB " + picked.R + ", " + picked.G + ", " + picked.B),
-                WidgetRow.Bar("Swatch", "", 1f, picked),
-                WidgetRow.Buttons(B("Pick in 3 s", Pick), B("Copy HEX", () => Copy(Hex)))
+                WidgetRow.Bar(Lang.T("Swatch"), "", 1f, picked),
+                WidgetRow.Buttons(B(Lang.T("Pick in 3 s"), Pick), B(Lang.T("Copy HEX"), () => Copy(Hex)))
             };
         }
     }
@@ -358,8 +358,8 @@ namespace MacDock
     sealed class DrivesWidget : MoreWidget
     {
         public override string Id { get { return "drives"; } }
-        public override string Name { get { return "Drives and Trash"; } }
-        public override string Desc { get { return "Free space on each fixed drive, with Open and Empty Recycle Bin buttons."; } }
+        public override string Name { get { return Lang.T("Drives and Trash"); } }
+        public override string Desc { get { return Lang.T("Free space on each fixed drive, with Open and Empty Recycle Bin buttons."); } }
         public override string Category { get { return "System"; } }
 
         sealed class Drive { public string Name; public long Total, Free; public float Used { get { return Total > 0 ? 1f - (float)Free / Total : 0; } } }
@@ -388,7 +388,7 @@ namespace MacDock
         {
             Plate(g, s, Color.FromArgb(44, 44, 50), Color.FromArgb(24, 24, 28));
             Drive[] all = drives; int n = Math.Min(3, all.Length);
-            if (n == 0) { D(g, "Drives", s * 0.18f, FontStyle.Bold, Soft, new RectangleF(0, 0, s, s), StringAlignment.Center, false); return; }
+            if (n == 0) { D(g, Lang.T("Drives"), s * 0.18f, FontStyle.Bold, Soft, new RectangleF(0, 0, s, s), StringAlignment.Center, false); return; }
             float h = s * 0.8f / n, top = s * 0.1f;
             for (int i = 0; i < n; i++)
             {
@@ -404,11 +404,11 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Drives") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Drives")) };
             foreach (Drive d in drives.Take(8))
-                l.Add(WidgetRow.Bar(d.Name, Size(d.Free) + " free of " + Size(d.Total), d.Used, Ramp(d.Used)));
+                l.Add(WidgetRow.Bar(d.Name, string.Format(Lang.T("{0} free of {1}"), Size(d.Free), Size(d.Total)), d.Used, Ramp(d.Used)));
             l.Add(WidgetRow.Gap());
-            l.Add(WidgetRow.Buttons(B("Open Recycle Bin", () => { Widgets.ClosePopover(); RecycleBin.Open(); }), B("Empty", Empty)));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Open Recycle Bin"), () => { Widgets.ClosePopover(); RecycleBin.Open(); }), B(Lang.TC("drives:Empty", "Empty"), Empty)));
             return l;
         }
 
@@ -427,8 +427,8 @@ namespace MacDock
     sealed class PhotoWidget : MoreWidget
     {
         public override string Id { get { return "photo"; } }
-        public override string Name { get { return "Photo Frame"; } }
-        public override string Desc { get { return "Cycles through the photos in a folder (Pictures by default) every 15 seconds."; } }
+        public override string Name { get { return Lang.T("Photo Frame"); } }
+        public override string Desc { get { return Lang.T("Cycles through the photos in a folder (Pictures by default) every 15 seconds."); } }
         public override string Category { get { return "Media and fun"; } }
 
         static string Folder
@@ -541,7 +541,7 @@ namespace MacDock
             if (current == null)
             {
                 Plate(g, s, Color.FromArgb(90, 170, 250), Color.FromArgb(40, 100, 200));
-                D(g, "Photos", s * 0.2f, FontStyle.Bold, Color.White, new RectangleF(0, 0, s, s), StringAlignment.Center, false);
+                D(g, Lang.T("Photos"), s * 0.2f, FontStyle.Bold, Color.White, new RectangleF(0, 0, s, s), StringAlignment.Center, false);
                 return;
             }
             using (var b = new TextureBrush(current, WrapMode.Clamp))
@@ -554,14 +554,14 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            string count = files == null ? "Loading..." : files.Length == 0 ? "No photos found" : (index % files.Length + 1) + " of " + files.Length;
+            string count = files == null ? Lang.T("Loading...") : files.Length == 0 ? Lang.T("No photos found") : string.Format(Lang.T("{0} of {1}"), index % files.Length + 1, files.Length);
             return new List<WidgetRow>
             {
-                WidgetRow.Title("Photo Frame"),
+                WidgetRow.Title(Lang.T("Photo Frame")),
                 WidgetRow.Line(Clean(Path.GetFileName(Folder.TrimEnd('\\'))), count),
                 WidgetRow.Line(Clean(Path.GetFileName(shown)), ""),
-                WidgetRow.Buttons(B("Previous", () => Step(-1)), B("Next", () => Step(1))),
-                WidgetRow.Buttons(B("Choose folder", () => Dialog(Choose)), B("Open photo", OpenPhoto))
+                WidgetRow.Buttons(B(Lang.T("Previous"), () => Step(-1)), B(Lang.TC("widget:Next", "Next"), () => Step(1))),
+                WidgetRow.Buttons(B(Lang.T("Choose folder"), () => Dialog(Choose)), B(Lang.T("Open photo"), OpenPhoto))
             };
         }
 
@@ -581,7 +581,7 @@ namespace MacDock
         static void Choose()
         {
             using (var owner = new Form { TopMost = true, ShowInTaskbar = false })
-            using (var d = new MacFolderDialog { Description = "Photo Frame folder", SelectedPath = Folder, ShowNewFolderButton = false })
+            using (var d = new MacFolderDialog { Description = Lang.T("Photo Frame folder"), SelectedPath = Folder, ShowNewFolderButton = false })
                 if (d.ShowDialog(owner) == DialogResult.OK) SetCfg.Set("widget-photo-dir", d.SelectedPath, true);
         }
     }

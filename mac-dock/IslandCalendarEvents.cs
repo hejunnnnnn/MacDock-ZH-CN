@@ -219,12 +219,12 @@ namespace MacDock
             toggle = new Spring(allDay ? 1 : 0);
         }
 
-        public override string Title { get { return isNew ? "New Event" : "Edit Event"; } }
+        public override string Title { get { return isNew ? Lang.T("New Event") : Lang.T("Edit Event"); } }
         public override string Symbol { get { return null; } }
         public override Color Tint { get { return Color.FromArgb(255, 69, 58); } }
-        public override string BackLabel { get { return "Cancel"; } }
+        public override string BackLabel { get { return Lang.T("Cancel"); } }
         public override void Back() { S.Show(calendar); }
-        public override string ActionLabel { get { return isNew ? "Add" : "Save"; } }
+        public override string ActionLabel { get { return isNew ? Lang.T("Add") : Lang.T("Save"); } }
         public override bool ActionEnabled { get { return title.Trim().Length > 0; } }
         public override int RefreshMs { get { return IslandTime.Now - toggledAt < 0.5 ? 1 : 530; } }
 
@@ -280,31 +280,31 @@ namespace MacDock
 
             // title and location
             Group(g, left, y, w, 80 * s, a);
-            Input(g, area, new RectangleF(left, y, w, 40 * s), 0, title, "Title", a); Line(g, left, y + 40 * s, w, a);
-            Input(g, area, new RectangleF(left, y + 40 * s, w, 40 * s), 1, location, "Location or video link", a);
+            Input(g, area, new RectangleF(left, y, w, 40 * s), 0, title, Lang.T("Title"), a); Line(g, left, y + 40 * s, w, a);
+            Input(g, area, new RectangleF(left, y + 40 * s, w, 40 * s), 1, location, Lang.T("Location or video link"), a);
             y += 90 * s;
 
             // all-day, starts, ends
             float pickerH = picker == 0 ? 0 : (allDay ? 190 : 226) * s;
             Group(g, left, y, w, 120 * s + pickerH, a);
-            S.Say(g, "All-day", S.Row, S.White(a), new RectangleF(left + 14, y, 120 * s, 40 * s));
+            S.Say(g, Lang.T("All-day"), S.Row, S.White(a), new RectangleF(left + 14, y, 120 * s, 40 * s));
             Switch(g, area, new RectangleF(left + w - 60 * s, y + 7 * s, 46 * s, 26 * s), a);
             y += 40 * s; Line(g, left, y, w, a);
-            y = DateRow(g, area, left, y, w, "Starts", 1, start, a, white: true);
+            y = DateRow(g, area, left, y, w, Lang.T("Starts"), 1, start, a, white: true);
             Line(g, left, y, w, a);
-            y = DateRow(g, area, left, y, w, "Ends", 2, end, a, end >= start);
+            y = DateRow(g, area, left, y, w, Lang.T("Ends"), 2, end, a, end >= start);
             y += 10 * s;
 
             // repeat and alert
             Group(g, left, y, w, 80 * s, a);
-            Choice(g, area, left, y, w, "Repeat", LocalEvents.RepeatNames[Math.Max(0, Math.Min(4, repeat))], () => repeat = (repeat + 1) % 5, a);
+            Choice(g, area, left, y, w, Lang.T("Repeat"), Lang.T(LocalEvents.RepeatNames[Math.Max(0, Math.Min(4, repeat))]), () => repeat = (repeat + 1) % 5, a);
             Line(g, left, y + 40 * s, w, a);
-            Choice(g, area, left, y + 40 * s, w, "Alert", LocalEvents.AlertNames[Math.Max(0, Array.IndexOf(LocalEvents.Alerts, alert))], () => alert = LocalEvents.Alerts[(Array.IndexOf(LocalEvents.Alerts, alert) + 1) % LocalEvents.Alerts.Length], a);
+            Choice(g, area, left, y + 40 * s, w, Lang.T("Alert"), Lang.T(LocalEvents.AlertNames[Math.Max(0, Array.IndexOf(LocalEvents.Alerts, alert))]), () => alert = LocalEvents.Alerts[(Array.IndexOf(LocalEvents.Alerts, alert) + 1) % LocalEvents.Alerts.Length], a);
             y += 90 * s;
 
             // calendar colour
             Group(g, left, y, w, 40 * s, a);
-            S.Say(g, "Calendar colour", S.Row, S.White(a), new RectangleF(left + 14, y, 140 * s, 40 * s));
+            S.Say(g, Lang.T("Calendar colour"), S.Row, S.White(a), new RectangleF(left + 14, y, 140 * s, 40 * s));
             for (int i = 0; i < LocalEvents.Colours.Length; i++)
             {
                 int pick = i;
@@ -317,14 +317,14 @@ namespace MacDock
 
             // notes
             Group(g, left, y, w, 80 * s, a);
-            Input(g, area, new RectangleF(left, y, w, 80 * s), 2, notes, "Notes", a);
+            Input(g, area, new RectangleF(left, y, w, 80 * s), 2, notes, Lang.T("Notes"), a);
             y += 90 * s;
 
             if (!isNew)
             {
                 var del = new RectangleF(left, y, w, 40 * s);
                 Group(g, left, y, w, 40 * s, a);
-                S.Say(g, confirmDelete ? (repeat > 0 ? "Tap again to delete every repeat" : "Tap again to delete") : "Delete Event", S.Row, IslandSheet.A(Tint, a), del, StringAlignment.Center);
+                S.Say(g, confirmDelete ? (repeat > 0 ? Lang.T("Tap again to delete every repeat") : Lang.T("Tap again to delete")) : Lang.T("Delete Event"), S.Row, IslandSheet.A(Tint, a), del, StringAlignment.Center);
                 Hit(area, del, () => { if (!confirmDelete) { confirmDelete = true; S.Changed(); return; } LocalEvents.Remove(source.Id); S.Show(calendar); });
                 y += 50 * s;
             }
@@ -410,8 +410,8 @@ namespace MacDock
             if (!allDay)
             {
                 float half = (w - 38) / 2;
-                Stepper(g, area, new RectangleF(x + 14, y + 4 * s, half, 28 * s), "Hour  " + value.ToString("h tt"), () => set(value.Date.AddHours((value.Hour + 23) % 24).AddMinutes(value.Minute)), () => set(value.Date.AddHours((value.Hour + 1) % 24).AddMinutes(value.Minute)), a);
-                Stepper(g, area, new RectangleF(x + 24 + half, y + 4 * s, half, 28 * s), "Minute  " + value.Minute.ToString("00"), () => set(value.Date.AddHours(value.Hour).AddMinutes((value.Minute / 5 * 5 + 55) % 60)), () => set(value.Date.AddHours(value.Hour).AddMinutes((value.Minute / 5 * 5 + 5) % 60)), a);
+                Stepper(g, area, new RectangleF(x + 14, y + 4 * s, half, 28 * s), Lang.T("Hour  ") + value.ToString("h tt"), () => set(value.Date.AddHours((value.Hour + 23) % 24).AddMinutes(value.Minute)), () => set(value.Date.AddHours((value.Hour + 1) % 24).AddMinutes(value.Minute)), a);
+                Stepper(g, area, new RectangleF(x + 24 + half, y + 4 * s, half, 28 * s), Lang.T("Minute  ") + value.Minute.ToString("00"), () => set(value.Date.AddHours(value.Hour).AddMinutes((value.Minute / 5 * 5 + 55) % 60)), () => set(value.Date.AddHours(value.Hour).AddMinutes((value.Minute / 5 * 5 + 5) % 60)), a);
                 y += 36 * s;
             }
             return y + 6 * s;

@@ -93,7 +93,7 @@ namespace MacDock
             if (from.IsInvalidTime(local)) local = local.AddHours(1);
             DateTime there = TimeZoneInfo.ConvertTime(local, from, to);
             int shift = (there.Date - day).Days;
-            note = shift == 0 ? "Same day" : shift > 0 ? "Next day" : "Previous day";
+            note = shift == 0 ? Lang.T("Same day") : shift > 0 ? Lang.T("Next day") : Lang.T("Previous day");
             return there.ToString("t", CultureInfo.CurrentCulture);
         }
     }
@@ -338,7 +338,7 @@ namespace MacDock
                     if (error == null && text.Length == 0) error = "No text found";
                     if (error == null) try { Clipboard.SetText(text, TextDataFormat.UnicodeText); } catch { error = "Clipboard is busy"; }
                     if (error != null) ActionToast("Copy text", error, "doc.on.doc", PopRed, 3);
-                    else ActionToast("Text copied", text.Length + " characters", "doc.on.doc", PopBlue, 3);
+                    else ActionToast("Text copied", string.Format(Lang.T("{0} characters"), text.Length), "doc.on.doc", PopBlue, 3);
                 });
             });
             t.IsBackground = true;
@@ -369,7 +369,7 @@ namespace MacDock
                 string[] c = QuickChoices.FirstOrDefault(q => q[0] == key);
                 if (c == null || (key == "color" && !PlusCfg.On("picker")) || (key == "ocr" && !PlusCfg.On("ocr"))) continue;
                 string k = key;
-                items.Add(new QuickBar.Item { Label = c[1], Glyph = c[2], Run = delegate
+                items.Add(new QuickBar.Item { Label = Lang.T(c[1]), Glyph = c[2], Run = delegate
                 {
                     if (k == "color") PickColor();
                     else if (k == "ocr") CopyScreenText();
@@ -418,7 +418,7 @@ namespace MacDock
     {
         void IslandPlusSettings()
         {
-            Head("Island tools");
+            Head(Lang.T("Island tools"));
             SetCard c = NewCard();
             HubToggle(c, "GPU in system glance", "island-gpu", true);
             HubToggle(c, "High CPU load alert", "island-load-alert", true);
@@ -427,11 +427,11 @@ namespace MacDock
             HubToggle(c, "Drag held files onto File Share and other tiles", "island-drag-share", true);
             HubToggle(c, "Color picker", "island-picker", true);
             HubToggle(c, "Copy text from the screen", "island-ocr", true);
-            Note("Time zones: type \"time in Tokyo\" or \"3pm London to Tokyo\".");
+            Note(Lang.T("Time zones: type \"time in Tokyo\" or \"3pm London to Tokyo\"."));
 
             SportsSettings();
 
-            Head("Quick actions");
+            Head(Lang.T("Quick actions"));
             c = NewCard();
             HubToggle(c, "Long-press the top of the island for quick actions", "island-quickbar", true);
             List<string> keys = IslandForm.QuickKeys();
@@ -449,13 +449,13 @@ namespace MacDock
             foreach (string app in IslandForm.QuickApps())
             {
                 string path = app;
-                Link(c, Path.GetFileNameWithoutExtension(path), "Remove", () =>
+                Link(c, Path.GetFileNameWithoutExtension(path), Lang.T("Remove"), () =>
                 {
                     SetCfg.Set("island-quick-apps", string.Join("|", IslandForm.QuickApps().Where(a => a != path)), false);
                     BuildPage(current);
                 });
             }
-            Link(c, "Add an app", null, () =>
+            Link(c, Lang.T("Add an app"), null, () =>
             {
                 string path = PickApp();
                 if (path == null) return;

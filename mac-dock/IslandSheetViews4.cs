@@ -18,7 +18,7 @@ namespace MacDock
         // Wrapped text in a rounded box.
         static void SheetText(IslandSheet s, Graphics g, RectangleF r, string text, Font font, Color color)
         {
-            string t = Typography.Safe(text);
+            string t = Lang.T(Typography.Safe(text));
             using (var b = new SolidBrush(color))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord })
                 g.DrawStringAA(t, Typography.FontFor(font, t), b, r, sf);
@@ -56,7 +56,7 @@ namespace MacDock
                 SheetText(S, g, new RectangleF(left + 20, y + card.Height * 0.48f, w - 40, card.Height * 0.3f), x[1], S.Row, kind == 1 ? S.Gray(a) : S.White(a));
                 if (x.Length > 2) S.Say(g, x[2], S.Caption, S.Gray(a), new RectangleF(left, y + card.Height * 0.82f, w, 20 * s), StringAlignment.Center);
                 y = card.Bottom + 8 * s;
-                S.Say(g, (Index + 1) + " of " + Items.Length, S.Caption, S.Faint(a), new RectangleF(left, y, w, 18 * s), StringAlignment.Center);
+                S.Say(g, string.Format(Lang.T("{0} of {1}"), Index + 1, Items.Length), S.Caption, S.Faint(a), new RectangleF(left, y, w, 18 * s), StringAlignment.Center);
                 y += 26 * s;
                 float bw = (w - 16) / 3;
                 S.Button(g, new RectangleF(left, y, bw, 32 * s), "Previous", Tint, a, () => Go(-1));
@@ -104,8 +104,8 @@ namespace MacDock
                 y = track.Bottom + 6 * s;
 
                 S.Say(g, ScreenUse.Span(d.Total), S.Huge, S.White(a), new RectangleF(left, y, w, 50 * s), StringAlignment.Center);
-                string note = !ScreenUse.Enabled ? "Screen Time is off in Settings"
-                    : week ? "last 7 days  ·  daily average " + ScreenUse.Span(d.Total / Math.Max(1, d.Days)) : "active time today";
+                string note = !ScreenUse.Enabled ? Lang.T("Screen Time is off in Settings")
+                    : week ? string.Format(Lang.T("last 7 days  ·  daily average {0}"), ScreenUse.Span(d.Total / Math.Max(1, d.Days))) : Lang.T("active time today");
                 S.Say(g, note, S.Caption, S.Gray(a), new RectangleF(left, y + 50 * s, w, 18 * s), StringAlignment.Center);
                 y += 76 * s;
 
@@ -142,7 +142,7 @@ namespace MacDock
                 int n = d.Bars.Length, max = 0;
                 foreach (int v in d.Bars) max = Math.Max(max, v);
                 S.Say(g, week ? "Per day" : "Per hour", S.Caption, S.Gray(a), new RectangleF(x, box.Top + 3 * s, w, 18 * s));
-                if (max > 0) S.Say(g, "peak " + ScreenUse.Span(max), S.Caption, S.Gray(a), new RectangleF(x, box.Top + 3 * s, w, 18 * s), StringAlignment.Far);
+                if (max > 0) S.Say(g, string.Format(Lang.T("peak {0}"), ScreenUse.Span(max)), S.Caption, S.Gray(a), new RectangleF(x, box.Top + 3 * s, w, 18 * s), StringAlignment.Far);
                 float slot = w / n, bar = Math.Min(slot * 0.66f, 26 * s);
                 for (int i = 0; i < n; i++)
                 {
@@ -192,7 +192,7 @@ namespace MacDock
                 }
                 Weather x2 = WeatherFeed.Current;
                 double lat = x2 != null ? x2.Lat : 28, lon = x2 != null ? x2.Lon : TimeZoneInfo.Local.BaseUtcOffset.TotalHours * 15;
-                S.Say(g, x2 != null ? "For " + x2.City : "Approximate, from your time zone", S.Caption, S.Gray(a), new RectangleF(left, y, w, 20 * s), StringAlignment.Center);
+                S.Say(g, x2 != null ? string.Format(Lang.T("For {0}"), x2.City) : Lang.T("Approximate, from your time zone"), S.Caption, S.Gray(a), new RectangleF(left, y, w, 20 * s), StringAlignment.Center);
                 y += 28 * s;
                 for (int d = 0; d < 9 && y + 38 * s < p.Bottom; d++, y += 41 * s)
                 {
@@ -203,7 +203,7 @@ namespace MacDock
                     S.Round(g, r, 10 * s, S.Fill(a));
                     S.Say(g, d == 0 ? "Today" : day.ToString("ddd d MMM"), S.Row, S.White(a), new RectangleF(r.Left + 12, r.Top, w * 0.3f, r.Height));
                     S.Say(g, rise.ToString("t") + "  –  " + set.ToString("t"), S.Row, IslandSheet.A(SysOrange, a), new RectangleF(r.Left + w * 0.27f, r.Top, w * 0.54f, r.Height), StringAlignment.Center);
-                    S.Say(g, (int)len.TotalHours + " h " + len.Minutes + " m", S.Caption, S.Gray(a), new RectangleF(r.Left, r.Top, w - 12, r.Height), StringAlignment.Far);
+                    S.Say(g, string.Format(Lang.T("{0} h {1} m"), (int)len.TotalHours, len.Minutes), S.Caption, S.Gray(a), new RectangleF(r.Left, r.Top, w - 12, r.Height), StringAlignment.Far);
                 }
             }
         }
@@ -232,7 +232,7 @@ namespace MacDock
                             string ip = null;
                             foreach (var u in ni.GetIPProperties().UnicastAddresses) if (u.Address.AddressFamily == AddressFamily.InterNetwork) { ip = u.Address.ToString(); break; }
                             if (ip == null) continue;
-                            l.Add(new[] { ni.Name, ip + (ni.Speed > 0 ? "  ·  " + ni.Speed / 1000000 + " Mbps" : "") });
+                            l.Add(new[] { ni.Name, ip + (ni.Speed > 0 ? string.Format(Lang.T("  ·  {0} Mbps"), ni.Speed / 1000000) : "") });
                         }
                         rows = l.ToArray();
                     }
@@ -294,7 +294,7 @@ namespace MacDock
                     S.Say(g, x.Item1, S.Row, S.White(a), new RectangleF(r.Left + 12, y + 6 * s, w / 2, 20 * s));
                     S.Say(g, (f * 100).ToString("0.0") + "%", S.Row, IslandSheet.A(x.Item4, a), new RectangleF(r.Left, y + 6 * s, w - 12, 20 * s), StringAlignment.Far);
                     S.Slider(g, new RectangleF(r.Left + 12, y + 34 * s, w - 24, 7 * s), (float)f, IslandSheet.A(x.Item4, a), a, null);
-                    S.Say(g, left_.TotalDays >= 1 ? (int)left_.TotalDays + " days left" : left_.Hours + " h " + left_.Minutes + " min left", S.Caption, S.Gray(a), new RectangleF(r.Left + 12, y + 45 * s, w - 24, 17 * s));
+                    S.Say(g, left_.TotalDays >= 1 ? string.Format(Lang.T("{0} days left"), (int)left_.TotalDays) : string.Format(Lang.T("{0} h {1} min left"), left_.Hours, left_.Minutes), S.Caption, S.Gray(a), new RectangleF(r.Left + 12, y + 45 * s, w - 24, 17 * s));
                     y += 74 * s;
                 }
             }
@@ -358,7 +358,7 @@ namespace MacDock
                     S.Dot(g, IslandSheet.A(on ? (i == LvSaver ? lvYellow : lvBlue) : Color.FromArgb(46, 255, 255, 255), a), cx, cy, 40 * s);
                     Color ink = IslandSheet.A(on ? Color.FromArgb(20, 45, 80) : Color.White, a);
                     if (i == LvSaver) IslandSharp.Cc(g, "saver", cx, cy, 1.1f * s, ink); else LenovoGlyph(g, lvGlyph[i], cx, cy, 1.1f * s, ink);
-                    S.Say(g, lvLabel[i] + (on ? "  ·  On" : ""), S.Row, usable ? S.White(a) : S.Gray(a), new RectangleF(r.Left + 64 * s, r.Top + 12 * s, w - 76 * s, 22 * s));
+                    S.Say(g, Lang.T(lvLabel[i]) + (on ? Lang.T("  ·  On") : ""), S.Row, usable ? S.White(a) : S.Gray(a), new RectangleF(r.Left + 64 * s, r.Top + 12 * s, w - 76 * s, 22 * s));
                     S.Say(g, usable ? about[i] : "Needs a Lenovo PC", S.Caption, S.Gray(a), new RectangleF(r.Left + 64 * s, r.Top + 36 * s, w - 76 * s, 20 * s));
                     if (usable) S.AddHit(Rectangle.Round(r), () => { f.LenovoClick(index); S.Changed(); });
                 }
@@ -381,7 +381,7 @@ namespace MacDock
             public override bool Drop(string[] files)
             {
                 if (!ImageTools.AllAccepted(files)) { done = "Only images and PDFs can be dropped here"; S.Changed(); return false; }
-                done = "Working on " + files.Length + (files.Length == 1 ? " file…" : " files…");
+                done = string.Format(Lang.T(files.Length == 1 ? "Working on {0} file…" : "Working on {0} files…"), files.Length);
                 if (convert) ImageJobs.Convert(files); else ImageJobs.Reduce(files);
                 S.Changed();
                 return true;

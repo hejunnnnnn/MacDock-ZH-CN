@@ -168,7 +168,7 @@ namespace MacDock
             RectangleF button = StartButton;
             using (GraphicsPath path = Layered.RoundedRect(button, button.Height / 2))
             using (var br = new SolidBrush(hot ? Color.FromArgb(52, 30, 13) : Color.FromArgb(36, 21, 10))) g.FillPath(br, path);
-            Text(g, "Start Timer", 16.4f, Weight.Semibold, button.Left + button.Width / 2, 143.6f, 1, Orange);
+            Text(g, Lang.T("Start Timer"), 16.4f, Weight.Semibold, button.Left + button.Width / 2, 143.6f, 1, Orange);
 
             Digits(g, time, 377, 153, now);
         }
@@ -226,7 +226,7 @@ namespace MacDock
                 g.DrawLine(pen, xx + 8.2f, xy - 8.2f, xx - 8.2f, xy + 8.2f);
             }
             float left = Digits(g, time, 377, 60, now);
-            Text(g, "Timer", 17.6f, Weight.Medium, left - 5.5f, 60, 2, Orange);
+            Text(g, Lang.T("Timer"), 17.6f, Weight.Medium, left - 5.5f, 60, 2, Orange);
         }
 
         // ---------- compact ----------

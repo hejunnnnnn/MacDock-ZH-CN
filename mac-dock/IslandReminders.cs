@@ -36,8 +36,8 @@ namespace MacDock
             get
             {
                 if (Due == DateTime.MinValue) return "";
-                string day = Due.Date == DateTime.Today ? "Today" : Due.Date == DateTime.Today.AddDays(1) ? "Tomorrow" :
-                    Due.Date == DateTime.Today.AddDays(-1) ? "Yesterday" : Due.ToString("d MMM");
+                string day = Due.Date == DateTime.Today ? Lang.T("Today") : Due.Date == DateTime.Today.AddDays(1) ? Lang.T("Tomorrow") :
+                    Due.Date == DateTime.Today.AddDays(-1) ? Lang.T("Yesterday") : Due.ToString("d MMM");
                 return day + ", " + Due.ToString("h:mm tt");
             }
         }
@@ -372,7 +372,7 @@ namespace MacDock
                 for (int i = 0; i < Quick.Length; i++)
                 {
                     int k = i;
-                    S.Button(g, new RectangleF(left + i * (chip + 6), y, chip, 26 * s), QuickNames[i], quick == i ? SysBlue : Color.White, a, () => { quick = k; S.Changed(); });
+                    S.Button(g, new RectangleF(left + i * (chip + 6), y, chip, 26 * s), Lang.T(QuickNames[i]), quick == i ? SysBlue : Color.White, a, () => { quick = k; S.Changed(); });
                 }
                 y += 34 * s;
 
@@ -395,9 +395,9 @@ namespace MacDock
                 g.Restore(state);
 
                 float foot = p.Bottom - 32 * s;
-                S.Say(g, IslandNotes.Count + (IslandNotes.Count == 1 ? " reminder" : " reminders"), S.Caption, S.Gray(a), new RectangleF(left, foot, w / 2, 24 * s));
+                S.Say(g, string.Format(Lang.T(IslandNotes.Count == 1 ? "{0} reminder" : "{0} reminders"), IslandNotes.Count), S.Caption, S.Gray(a), new RectangleF(left, foot, w / 2, 24 * s));
                 if (IslandNotes.DoneCount > 0)
-                    S.Button(g, new RectangleF(left + w - 160 * s, foot - s, 160 * s, 26 * s), (showDone ? "Hide" : "Show") + " completed (" + IslandNotes.DoneCount + ")", SysBlue, a, () => { showDone = !showDone; S.ScrollTop(); S.Changed(); });
+                    S.Button(g, new RectangleF(left + w - 160 * s, foot - s, 160 * s, 26 * s), string.Format(Lang.T(showDone ? "Hide completed ({0})" : "Show completed ({0})"), IslandNotes.DoneCount), SysBlue, a, () => { showDone = !showDone; S.ScrollTop(); S.Changed(); });
             }
 
             float Section(Graphics g, RectangleF area, float at, string name, List<IslandNote> list, int a)

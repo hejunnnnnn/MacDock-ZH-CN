@@ -172,15 +172,15 @@ namespace MacDock
             try { events = LocalEvents.Range(now, now.Date.AddDays(1), true).OrderBy(e => e.Start).Take(4).ToList(); } catch (Exception e) { Program.Log(e); }
             if (events.Count == 0)
             {
-                T(White, "No Events Today", 102, x, 327, 0, "Inter-Regular", 960);
-                T(Grey, "Your day is clear", 102, x, 452, 0, "Inter-Regular", 960);
+                T(White, Lang.T("No Events Today"), 102, x, 327, 0, "Inter-Regular", 960);
+                T(Grey, Lang.T("Your day is clear"), 102, x, 452, 0, "Inter-Regular", 960);
             }
             for (int i = 0; i < events.Count; i++)
             {
                 double y = 340 + i * 200;
                 Shape bar = Add(Line(Red, 14)); bar.Data = new LineGeometry(new Point(x + 8, y - 60), new Point(x + 8, y + 85));
                 T(White, events[i].Title, 85, x + 45, y, 0, "Inter-Regular", 900);
-                T(Grey, events[i].AllDay ? "All day" : Time(events[i].Start), 62, x + 45, y + 80);
+                T(Grey, events[i].AllDay ? Lang.T("All day") : Time(events[i].Start), 62, x + 45, y + 80);
             }
         }
     }

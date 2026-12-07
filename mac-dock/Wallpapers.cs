@@ -225,7 +225,7 @@ namespace MacDock
         public static void AddNext(List<MenuEntry> menu, bool symbol = true)
         {
             if (!On || Mode == 0) return;
-            MenuEntry next = MenuEntry.Item("Next Wallpaper", null, () => ThreadPool.QueueUserWorkItem(_ => { try { ChangeNow("Next Wallpaper menu"); } catch (Exception ex) { Program.Log(ex); } }));
+            MenuEntry next = MenuEntry.Item(Lang.T("Next Wallpaper"), null, () => ThreadPool.QueueUserWorkItem(_ => { try { ChangeNow("Next Wallpaper menu"); } catch (Exception ex) { Program.Log(ex); } }));
             if (symbol) next.Icon = "photo"; // the logo menu has no symbols
             menu.Add(next);
         }

@@ -374,13 +374,13 @@ namespace MacDock
         void StackMenu(List<MenuEntry> list)
         {
             if (Item.Cards == null) return;
-            list.Add(MenuEntry.Item("Edit Stack...", null, () => DeskStackEdit.Open(this)));
-            list.Add(MenuEntry.Item("Next Widget", null, () => Turn(Item.Front + 1, 1)));
-            MenuEntry smart = MenuEntry.Item("Smart Stack", null, () => { Item.Smart = !Item.Smart; DeskWidgets.Save(); SmartAgain(); });
+            list.Add(MenuEntry.Item(Lang.T("Edit Stack..."), null, () => DeskStackEdit.Open(this)));
+            list.Add(MenuEntry.Item(Lang.T("Next Widget"), null, () => Turn(Item.Front + 1, 1)));
+            MenuEntry smart = MenuEntry.Item(Lang.T("Smart Stack"), null, () => { Item.Smart = !Item.Smart; DeskWidgets.Save(); SmartAgain(); });
             smart.Checked = Item.Smart;
             list.Add(smart);
-            list.Add(MenuEntry.Item("Take This Widget Out", null, () => DeskWidgets.Unstack(this, false)));
-            list.Add(MenuEntry.Item("Unstack All", null, () => DeskWidgets.Unstack(this, true)));
+            list.Add(MenuEntry.Item(Lang.T("Take This Widget Out"), null, () => DeskWidgets.Unstack(this, false)));
+            list.Add(MenuEntry.Item(Lang.T("Unstack All"), null, () => DeskWidgets.Unstack(this, true)));
             list.Add(MenuEntry.Sep());
         }
     }

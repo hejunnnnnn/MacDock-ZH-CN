@@ -89,14 +89,14 @@ namespace MacDock
         // null when removed, otherwise why not.
         public static string Remove(PcApp a, Action<double> progress)
         {
-            if (Row(a.FullName.Split('_')[0]) == null) return "Not on the removable list";
+            if (Row(a.FullName.Split('_')[0]) == null) return Lang.T("Not on the removable list");
             var pm = new Windows.Management.Deployment.PackageManager();
             var op = pm.RemovePackageAsync(a.FullName);
             op.Progress = (o, p) => progress(p.percentage / 100.0);
             var clock = System.Diagnostics.Stopwatch.StartNew();
             while (op.Status == Windows.Foundation.AsyncStatus.Started && clock.Elapsed.TotalMinutes < 5) Thread.Sleep(100);
             if (op.Status == Windows.Foundation.AsyncStatus.Completed) return null;
-            return op.ErrorCode != null ? op.ErrorCode.Message : "Windows is still removing it";
+            return op.ErrorCode != null ? op.ErrorCode.Message : Lang.T("Windows is still removing it");
         }
     }
 }

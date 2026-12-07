@@ -48,8 +48,8 @@ namespace MacDock
     sealed class MediaWidget : MoreWidget
     {
         public override string Id { get { return "nowplaying"; } }
-        public override string Name { get { return "Now Playing"; } }
-        public override string Desc { get { return "What is playing, with album art and play, pause and skip buttons."; } }
+        public override string Name { get { return Lang.T("Now Playing"); } }
+        public override string Desc { get { return Lang.T("What is playing, with album art and play, pause and skip buttons."); } }
         public override string Category { get { return "Media and fun"; } }
 
         public override string Sig()
@@ -82,11 +82,11 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             MediaInfo m = Feed.Media;
-            var l = new List<WidgetRow> { WidgetRow.Title("Now Playing") };
-            if (m == null) { l.Add(WidgetRow.Line("Nothing is playing", "")); return l; }
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Now Playing")) };
+            if (m == null) { l.Add(WidgetRow.Line(Lang.T("Nothing is playing"), "")); return l; }
             l.Add(WidgetRow.Entry(m.Art, Clean(m.Title), "", MediaFeed.OpenPlaying));
             if (!string.IsNullOrEmpty(m.Artist)) l.Add(WidgetRow.Line(Clean(m.Artist), ""));
-            l.Add(WidgetRow.Buttons(B("Previous", MediaFeed.Previous), B(m.Playing ? "Pause" : "Play", MediaFeed.TogglePlayPause), B("Next", MediaFeed.Next)));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Previous"), MediaFeed.Previous), B(m.Playing ? Lang.T("Pause") : Lang.TC("media:Play", "Play"), MediaFeed.TogglePlayPause), B(Lang.TC("widget:Next", "Next"), MediaFeed.Next)));
             return l;
         }
     }
@@ -95,8 +95,8 @@ namespace MacDock
     sealed class ClipboardWidget : MoreWidget
     {
         public override string Id { get { return "clipboard"; } }
-        public override string Name { get { return "Clipboard History"; } }
-        public override string Desc { get { return "Recent copies from the Island clipboard. Click one to copy it again."; } }
+        public override string Name { get { return Lang.T("Clipboard History"); } }
+        public override string Desc { get { return Lang.T("Recent copies from the Island clipboard. Click one to copy it again."); } }
 
         public override void DrawTile(Graphics g, int s)
         {
@@ -110,15 +110,15 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Clipboard History") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Clipboard History")) };
             if (!IslandForm.WidgetClipOn)
             {
-                l.Add(WidgetRow.Line("History is off", ""));
-                l.Add(WidgetRow.Buttons(B("Turn on history", () => SetCfg.SetBool("island-clipboard", true))));
+                l.Add(WidgetRow.Line(Lang.T("History is off"), ""));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Turn on history"), () => SetCfg.SetBool("island-clipboard", true))));
                 return l;
             }
             var clips = IslandForm.WidgetClips(8, s => Clean(s.Length > 34 ? s.Substring(0, 34) + "..." : s));
-            if (clips.Count == 0) l.Add(WidgetRow.Line("Nothing copied yet", ""));
+            if (clips.Count == 0) l.Add(WidgetRow.Line(Lang.T("Nothing copied yet"), ""));
             l.AddRange(clips);
             return l;
         }
@@ -128,8 +128,8 @@ namespace MacDock
     sealed class CalcWidget : MoreWidget
     {
         public override string Id { get { return "calculator"; } }
-        public override string Name { get { return "Calculator and Converter"; } }
-        public override string Desc { get { return "Sums, percentages, units and currencies, using the Island calculator."; } }
+        public override string Name { get { return Lang.T("Calculator and Converter"); } }
+        public override string Desc { get { return Lang.T("Sums, percentages, units and currencies, using the Island calculator."); } }
 
         string input = "";
 
@@ -148,16 +148,16 @@ namespace MacDock
 
         public override List<WidgetRow> Rows()
         {
-            var l = new List<WidgetRow> { WidgetRow.Title("Calculator") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Calculator")) };
             string note = "", result = input.Length == 0 ? null : IslandCalc.Evaluate(input, out note);
             if (input.Length == 0) l.Add(WidgetRow.Line("e.g. 18% of 2400, 5 km in miles", ""));
             else
             {
                 l.Add(WidgetRow.Line(Clean(input), ""));
-                l.Add(WidgetRow.Title(result != null ? Clean(result) : "No answer"));
+                l.Add(WidgetRow.Title(result != null ? Clean(result) : Lang.T("No answer")));
                 if (!string.IsNullOrEmpty(note) && !IslandCalc.IsTranslation(input)) l.Add(WidgetRow.Line(Clean(note), ""));
             }
-            l.Add(WidgetRow.Buttons(B("Enter", Enter), B("Copy", () => Copy(result))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Enter"), Enter), B(Lang.T("Copy"), () => Copy(result))));
             return l;
         }
 
@@ -168,7 +168,7 @@ namespace MacDock
             Point anchor = open == null ? Cursor.Position : new Point(open.Left + open.Width / 2, open.Bottom + 12);
             Dialog(() =>
             {
-                string t = RenameBox.Show(input, "Calculate");
+                string t = RenameBox.Show(input, Lang.T("Calculate"));
                 if (t == null) return;
                 input = t.Trim();
                 Widgets.OpenPanel(this, anchor);
@@ -180,8 +180,8 @@ namespace MacDock
     sealed class FolderStackWidget : MoreWidget
     {
         public override string Id { get { return "folderstack"; } }
-        public override string Name { get { return "Folder Stack"; } }
-        public override string Desc { get { return "The newest files in Downloads or Desktop. Click one to open it."; } }
+        public override string Name { get { return Lang.T("Folder Stack"); } }
+        public override string Desc { get { return Lang.T("The newest files in Downloads or Desktop. Click one to open it."); } }
 
         sealed class Recent { public string Path, Name; public DateTime When; public Bitmap Img; }
         volatile Recent[] files = new Recent[0]; volatile bool reading; volatile bool desktop;
@@ -255,17 +255,17 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var tabs = WidgetRow.Buttons(B("Downloads", () => Show(false)), B("Desktop", () => Show(true)));
+            var tabs = WidgetRow.Buttons(B(Lang.T("Downloads"), () => Show(false)), B(Lang.T("Desktop"), () => Show(true)));
             tabs.BtnOn = new List<bool> { !desktop, desktop };
             var l = new List<WidgetRow> { tabs };
             Recent[] now = files;
-            if (now.Length == 0) l.Add(WidgetRow.Line(reading ? "Loading..." : "No files", ""));
+            if (now.Length == 0) l.Add(WidgetRow.Line(reading ? Lang.T("Loading...") : Lang.T("No files"), ""));
             foreach (Recent each in now)
             {
                 Recent r = each;
                 l.Add(WidgetRow.Entry(r.Img, Clean(r.Name.Length > 36 ? r.Name.Substring(0, 33) + "..." : r.Name), "", () => Open(r.Path)));
             }
-            l.Add(WidgetRow.Buttons(B("Open folder", () => Open(Folder))));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Open folder"), () => Open(Folder))));
             return l;
         }
 
@@ -280,8 +280,8 @@ namespace MacDock
     sealed class MeetingWidget : MoreWidget
     {
         public override string Id { get { return "meeting"; } }
-        public override string Name { get { return "Next Meeting"; } }
-        public override string Desc { get { return "Your next calendar event (Island calendar sources or an open Outlook), with a Join button."; } }
+        public override string Name { get { return Lang.T("Next Meeting"); } }
+        public override string Desc { get { return Lang.T("Your next calendar event (Island calendar sources or an open Outlook), with a Join button."); } }
         public override string Category { get { return "Productivity"; } }
 
         public override void Tick() { CalendarFeed.Ensure(); }
@@ -291,7 +291,7 @@ namespace MacDock
         {
             Plate(g, s, Color.FromArgb(254, 254, 255), Color.FromArgb(232, 232, 238));
             CalEvent e = CalendarFeed.Next;
-            string top = e == null ? "NEXT" : e.Start <= DateTime.Now ? "NOW" : e.Start.Date == DateTime.Today ? "TODAY" : e.Start.ToString("ddd").ToUpperInvariant();
+            string top = e == null ? Lang.T("NEXT") : e.Start <= DateTime.Now ? Lang.T("NOW") : e.Start.Date == DateTime.Today ? Lang.T("TODAY") : e.Start.ToString("ddd").ToUpperInvariant();
             D(g, top, s * 0.16f, FontStyle.Bold, Red, new RectangleF(0, s * 0.14f, s, s * 0.26f), StringAlignment.Center, false);
             D(g, e == null ? "--" : e.Start.ToString("HH:mm"), s * 0.3f, FontStyle.Bold, Color.FromArgb(30, 30, 34), new RectangleF(0, s * 0.42f, s, s * 0.42f), StringAlignment.Center, false);
         }
@@ -300,19 +300,19 @@ namespace MacDock
         {
             Tick();
             CalEvent e = CalendarFeed.Next;
-            var l = new List<WidgetRow> { WidgetRow.Title("Next Meeting") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Next Meeting")) };
             if (e == null)
             {
-                l.Add(WidgetRow.Line(CalendarFeed.HasSource ? "Nothing in the next 48 hours" : "No calendar found yet", ""));
-                l.Add(WidgetRow.Buttons(B("Calendar settings", () => { Widgets.ClosePopover(); SettingsForm.ShowSettings("island-widgets"); })));
+                l.Add(WidgetRow.Line(CalendarFeed.HasSource ? Lang.T("Nothing in the next 48 hours") : Lang.T("No calendar found yet"), ""));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Calendar settings"), () => { Widgets.ClosePopover(); SettingsForm.ShowSettings("island-widgets"); })));
                 return l;
             }
             string title = Clean(e.Title);
             l.Add(WidgetRow.Line(title.Length > 36 ? title.Substring(0, 33) + "..." : title, ""));
-            l.Add(WidgetRow.Big(e.Start.ToString("t", CultureInfo.CurrentCulture), e.Start.ToString("dddd, d MMMM", CultureInfo.CurrentCulture) + " until " + e.End.ToString("t", CultureInfo.CurrentCulture)));
+            l.Add(WidgetRow.Big(e.Start.ToString("t", CultureInfo.CurrentCulture), string.Format(Lang.T("{0} until {1}"), e.Start.ToString("dddd, d MMMM", CultureInfo.CurrentCulture), e.End.ToString("t", CultureInfo.CurrentCulture))));
             string url = e.JoinUrl;
             if (!string.IsNullOrEmpty(url) && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                l.Add(WidgetRow.Buttons(B("Join", () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception ex) { Program.Log(ex); } })));
+                l.Add(WidgetRow.Buttons(B(Lang.T("Join"), () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception ex) { Program.Log(ex); } })));
             return l;
         }
     }
@@ -321,8 +321,8 @@ namespace MacDock
     sealed class TopAppsWidget : MoreWidget
     {
         public override string Id { get { return "topapps"; } }
-        public override string Name { get { return "Top Apps"; } }
-        public override string Desc { get { return "The six apps using the most memory. Close asks an app to close its window; nothing is force-quit."; } }
+        public override string Name { get { return Lang.T("Top Apps"); } }
+        public override string Desc { get { return Lang.T("The six apps using the most memory. Close asks an app to close its window; nothing is force-quit."); } }
         public override string Category { get { return "System"; } }
 
         sealed class Use { public string Name; public long Bytes; public bool Window; }
@@ -383,14 +383,14 @@ namespace MacDock
         public override List<WidgetRow> Rows()
         {
             Tick();
-            var l = new List<WidgetRow> { WidgetRow.Title("Top apps by memory") };
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Top apps by memory")) };
             Use[] a = apps;
-            if (a.Length == 0) l.Add(WidgetRow.Line("Measuring...", ""));
+            if (a.Length == 0) l.Add(WidgetRow.Line(Lang.T("Measuring..."), ""));
             foreach (Use each in a)
             {
                 Use u = each;
                 var row = WidgetRow.Entry(null, Clean(u.Name.Length > 22 ? u.Name.Substring(0, 20) + "..." : u.Name), Size(u.Bytes), null);
-                if (u.Window) { row.Side = "Close"; row.OnClick = () => Close(u.Name); }
+                if (u.Window) { row.Side = Lang.T("Close"); row.OnClick = () => Close(u.Name); }
                 l.Add(row);
             }
             return l;
@@ -416,8 +416,8 @@ namespace MacDock
     sealed class WifiWidget : MoreWidget
     {
         public override string Id { get { return "wifi"; } }
-        public override string Name { get { return "Wi-Fi"; } }
-        public override string Desc { get { return "Network name, signal strength and link speed."; } }
+        public override string Name { get { return Lang.T("Wi-Fi"); } }
+        public override string Desc { get { return Lang.T("Network name, signal strength and link speed."); } }
         public override string Category { get { return "System"; } }
 
         sealed class Link { public string Name; public int Signal; public long Speed; public bool Blocked; }
@@ -468,16 +468,16 @@ namespace MacDock
         {
             Tick();
             Link k = link;
-            var l = new List<WidgetRow> { WidgetRow.Title("Wi-Fi") };
-            if (k == null) l.Add(WidgetRow.Line("Checking...", ""));
-            else if (k.Name == null) l.Add(WidgetRow.Line(k.Blocked ? "Turn on location access to see Wi-Fi" : "Not connected", ""));
+            var l = new List<WidgetRow> { WidgetRow.Title(Lang.T("Wi-Fi")) };
+            if (k == null) l.Add(WidgetRow.Line(Lang.T("Checking..."), ""));
+            else if (k.Name == null) l.Add(WidgetRow.Line(k.Blocked ? Lang.T("Turn on location access to see Wi-Fi") : Lang.T("Not connected"), ""));
             else
             {
-                l.Add(WidgetRow.Line("Network", Clean(k.Name)));
-                l.Add(WidgetRow.Bar("Signal", k.Signal + "%", k.Signal / 100f, k.Signal > 40 ? Green : Color.FromArgb(255, 159, 10)));
-                if (k.Speed > 0) l.Add(WidgetRow.Line("Link speed", (k.Speed / 1000000) + " Mbps"));
+                l.Add(WidgetRow.Line(Lang.T("Network"), Clean(k.Name)));
+                l.Add(WidgetRow.Bar(Lang.T("Signal"), k.Signal + "%", k.Signal / 100f, k.Signal > 40 ? Green : Color.FromArgb(255, 159, 10)));
+                if (k.Speed > 0) l.Add(WidgetRow.Line(Lang.T("Link speed"), (k.Speed / 1000000) + " Mbps"));
             }
-            l.Add(WidgetRow.Buttons(B("Wi-Fi settings", () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch (Exception e) { Program.Log(e); } })));
+            l.Add(WidgetRow.Buttons(B(Lang.T("Wi-Fi settings"), () => { Widgets.ClosePopover(); try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch (Exception e) { Program.Log(e); } })));
             return l;
         }
     }
